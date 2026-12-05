@@ -29,3 +29,23 @@ Landscape 1536x1024 hand-painted background for Realm III (Levels 31–45, The P
 
 ### s2-eclipse-citadel.png
 Landscape 1536x1024 hand-painted background for Realm IV (Levels 46–60, The Eclipse Citadel): obsidian-and-gold monolithic arches, constellation runes, floating stones, twilight clouds, and a golden-ringed solar-lunar eclipse above distant misty spires.
+
+### s2-celestial-atlas.webp
+Generated with the built-in image tool and optimized to 1535×864. Wide storybook campaign map of a floating celestial archipelago, with the ivory Sky Sanctum, bronze Clockwork Foundry, violet Prism Observatory, and eclipsed fortress connected by a thin brass orrery. Brushed gouache details and clouds frame a quiet midnight-blue center for the level picker. No interface, text, characters, or borders.
+
+### s2-masonry.webp
+Generated with the built-in image tool and optimized to 768×768. Four full-bleed quadrants of hand-painted terrain material, with blue-gray brass-scored marble, charcoal iron and copper rivets, indigo stone and violet crystals, and plum obsidian with gold seams. Orthographic, lit softly from above, with readable forms at tile scale and no gutter or text.
+
+## Season 3 — The Astral Odyssey (Nano Banana)
+
+- `assets/s3-heroes.png` (1536×1024): Hand-painted storybook fantasy title illustration of Water Jac and Fire Jay standing together on a carved coral-and-obsidian balcony overlooking bioluminescent coral arches under floating amethyst crystal monoliths, golden celestial rings, and a starry teal-and-violet nebula sky.
+- `assets/s3-coral-abyss.png` (1536×1024): Realm I backdrop (Levels 1–15, The Coral Abyss) — sunken carved stone temple arches with glowing cyan/emerald sea anemones, coral fans, drifting jellyfish, sunbeams, and shimmering current ribbons around a calm deep-blue play area.
+- `assets/s3-magma-caldera.png` (1536×1024): Realm II backdrop (Levels 16–30, The Magma Caldera) — ancient volcanic caldera cavern framed by hexagonal basalt pillars and obsidian arches, distant magma waterfalls, amber steam vents, and floating embers.
+- `assets/s3-gravity-spire.png` (1536×1024): Realm III backdrop (Levels 31–45, The Gravity Spire) — floating astronomical sanctuary in a twilight amethyst sky with crystalline obelisks, upward-flowing waterfall ribbons, and glowing brass/emerald gravity rings.
+- `assets/s3-astral-nexus.png` (1536×1024): Realm IV & Season 3 Map backdrop (Levels 46–60, The Astral Nexus) — deep velvety cosmic navy sanctuary framed by constellation-etched sapphire pillars, floating crystal star-gates, and a teal/magenta/gold spiral aurora nebula.
+
+The game loads optimized WebP copies of these five paintings at their original sizes. The PNGs remain available as source artwork.
+
+### s3-masonry.webp
+
+Generated with the built-in image tool and optimized to 768×768. Four full-bleed quadrants form a hand-painted tile atlas. Deep teal underwater masonry has pearlescent seams and fossils. Hexagonal volcanic basalt has dim copper seams. Purple stone bears engraved brass orbits and amethyst. Midnight-blue obsidian is inlaid with turquoise and silver constellations. The textures use orthographic lighting and bold, readable shapes at tile scale.

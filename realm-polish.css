@@ -1,0 +1,337 @@
+:is(body.season2, body.season3) {
+  --celestial-ink: #fcf1df;
+  --celestial-muted: #ced5e3;
+  --celestial-gold: #f3d69f;
+  --celestial-border: #e9c88d56;
+  --realm-title-backdrop: url('assets/s2-sky-sanctum.png');
+  --realm-map-backdrop: url('assets/s2-celestial-atlas.webp');
+  --realm-focus: #fff0b9;
+}
+
+body.season3 {
+  --celestial-ink: #eff5ff;
+  --celestial-muted: #c4d4ee;
+  --celestial-gold: #a2f1ec;
+  --celestial-border: #94bfec65;
+  --realm-title-backdrop: url('assets/s3-coral-abyss.webp');
+  --realm-map-backdrop: url('assets/s3-astral-nexus.webp');
+  --realm-focus: #b9fff5;
+}
+
+:is(body.season2, body.season3) #app {
+  background: radial-gradient(ellipse at 48% 36%, #253651, #0d1528 64%, #070a14);
+}
+
+:is(body.season2, body.season3) .overlay { color: var(--celestial-ink); }
+:is(body.season2, body.season3) .card {
+  border-color: var(--celestial-border);
+  background: linear-gradient(145deg, #1b2940, #0c1426 78%);
+}
+:is(body.season2, body.season3) .btn.ghost {
+  color: var(--celestial-ink);
+  background: #17243c;
+  border: 1px solid var(--celestial-border);
+  box-shadow: 0 4px 0 #070d1b;
+}
+:is(body.season2, body.season3) button:focus-visible {
+  outline: 2px solid var(--realm-focus);
+  outline-offset: 3px;
+}
+
+:is(body.season2, body.season3) #ovTitle {
+  background: linear-gradient(90deg, #080f2670, #0e162cbb), var(--realm-title-backdrop) center / cover;
+}
+:is(body.season2, body.season3) #ovTitle .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 1048px;
+  min-height: 546px;
+  justify-content: center;
+  padding: 34px 38px 34px 594px;
+  background: linear-gradient(115deg, #273750, #0b1427 76%);
+  border-color: #edcb89a6;
+}
+:is(body.season2, body.season3) #titleArt {
+  width: 575px;
+  background-position: 48% 50%;
+  mask-image: linear-gradient(90deg, black 80%, transparent);
+}
+:is(body.season2, body.season3) #ovTitle .season-bar { order: -3; margin: 0; }
+:is(body.season2, body.season3) #ovTitle .sub {
+  order: -2;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--celestial-gold);
+}
+:is(body.season2, body.season3) #ovTitle h1.logo { font-size: 48px; line-height: 1.02; }
+:is(body.season2, body.season3) #ovTitle .row { margin-top: 4px !important; }
+:is(body.season2, body.season3) #ovTitle .tip { order: 1; margin: 3px 0 0; color: var(--celestial-muted); }
+:is(body.season2, body.season3) #ovTitle .keys { order: 2; margin: 0; width: 100%; }
+:is(body.season2, body.season3) #ovTitle .keys .col { background: #0c142780; border-color: #b9cae044; }
+:is(body.season2, body.season3) #ovTitle .keys p { color: var(--celestial-muted); }
+:is(body.season2, body.season3) kbd { background: #26334b; border-color: #67748a; color: #fbf2df; }
+:is(body.season2, body.season3) #ovTitle kbd { min-width: 14px; padding: 2px 5px; }
+
+:is(body.season2, body.season3) #ovMap {
+  gap: 22px;
+  background: linear-gradient(180deg, #0a132fd9, #0b142750 30%, #091223a0 77%, #0b1427ed),
+    var(--realm-map-backdrop) center / cover, #101b30;
+  backdrop-filter: none;
+}
+:is(body.season2, body.season3) #ovMap .map-header {
+  width: min(880px, 100%);
+  justify-content: space-between;
+}
+:is(body.season2, body.season3) #mapTitle {
+  font: 700 36px Georgia, serif;
+  letter-spacing: 0 !important;
+}
+:is(body.season2, body.season3) #ovMap .season-bar { background: #101a2be8; border-color: var(--celestial-border); }
+:is(body.season2, body.season3) #map.celestial-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(880px, 100%);
+  height: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+.celestial-realms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.celestial-realm {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 132px;
+  padding: 14px 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--celestial-ink);
+  border: 1px solid #ecdfce88;
+  border-radius: 12px;
+  background: linear-gradient(0deg, #07101efc 5%, #0a1328ad 39%, #0a132812 90%),
+    var(--realm-image) center / cover, #172237;
+  box-shadow: 0 6px 18px #0409137a;
+}
+.celestial-realm[aria-pressed="true"] {
+  border-color: var(--realm-accent);
+  box-shadow: inset 0 0 0 2px var(--realm-accent), 0 8px 20px #040913a0;
+}
+.celestial-realm-name { font: 700 16px/1.1 Georgia, serif; text-shadow: 0 2px 5px #000; }
+.celestial-realm-progress { color: var(--celestial-muted); font: 800 11px/1.3 var(--font); margin-top: 7px; }
+.celestial-chamber {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  padding: 16px;
+  background: linear-gradient(100deg, #121e34f7, #0b1425f5);
+  border: 1px solid var(--celestial-border);
+  border-radius: 14px;
+  box-shadow: 0 12px 35px #04091482;
+}
+.celestial-levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  align-content: center;
+}
+.celestial-level {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid #8396b178;
+  border-radius: 8px;
+  background: #24324b;
+  color: var(--celestial-ink);
+  font: 900 18px var(--font);
+  cursor: pointer;
+}
+.celestial-level.is-locked { background: #111c30; color: #b6c0d3; border-color: #7285a04a; }
+.celestial-level[aria-pressed="true"] { border-color: var(--realm-accent); }
+@media (hover: hover) {
+  .celestial-realm:hover,
+  .celestial-level:hover { border-color: var(--realm-accent); }
+}
+.celestial-level[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--realm-accent);
+  background: var(--realm-accent);
+  color: #172035;
+}
+.celestial-level-mark {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font: 900 10px var(--font);
+  color: var(--realm-accent);
+}
+.celestial-level[aria-pressed="true"] .celestial-level-mark { color: inherit; }
+.celestial-level.is-locked .celestial-level-mark {
+  width: 8px;
+  height: 6px;
+  top: 8px;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  color: #a3b2c9;
+}
+.celestial-level.is-locked .celestial-level-mark::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: -5px;
+  height: 4px;
+  border: 1px solid currentColor;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.celestial-level.is-locked[aria-pressed="true"] .celestial-level-mark { color: inherit; }
+.celestial-details {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px 6px 16px;
+  border-left: 1px solid var(--celestial-border);
+}
+.celestial-status {
+  margin: 0;
+  color: var(--realm-accent);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.celestial-level-name { margin: 5px 0 8px; font: 700 26px/1.1 Georgia, serif; }
+.celestial-awards { margin: 0; font-size: 13px; color: var(--celestial-muted); }
+.celestial-medals { margin-top: 8px; }
+.celestial-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  margin-right: 4px;
+  color: #b0bcd0;
+  background: #1b2940;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.celestial-medal.earned { background: var(--celestial-gold); color: #172035; }
+:is(body.season2, body.season3) .celestial-launch:disabled {
+  transform: none;
+  color: #bac5d7;
+  background: #26324a;
+  box-shadow: none;
+  cursor: default;
+}
+:is(body.season2, body.season3) #totalStars {
+  margin: 0 4px;
+  padding: 6px 10px;
+  color: var(--celestial-ink);
+  font-weight: 900;
+  text-shadow: 0 2px 4px #000;
+}
+:is(body.season2, body.season3) #ovTitle:not(.show) ~ .credit,
+body:not(.season2, .season3) .celestial-pause-help,
+body:not(.season2, .season3) .celestial-pause { display: none; }
+
+body.season3 #ovTitle .card {
+  border-color: #8fdfdf9c;
+  background: linear-gradient(125deg, #232d4e, #10152d 75%);
+}
+
+:is(body.season2, body.season3) .hud { gap: 8px; height: 50px; background: linear-gradient(#070e1c95, transparent); }
+:is(body.season2, body.season3) .hud[inert] { visibility: hidden; }
+:is(body.season2, body.season3) .hud .pill { min-height: 28px; background: #0b1425f2; border-color: var(--celestial-border); }
+:is(body.season2, body.season3) .hud button { min-width: 26px; min-height: 26px; }
+:is(body.season2, body.season3) #lvlName { color: var(--celestial-ink) !important; }
+:is(body.season2, body.season3) #runGoal { color: var(--celestial-muted); margin-left: 0; }
+:is(body.season2, body.season3) #toast {
+  width: max-content;
+  max-width: 80%;
+  box-sizing: border-box;
+  background: #0b1425f2;
+  color: var(--celestial-ink);
+  border-color: var(--celestial-border);
+  text-align: center;
+}
+:is(body.season2, body.season3) #ovPause .tip, :is(body.season2, body.season3) #ovWin .stat,
+:is(body.season2, body.season3) #ovWin .ranktable { color: var(--celestial-muted); }
+
+@media (max-width:650px) and (orientation:portrait), (pointer:coarse) and (max-height:500px) {
+  :is(body.season2, body.season3) #stage.menu #ovTitle .card {
+    gap: 10px;
+    padding: 190px 18px 22px;
+  }
+  :is(body.season2, body.season3) #stage.menu #titleArt {
+    background-position: center 56%;
+    mask-image: linear-gradient(black 75%, transparent);
+  }
+  :is(body.season2, body.season3) #stage.menu #ovTitle h1.logo { font-size: 28px; }
+  :is(body.season2, body.season3) #stage.menu #ovTitle .sub { font-size: 10px; }
+  :is(body.season2, body.season3) #stage.menu #ovTitle .keys { margin: 0; }
+  :is(body.season2, body.season3) #stage.menu #ovTitle .keys .col { padding: 9px; }
+  :is(body.season2, body.season3) #stage.menu #ovMap { gap: 14px; }
+  :is(body.season2, body.season3) #ovMap .map-header { justify-content: center; gap: 8px; }
+  body.season3 #ovMap .season-tab { padding: 6px 8px; font-size: 11px; }
+  :is(body.season2, body.season3) #mapTitle { width: 100%; font-size: 28px; text-align: center; }
+  :is(body.season2, body.season3) #map.celestial-map { gap: 12px; }
+  .celestial-realm { min-height: 88px; padding: 9px 10px; }
+  .celestial-realm-name { font-size: 15px; }
+  .celestial-realm-progress { font-size: 10px; margin-top: 4px; }
+  .celestial-chamber { grid-template-columns: minmax(0, 1fr) minmax(190px, .6fr); padding: 12px; gap: 12px; }
+  .celestial-level-name { font-size: 21px; }
+  :is(body.season2, body.season3) #ovMap > .row { gap: 7px; padding-bottom: 10px; }
+  :is(body.season2, body.season3) #ovMap > .row .btn { font-size: 12px; }
+}
+
+@media (max-width:650px) and (orientation:portrait) {
+  :is(body.season2, body.season3) #ovMap { background-position: center; }
+  .celestial-realms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .celestial-chamber { grid-template-columns: minmax(0, 1fr); }
+  .celestial-details { border: 0; border-top: 1px solid var(--celestial-border); padding: 10px 0 0; }
+  .celestial-launch { width: 100%; min-height: 42px; }
+  :is(body.season2, body.season3) #app:has(.celestial-mobile-bar:not([hidden])) { padding-top: 108px; }
+  .celestial-mobile-bar {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    pointer-events: none;
+  }
+  :is(body.season2, body.season3) .celestial-mobile-bar .hud {
+    position: static;
+    height: auto;
+    padding: max(8px, env(safe-area-inset-top)) 10px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  :is(body.season2, body.season3) .celestial-mobile-bar .hud .pill:first-child { flex: 1 1 100%; }
+  :is(body.season2, body.season3) .celestial-mobile-bar .hud .pill { padding: 3px 8px; font-size: 13px; }
+  :is(body.season2, body.season3) .celestial-mobile-bar .hud button { min-width: 30px; min-height: 36px; }
+  :is(body.season2, body.season3) .celestial-mobile-bar .hud .solo-badge { white-space: nowrap; font-size: 10px; }
+  :is(body.season2, body.season3) .celestial-mobile-bar #toast {
+    position: static;
+    transform: none;
+    margin: 8px auto 0;
+    font-size: 13px;
+    max-width: calc(100% - 20px);
+  }
+}

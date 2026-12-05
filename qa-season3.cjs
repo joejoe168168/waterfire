@@ -1,0 +1,266 @@
+// Fast pure-Node.js real-physics verifier for all 60 Season 3 levels.
+// Extracts the exact physics engine from ember-tide.html and replays full cooperative routes
+// from qa-season3-routes.js — verifying every level collects all crystals (including white),
+// reaches both doors simultaneously with 0 deaths, and finishes under par.
+// Usage:
+//   node qa-season3.cjs          verify all defined levels & routes
+//   node qa-season3.cjs 5        verify just level 5
+//   node qa-season3.cjs 1-15     verify range 1..15
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, 'ember-tide.html'), 'utf8');
+const s3Src = fs.readFileSync(path.join(__dirname, 'season3-levels.js'), 'utf8');
+const routesPath = path.join(__dirname, 'qa-season3-routes.js');
+const routesSrc = fs.existsSync(routesPath) ? fs.readFileSync(routesPath, 'utf8') : '[]';
+
+const mConst = html.indexOf('const T = 36');
+const mConstEnd = html.indexOf('const $ = id');
+const mPhys = html.indexOf('/* ------------------------- physics constants');
+const mRender = html.indexOf('/* ------------------------- rendering');
+if (mConst < 0 || mPhys < 0 || mRender < 0) throw new Error('Could not locate engine sections in ember-tide.html');
+
+const engineCode = [
+  html.slice(mConst, mConstEnd),
+  'const Audio = { init(){}, resume(){}, jump(){}, land(){}, gem(){}, lever(){}, button(){}, door(){}, die(){}, win(){}, swap(){}, spring(){}, bridge(){}, grav(){}, cannon(){}, phase(){}, click(){} };',
+  'const UI = { toast(){}, hud(){}, show(){}, hideAll(){} };',
+  'const Game = { solo: false, active: "fire", season: 3, level: null, state: "play", fairySel: 0, fairyDrag: null, startLevel(){}, levelComplete(){} };',
+  'const Input = { down: {}, pressed: {}, flush(){ this.pressed = {}; } };',
+  html.slice(mPhys, html.indexOf('/* ------------------------- input')),
+  html.slice(html.indexOf('/* ------------------------- level runtime'), mRender),
+  fs.readFileSync(path.join(__dirname, 'player-experience.js'), 'utf8').match(/const carryPlatform[\s\S]*?^\};/m)[0],
+  s3Src,
+  'globalThis.__engine = { T, COLS, ROWS, W, H, Level, Platform, Pulley, Player, Input, Game, SEASON3_LEVELS };'
+].join('\n');
+
+const ctx = vm.createContext({ Math, Object, Array, Set, Map, Number, String, Boolean, Error, console, setTimeout: () => {}, clearTimeout: () => {} });
+vm.runInContext(engineCode, ctx);
+const { T, COLS, ROWS, Level, Input, Game, SEASON3_LEVELS } = ctx.__engine;
+
+// Structural validation on all Season 3 levels
+const seenNames = new Set();
+for (let i = 0; i < SEASON3_LEVELS.length; i++) {
+  const d = SEASON3_LEVELS[i];
+  const tag = `S3 Level ${i + 1} (${d.name})`;
+  if (seenNames.has(d.name)) throw new Error(`${tag}: duplicate name`);
+  seenNames.add(d.name);
+  if (d.map.length !== ROWS) throw new Error(`${tag}: height ${d.map.length} !== ${ROWS}`);
+  for (let r = 0; r < ROWS; r++) {
+    const row = d.map[r];
+    if (row.length !== COLS) throw new Error(`${tag}: row ${r} width ${row.length} !== ${COLS}`);
+    if (!/^[#.xiL~GFWfwrb*]+$/.test(row)) throw new Error(`${tag}: invalid char in row ${r}: ${row}`);
+  }
+  const flat = d.map.join('');
+  for (const c of 'FWfw') if (flat.split(c).length - 1 !== 1) throw new Error(`${tag}: must have exactly one '${c}'`);
+  if (!(d.par > 0 && d.hint)) throw new Error(`${tag}: par and hint required`);
+  const sources = new Set(d.ents.filter(e => ['button', 'lever', 'timer', 'sensor', 'ring'].includes(e.t)).map(e => e.id));
+  for (const e of d.ents) {
+    if (['plat', 'fan', 'mirror', 'frost', 'emitter', 'spring', 'bridge', 'belt', 'gpad', 'cannon', 'current', 'barrier', 'phase'].includes(e.t) && e.id) {
+      for (const part of e.id.split(/[&|]/)) {
+        if (!sources.has(part)) throw new Error(`${tag}: ${e.t} references missing trigger '${part}' (from '${e.id}')`);
+      }
+    }
+  }
+  // Safe idle spawn check (180 substeps = 1.5s)
+  const lv = new Level(d, i);
+  Game.level = lv; Input.down = {}; Input.flush();
+  for (let k = 0; k < 180; k++) { lv.update(1 / 120); Input.flush(); }
+  const inWall = p => {
+    for (let y = Math.floor((p.y + 0.1) / T); y <= Math.floor((p.y + p.h - 0.1) / T); y++)
+      for (let x = Math.floor((p.x + 0.1) / T); x <= Math.floor((p.x + p.w - 0.1) / T); x++)
+        if (lv.solid(x, y)) return true;
+    return false;
+  };
+  if (lv.players.some(p => p.dead || inWall(p))) throw new Error(`${tag}: unsafe idle spawn!`);
+}
+console.log(`Structure & idle-spawn OK for ${SEASON3_LEVELS.length} Season 3 level(s).`);
+
+// Parse filter arg
+let minL = 1, maxL = SEASON3_LEVELS.length;
+if (process.argv[2]) {
+  if (process.argv[2].includes('-')) { const [a, b] = process.argv[2].split('-').map(Number); minL = a; maxL = b; }
+  else { minL = maxL = Number(process.argv[2]); }
+}
+
+const KEYS = { fire: ['ArrowLeft', 'ArrowRight', 'ArrowUp'], water: ['KeyA', 'KeyD', 'KeyW'] };
+
+function runRoute(idx, routeFn) {
+  const d = SEASON3_LEVELS[idx];
+  const level = new Level(d, idx);
+  Game.level = level; Game.state = 'play'; Game.solo = false; Game.active = 'fire';
+
+  const pos = () => level.players.map(p => `${p.kind}(${((p.x + p.w / 2) / T).toFixed(2)},${((p.y + p.h) / T).toFixed(2)},g=${p.gravDir || 1})`).join(' ') + (level.boxes.length ? ' box(' + level.boxes.map(b => `${((b.x + b.w / 2) / T).toFixed(1)},${((b.y + b.h) / T).toFixed(1)}`).join(';') + ')' : '') + ` t=${level.time.toFixed(1)}`;
+  const feet = k => (level[k].y + level[k].h) / T;
+  const top = k => level[k].y / T;
+  const cx = k => (level[k].x + level[k].w / 2) / T;
+  const grav = k => level[k].gravDir || 1;
+  const plat = i => level.plats[i];
+  const box = i => level.boxes[i];
+  const lit = id => level.trigger(id);
+
+  function tick(actions) {
+    Input.down = {}; Input.pressed = {};
+    for (const kind of ['fire', 'water']) {
+      const c = actions && actions[kind]; if (!c) continue;
+      const k = KEYS[kind];
+      if (c.dir > 0) Input.down[k[1]] = true; else if (c.dir < 0) Input.down[k[0]] = true;
+      if (c.jump) { Input.down[k[2]] = true; if (level[kind].onGround) Input.pressed[k[2]] = true; }
+    }
+    level.update(1 / 120); Input.flush();
+    level.update(1 / 120); Input.flush();
+    if (level.deaths > 0) throw new Error('DEATH at ' + pos());
+  }
+  function wait(n = 30, actions) { for (let i = 0; i < n; i++) { if (level.done) return; tick(actions); } }
+  function until(test, limit = 3000, actions) {
+    for (let i = 0; i < limit; i++) { if (level.done || test()) return; tick(actions); }
+    throw new Error('until timed out; ' + pos());
+  }
+  function go(kind, x, o = {}) {
+    const { jump = false, feet: f, top: tp, limit = 1600, tol = 5, other = null } = o;
+    const p = level[kind], target = x * T;
+    for (let i = 0; i < limit; i++) {
+      if (level.done) return;
+      const d = target - (p.x + p.w / 2);
+      const yOk = (f === undefined || Math.abs((p.y + p.h) / T - f) < 0.2) && (tp === undefined || Math.abs(p.y / T - tp) < 0.2);
+      if (Math.abs(d) < tol && yOk && p.onGround) { wait(4, other ? { [other.kind]: other } : null); return; }
+      const a = { [kind]: { dir: Math.abs(d) < 3 ? 0 : Math.sign(d), jump } };
+      if (other) a[other.kind] = other;
+      tick(a);
+    }
+    throw new Error(`${kind} cannot reach ${x}${f !== undefined ? '@' + f : ''}; ${pos()}`);
+  }
+  function goBoth(xf, xw, o = {}) {
+    const { jump = false, jumpF, jumpW, ff, fw, limit = 1800 } = o;
+    for (let i = 0; i < limit; i++) {
+      if (level.done) return;
+      const a = {}; let done = true;
+      for (const [kind, x, f, j] of [['fire', xf, ff, jumpF === undefined ? jump : jumpF], ['water', xw, fw, jumpW === undefined ? jump : jumpW]]) {
+        if (x === undefined || x === null) { a[kind] = { dir: 0 }; continue; }
+        const p = level[kind], d = x * T - (p.x + p.w / 2);
+        const at = Math.abs(d) < 5 && (f === undefined || Math.abs((p.y + p.h) / T - f) < 0.2) && p.onGround;
+        if (!at) done = false;
+        a[kind] = { dir: at || Math.abs(d) < 3 ? 0 : Math.sign(d), jump: at ? false : j };
+      }
+      if (done) { wait(4); return; }
+      tick(a);
+    }
+    throw new Error('goBoth timed out; ' + pos());
+  }
+  function hop(kind, dir, n = 35, o = {}) {
+    const { hold = n, other = null } = o;
+    for (let i = 0; i < n; i++) {
+      if (level.done) return;
+      const a = { [kind]: { dir, jump: i < hold } };
+      if (other) a[other.kind] = other;
+      tick(a);
+    }
+  }
+  function springTo(kind, springX, landX, landY, o = {}) {
+    const { limit = 800, holdDir = null } = o;
+    const p = level[kind];
+    for (let i = 0; i < 600; i++) {
+      if (level.done) return;
+      if (!p.onGround && p.vy < -150) break;
+      const d = springX * T - (p.x + p.w / 2);
+      tick({ [kind]: { dir: Math.abs(d) < 3 ? 0 : Math.sign(d), jump: false } });
+    }
+    for (let i = 0; i < limit; i++) {
+      if (level.done) return;
+      const d = landX * T - (p.x + p.w / 2);
+      const cleared = (p.y + p.h) / T <= landY + 0.05;
+      const dir = (holdDir !== null && !cleared && p.vy < 0) ? holdDir : (Math.abs(d) < 4 ? 0 : Math.sign(d));
+      tick({ [kind]: { dir, jump: false } });
+      if (p.onGround && Math.abs((p.y + p.h) / T - landY) < 0.35 && Math.abs(d) < 28) { wait(4); return; }
+    }
+    throw new Error(`${kind} springTo(${springX}->${landX}@${landY}) failed; ${pos()}`);
+  }
+  function enterCannon(kind, cannonX, cond, limit = 900) {
+    const p = level[kind];
+    for (let i = 0; i < 500; i++) {
+      if (level.done || p.cannon) break;
+      const d = cannonX * T - (p.x + p.w / 2);
+      tick({ [kind]: { dir: Math.abs(d) < 3 ? 0 : Math.sign(d) } });
+    }
+    if (!p.cannon) throw new Error(`${kind} never entered cannon at ${cannonX}; ${pos()}`);
+    for (let i = 0; i < limit; i++) {
+      if (level.done || cond()) return;
+      tick();
+    }
+    throw new Error(`${kind} enterCannon(${cannonX}) flight timed out; ${pos()}`);
+  }
+  function walkTo(kind, targetX, cond, limit = 900) {
+    const p = level[kind];
+    for (let i = 0; i < limit; i++) {
+      if (level.done || cond()) return;
+      const d = targetX * T - (p.x + p.w / 2);
+      tick({ [kind]: { dir: Math.abs(d) < 3 ? 0 : Math.sign(d) } });
+    }
+    throw new Error(`${kind} walkTo(${targetX}) timed out; ${pos()}`);
+  }
+  function pushBox(kind, bi, targetX, o = {}) {
+    const { limit = 1600, tol = 6 } = o;
+    const b = level.boxes[bi], p = level[kind];
+    const dir = Math.sign(targetX * T - (b.x + b.w / 2));
+    if (!dir) return;
+    go(kind, (b.x + b.w / 2) / T - dir * 1.15, { tol: 10, limit: 1000 });
+    for (let i = 0; i < limit; i++) {
+      if (level.done) return;
+      const bc = b.x + b.w / 2;
+      if (dir * (bc - targetX * T) >= -tol) { wait(4); return; }
+      tick({ [kind]: { dir } });
+    }
+    throw new Error(`${kind} pushBox(${bi}->${targetX}) failed; box@(${((b.x + b.w / 2) / T).toFixed(2)},${((b.y + b.h) / T).toFixed(2)}) ${pos()}`);
+  }
+  function portal(kind, i, o = {}) {
+    const p = level[kind], pt = level.portals[i], dir = Math.sign(pt.cx - (p.x + p.w / 2)) || 1;
+    for (let n = 0; n < (o.limit || 900); n++) {
+      if (p.portalLock === pt.to) { wait(4); return; }
+      tick({ [kind]: { dir, jump: !!o.jump } });
+    }
+    throw new Error(kind + ' never went through portal ' + i + '; ' + pos());
+  }
+  function land(kind, limit = 600, dir = 0) {
+    const p = level[kind];
+    until(() => !p.cannon && p.onGround, limit, dir ? { [kind]: { dir } } : null);
+    wait(4);
+  }
+  function fairy(i, x, y) { const f = level.fairies[i]; f.tx = x * T; f.ty = y * T; }
+  function fairyAt(i, limit = 1800) { const f = level.fairies[i]; until(() => Math.hypot(f.x - f.tx, f.y - f.ty) < 2, limit); }
+  function ride(kind, x, f, o = {}) {
+    const p = level[kind];
+    const lift = level.plats.find(s => x * T >= s.x - 2 && x * T <= s.x + s.w + 2 && (s.auto || s.pulley || s.by !== s.ay));
+    if (lift && !level.restingOn(p, lift)) {
+      const fl = (p.y + p.h) / T;
+      go(kind, p.x + p.w / 2 < lift.x ? lift.x / T - 0.8 : (lift.x + lift.w) / T + 0.8);
+      until(() => Math.abs(lift.y / T - fl) < 0.25);
+      go(kind, x, { jump: true });
+    }
+    until(() => Math.abs((p.y + p.h) / T - f) < 0.2 && p.onGround, o.limit || 2400);
+  }
+
+  wait(4);
+  routeFn({ level, T, cx, feet, top, grav, plat, box, lit, wait, until, go, goBoth, hop, springTo, walkTo, enterCannon, pushBox, portal, land, fairy, fairyAt, ride, tick });
+  wait(8);
+  if (!level.done) throw new Error('doors not both occupied; ' + pos());
+  const missed = level.gems.filter(g => !g.got);
+  if (missed.length) throw new Error('missed ' + missed.length + ' crystal(s) at ' + missed.map(g => `${g.kind}(${(g.x / T).toFixed(1)},${(g.y / T).toFixed(1)})`).join(', '));
+  if (!(level.time <= d.par)) throw new Error(`over par: ${level.time.toFixed(1)}s / ${d.par}s`);
+  return `PASS S3-${idx + 1} ${d.name}: all ${level.gems.length} crystals, both exits, 0 deaths, ${level.time.toFixed(1)}s / par ${d.par}s`;
+}
+
+const routes = vm.runInContext(`(${routesSrc})`, vm.createContext({ Math }));
+let passed = 0, failed = 0;
+for (let i = minL - 1; i < Math.min(maxL, SEASON3_LEVELS.length); i++) {
+  if (!routes[i]) { console.log(`SKIP S3-${i + 1} ${SEASON3_LEVELS[i].name}: no route yet`); continue; }
+  try {
+    console.log(runRoute(i, routes[i]));
+    passed++;
+  } catch (err) {
+    console.error(`FAIL S3-${i + 1} ${SEASON3_LEVELS[i].name}: ${err.message}`);
+    failed++;
+  }
+}
+console.log(`\nSummary: ${passed} passed, ${failed} failed (of ${SEASON3_LEVELS.length} levels defined).`);
+if (failed) process.exit(1);

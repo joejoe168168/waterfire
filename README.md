@@ -1,10 +1,40 @@
 # waterfire — Water Jac and Fire Jay
 
-A cooperative elemental puzzle platformer with **120 levels across two full seasons** (60 levels in Season 1 + 60 new levels in Season 2), switchable directly inside the game.
+A cooperative elemental puzzle platformer with **180 levels across three full seasons** (60 levels in Season 1 + 60 levels in Season 2 + 60 new levels in Season 3), switchable directly inside the game.
 Open `index.html` in any modern browser or publish this folder as a GitHub Pages site.
 `ember-tide.html` is the source filename; run `node sync-entry.cjs` after editing it to update the identical GitHub entry point, `index.html`.
-Keep `levels-pack.js`, `season2-levels.js`, `forest-polish.js`, `player-experience.js`, and the `assets` folder with the HTML files.
+Keep `levels-pack.js`, `season2-levels.js`, `season3-levels.js`, `forest-polish.js`, `player-experience.js`, `realm-polish.js`, `realm-polish.css`, `season3-effects.js`, and the `assets` folder with the HTML files.
 No build step or server required; Google Fonts is optional.
+
+## Season 3 — The Astral Odyssey (60 Levels)
+
+Switch freely between **Season 1**, **Season 2**, and **Season 3** from the title screen, the level map, or the pause menu. Season 3 keeps its own independent progress, medals, ranks, and best times (`Save.data.s3`) while preserving Season 1 and Season 2 saves intact.
+
+### Four Progressive Realms (Beginner → Master)
+1. **The Coral Abyss** (Levels 1–15) — Introductory & foundational co-op: directional jet currents, elemental forcefield barriers, Sun/Moon phase blocks, reef launch cannons, and upside-down gravity pads.
+2. **The Magma Caldera** (Levels 16–30) — Intermediate volcanic machinery: thermal updrafts, obsidian cannons, inverted ceiling crates, basalt phase gates, and crossfire slingshots.
+3. **The Gravity Spire** (Levels 31–45) — Advanced anti-gravity relays: inverted ceiling switches, upside-down portals & hard-light bridges, ceiling mirrors, and orbital crate cannons.
+4. **The Astral Nexus** (Levels 46–60) — Master cosmic trials: starlight currents, nebula phase gauntlets, fairies, dark chambers, timed gravity spires, and full multi-mechanic syntheses culminating in **60 · Odyssey Finale**.
+
+### Season 3 Physics & Cooperative Mechanics
+- **Gravity Inversion Pads & Ceiling Switches**: luminous violet pads that invert gravity for heroes and pushable crates (`gravDir = -1`), letting them walk on ceilings, jump downward, and trigger upside-down ceiling levers and pressure plates.
+- **Elemental Launch Cannons**: brass-and-obsidian barrels that briefly charge and fire heroes or crates along calibrated ballistic arcs with visible trajectory pips; some cannons require a partner's switch or filter by element.
+- **Directional Currents / Jet Streams**: glowing aquatic, thermal, or cosmic force fields that propel heroes and crates horizontally or vertically; switch-linked currents can toggle on/off or reverse flow mid-puzzle.
+- **Elemental Forcefield Barriers**: shimmering vertical energy walls tuned to Fire (`fire`), Water (`water`), Crates (`box`), or Solid (`solid`) that let only the matching hero or crate pass through unless toggled by a switch.
+- **Sun / Moon Phase Blocks**: alternating golden Sun and indigo Moon crystal blocks where one phase is solid while the other is ghosted; flipping a linked switch or timer swaps them instantaneously with safe anti-crush pass-through.
+
+### Season 3 Artwork & Verification
+Season 3's title and four realm paintings use WebP at their original dimensions. The realm picker shows saved ranks, medals and times. Each realm has its own terrain material, and floor and ceiling edges stay readable under inverted gravity. In play, phase blocks and forcefields show their current collision state, and gravity pads indicate which way they send a hero. The artwork is documented in `assets/PROMPTS.md`.
+
+Run the pure-Node physics verifier (no Playwright required) to simulate all 60 Season 3 levels end-to-end (every crystal collected, zero deaths, under par):
+
+```text
+node qa-season3.cjs
+node qa-season3.cjs 1-15
+node qa-season3.cjs 60
+```
+
+With Playwright and Edge available, run `node qa-season3-visual.cjs` to check the interface, all 60 scenes, and the phase and forcefield visuals. Pass a folder path to save preview screenshots.
 
 ## Season 2 — The Celestial Sanctum (60 Levels)
 
@@ -24,7 +54,7 @@ Switch freely between **Season 1** and **Season 2** from the title screen, the l
 - **Reversible Conveyor Belts**: geared stone tracks that carry heroes and crates and reverse direction when their linked switch is triggered.
 
 ### Season 2 Artwork & Verification
-All Season 2 backgrounds (`s2-sky-sanctum.png`, `s2-clockwork-forge.png`, `s2-prism-observatory.png`, `s2-eclipse-citadel.png`) and the Season 2 title hero illustration (`s2-heroes.png`) were generated with Nano Banana and documented in `assets/PROMPTS.md`.
+Season 2 has an illustrated realm map with per-level ranks, medals, and times. The four realms use different terrain materials and lanterns alongside their original painted backgrounds. The generated campaign map and texture atlas are documented in `assets/PROMPTS.md`.
 
 Run the pure-Node physics verifier (no Playwright required) to simulate all 60 Season 2 levels end-to-end (every crystal collected, zero deaths, under par):
 
@@ -33,6 +63,8 @@ node qa-season2.cjs
 node qa-season2.cjs 1-15
 node qa-season2.cjs 60
 ```
+
+With Playwright and Edge available, run `node qa-season2-visual.cjs` to check both game entry points, the four realm pickers, all 60 renders, and the phone layout. Pass a folder path to save preview screenshots.
 
 ## Visual edition
 Generated forest-temple artwork now appears in gameplay, the title screen and the level map.

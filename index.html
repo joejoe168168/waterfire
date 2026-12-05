@@ -106,13 +106,14 @@ kbd{display:inline-block;min-width:22px;padding:3px 7px;border-radius:6px;backgr
 .map{background:linear-gradient(#061b2855,#061b2888),url('assets/forest-temple.png') center/cover}
 .node{background:radial-gradient(circle at 35% 25%,#b4e3ca,#437b73 65%,#1a3942);border-color:#cfeddf}
 #ovMap h2{text-shadow:0 3px 15px #000}
-/* Season Switcher & Season 2 Celestial Theme */
-.season-bar{display:inline-flex;gap:6px;padding:4px;border-radius:14px;background:rgba(5,16,22,.78);border:1px solid rgba(160,210,220,.25);box-shadow:0 6px 20px rgba(0,0,0,.4);margin-bottom:10px}
-.season-tab{cursor:pointer;border:none;border-radius:10px;padding:7px 14px;font:800 13px var(--font);letter-spacing:.4px;color:#9ebdb9;background:transparent;transition:all .15s ease;display:inline-flex;align-items:center;gap:6px}
+/* Season Switcher & Season 2 / Season 3 Themes */
+.season-bar{display:inline-flex;gap:5px;padding:4px;border-radius:14px;background:rgba(5,16,22,.78);border:1px solid rgba(160,210,220,.25);box-shadow:0 6px 20px rgba(0,0,0,.4);margin-bottom:10px;flex-wrap:wrap;justify-content:center}
+.season-tab{cursor:pointer;border:none;border-radius:10px;padding:6px 12px;font:800 12.5px var(--font);letter-spacing:.35px;color:#9ebdb9;background:transparent;transition:all .15s ease;display:inline-flex;align-items:center;gap:5px}
 .season-tab:hover{color:#eefaf6;background:rgba(255,255,255,.07)}
 .season-tab.active{color:#08161a;background:linear-gradient(135deg,#b4e6cd,#65bea9);box-shadow:0 3px 12px rgba(101,190,169,.4)}
 .season-tab.s2.active{color:#170f04;background:linear-gradient(135deg,#ffe29a,#e5a23a);box-shadow:0 3px 14px rgba(245,197,66,.45)}
-.map-header{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.season-tab.s3.active{color:#071320;background:linear-gradient(135deg,#8af7eb,#9c82ff);box-shadow:0 3px 14px rgba(124,225,255,.45)}
+.map-header{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .map-header .season-bar{margin-bottom:0}
 body.season2 #ovTitle{background:linear-gradient(90deg,rgba(10,12,28,.16),rgba(10,12,28,.45)),url('assets/s2-sky-sanctum.png') center/cover}
 body.season2 #ovTitle .card{border-color:#e5b96255;background:linear-gradient(110deg,#12172dee,#0a0f22f5)}
@@ -124,7 +125,17 @@ body.season2 .node.realm-2{background:radial-gradient(circle at 35% 25%,#f2b679,
 body.season2 .node.realm-3{background:radial-gradient(circle at 35% 25%,#cbb5ff,#5948a8 65%,#191438);border-color:#dfd2ff}
 body.season2 .node.realm-4{background:radial-gradient(circle at 35% 25%,#ff9bb8,#7a2658 65%,#1f0d24);border-color:#ffd0e2}
 body.season2 .credit{color:#dfd3ba;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+body.season3 #ovTitle .card{border-color:#74ede455;background:linear-gradient(110deg,#08192dee,#0b0f2af5)}
+body.season3 #titleArt{background-image:url('assets/s3-heroes.webp')}
+body.season3 .btn:not(.ghost){background:linear-gradient(135deg,#8af7eb,#69b8ff);box-shadow:0 5px 0 #194d6e,0 10px 28px #0006;color:#061522}
+body.season3 .map{background:linear-gradient(#070d2455,#060b1e99),url('assets/s3-astral-nexus.webp') center/cover;border-color:#74ede433}
+body.season3 .node{background:radial-gradient(circle at 35% 25%,#8cf7ec,#1b7e8c 65%,#0c2636);border-color:#b8fff6}
+body.season3 .node.realm-2{background:radial-gradient(circle at 35% 25%,#ffb67a,#b8401e 65%,#2b1010);border-color:#ffd4ab}
+body.season3 .node.realm-3{background:radial-gradient(circle at 35% 25%,#d0a8ff,#633ca8 65%,#1b1038);border-color:#e6ccff}
+body.season3 .node.realm-4{background:radial-gradient(circle at 35% 25%,#8ff5ff,#8a3ca8 65%,#130b2c);border-color:#d6f7ff}
+body.season3 .credit{color:#c9f0ef;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 </style>
+<link rel="stylesheet" href="realm-polish.css">
 </head>
 <body>
 <div id="app">
@@ -153,6 +164,7 @@ body.season2 .credit{color:#dfd3ba;text-shadow:0 1px 4px rgba(0,0,0,.9)}
       <div class="season-bar" role="tablist" aria-label="Choose Season">
         <button type="button" class="season-tab s1 active" data-season="1" role="tab" aria-selected="true">🌿 Season 1</button>
         <button type="button" class="season-tab s2" data-season="2" role="tab" aria-selected="false">✨ Season 2</button>
+        <button type="button" class="season-tab s3" data-season="3" role="tab" aria-selected="false">🌌 Season 3</button>
       </div>
       <h1 class="logo"><span class="w">Water Jac</span><span class="amp">and</span><span class="f">Fire Jay</span></h1>
       <div class="sub" id="titleSub">A FOREST TEMPLE CO-OP PLATFORMER</div>
@@ -176,6 +188,7 @@ body.season2 .credit{color:#dfd3ba;text-shadow:0 1px 4px rgba(0,0,0,.9)}
       <div class="season-bar" role="tablist" aria-label="Switch Season">
         <button type="button" class="season-tab s1 active" data-season="1" role="tab" aria-selected="true">🌿 Season 1 (60)</button>
         <button type="button" class="season-tab s2" data-season="2" role="tab" aria-selected="false">✨ Season 2 (60)</button>
+        <button type="button" class="season-tab s3" data-season="3" role="tab" aria-selected="false">🌌 Season 3 (60)</button>
       </div>
     </div>
     <div class="map" id="map"></div>
@@ -196,7 +209,12 @@ body.season2 .credit{color:#dfd3ba;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 
   <div class="overlay" id="ovPause">
     <div class="card"><h2>Paused</h2><p class="tip">Press <kbd>P</kbd> or <kbd>Esc</kbd> to resume</p>
-      <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnPauseMap">Map</button><button class="btn ghost" id="btnPauseSeason">Switch Season</button><button class="btn ghost" id="btnPauseRestart">↻ Restart</button><button class="btn" id="btnResume">Resume</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnPauseMap">Map</button><button class="btn ghost" id="btnPauseRestart">↻ Restart</button><button class="btn" id="btnResume">Resume</button></div>
+      <div class="season-bar" style="margin-top:12px;margin-bottom:0" role="tablist" aria-label="Jump to Season">
+        <button type="button" class="season-tab s1 active" data-season="1" data-jump-map="1" role="tab">🌿 S1</button>
+        <button type="button" class="season-tab s2" data-season="2" data-jump-map="1" role="tab">✨ S2</button>
+        <button type="button" class="season-tab s3" data-season="3" data-jump-map="1" role="tab">🌌 S3</button>
+      </div>
       <p class="tip" id="pauseMode"></p></div>
   </div>
   <div class="credit" id="creditLine">Water Jac and Fire Jay · The Forest Temple</div>
@@ -230,12 +248,17 @@ const Save = {
       if (!this.data.s2) this.data.s2 = { ranks: {}, times: {}, medals: {}, unlocked: 1 };
       return this.data.s2;
     }
+    if (id === 3) {
+      if (!this.data.s3) this.data.s3 = { ranks: {}, times: {}, medals: {}, unlocked: 1 };
+      return this.data.s3;
+    }
     return this.data;
   },
   resetSeason(s) {
     const id = s || (typeof Game !== 'undefined' ? Game.season : 1);
     if (id === 2) { this.data.s2 = { ranks: {}, times: {}, medals: {}, unlocked: 1 }; this.save(); }
-    else { const keepS2 = this.data.s2; this.reset(); if (keepS2) { this.data.s2 = keepS2; this.save(); } }
+    else if (id === 3) { this.data.s3 = { ranks: {}, times: {}, medals: {}, unlocked: 1 }; this.save(); }
+    else { const keepS2 = this.data.s2, keepS3 = this.data.s3; this.reset(); if (keepS2) this.data.s2 = keepS2; if (keepS3) this.data.s3 = keepS3; this.save(); }
   },
   reset() { this.data = { ranks: {}, times: {}, unlocked: 1, muted: this.data.muted }; this.save(); }
 };
@@ -278,6 +301,9 @@ const Audio = {
   swap() { this.tone(500, 0.08, 'triangle', 0.12, 300); },
   spring() { this.tone(240, 0.24, 'triangle', 0.18, 480); this.noise(0.12, 0.1, 0, 2200); },
   bridge() { this.tone(440, 0.14, 'sine', 0.1, 180); },
+  grav() { this.tone(360, 0.22, 'sine', 0.14, 340); this.tone(720, 0.18, 'triangle', 0.08, -280, 0.05); },
+  cannon() { this.tone(130, 0.24, 'sawtooth', 0.18, -80); this.noise(0.18, 0.22, 0, 1400); },
+  phase() { this.tone(540, 0.12, 'triangle', 0.1, 220); },
   click() { this.tone(900, 0.05, 'square', 0.05); }
 };
 
@@ -289,6 +315,9 @@ const paintedForest = new Image();
 paintedForest.onload = () => { Render.bgCache = null; };
 paintedForest.src = 'assets/forest-temple.png';
 const paintedS2 = ['s2-sky-sanctum.png', 's2-clockwork-forge.png', 's2-prism-observatory.png', 's2-eclipse-citadel.png'].map(file => {
+  const im = new Image(); im.onload = () => { Render.bgCache = null; }; im.src = 'assets/' + file; return im;
+});
+const paintedS3 = ['s3-coral-abyss.webp', 's3-magma-caldera.webp', 's3-gravity-spire.webp', 's3-astral-nexus.webp'].map(file => {
   const im = new Image(); im.onload = () => { Render.bgCache = null; }; im.src = 'assets/' + file; return im;
 });
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -3328,6 +3357,7 @@ const Input = {
   init() {
     addEventListener('keydown', e => {
       if (e.target instanceof Element && e.target.closest('button,input,select,textarea') && ['Enter','Space'].includes(e.code)) return;
+      if (e.code === 'Tab' && Game.season > 1 && (Game.state !== 'play' || Game.paused)) return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
       if (e.repeat) return;
       const fresh = !this.down[e.code];
@@ -3360,6 +3390,7 @@ class Level {
     this.torches = []; this.vines = []; this.timers = []; this.crumbles = []; this.fans = []; this.portals = [];
     this.emitters = []; this.mirrors = []; this.sensors = []; this.beams = []; this.frosts = []; this.fairies = []; this.rings = [];
     this.springs = []; this.bridges = []; this.belts = [];
+    this.gpads = []; this.cannons = []; this.currents = []; this.barriers = []; this.phases = [];
     this.season = typeof Game !== 'undefined' ? (Game.season || 1) : 1;
     this.dark = def.dark || 0;
     this.cgrid = Array.from({ length: ROWS }, () => new Array(COLS).fill(null));
@@ -3377,8 +3408,8 @@ class Level {
     this.fire = this.players[0]; this.water = this.players[1];
     for (const e of def.ents) {
       if (e.t === 'plat') this.plats.push(new Platform(e));
-      else if (e.t === 'lever') this.levers.push({ x: e.x * T, y: e.y * T, id: e.id, only: e.only || null, state: e.flip ? 1 : 0, flip: !!e.flip, anim: e.flip ? 1 : 0 });
-      else if (e.t === 'button') this.buttons.push({ x: e.x * T, y: e.y * T, id: e.id, only: e.only || null, pressed: false, anim: 0 });
+      else if (e.t === 'lever') this.levers.push({ x: e.x * T, y: e.y * T, id: e.id, only: e.only || null, ceil: !!e.ceil, state: e.flip ? 1 : 0, flip: !!e.flip, anim: e.flip ? 1 : 0 });
+      else if (e.t === 'button') this.buttons.push({ x: e.x * T, y: e.y * T, id: e.id, only: e.only || null, ceil: !!e.ceil, pressed: false, anim: 0 });
       else if (e.t === 'emitter') this.emitters.push({ id: e.id, dir: e.dir || 'r', cx: e.x * T + T / 2, cy: e.y * T + T / 2, x: e.x * T, y: e.y * T, w: T, h: T, on: !e.id });
       else if (e.t === 'mirror') this.mirrors.push({ id: e.id, a0: e.a || '/', a: e.a || '/', cx: e.x * T + T / 2, cy: e.y * T + T / 2, x: e.x * T, y: e.y * T, w: T, h: T, anim: 0 });
       else if (e.t === 'sensor') this.sensors.push({ id: e.id, cx: e.x * T + T / 2, cy: e.y * T + T / 2, x: e.x * T, y: e.y * T, lit: false, glow: 0 });
@@ -3391,7 +3422,15 @@ class Level {
       else if (e.t === 'spring') this.springs.push({ x: e.x * T, y: e.y * T, w: T, h: T, id: e.id || null, only: e.only || null, power: e.power || SPRING_V, vx: e.vx || 0, anim: 0, on: !e.id });
       else if (e.t === 'bridge') this.bridges.push({ x: e.x * T, y: e.y * T, w: (e.w || 2) * T, h: SLAB, thin: true, id: e.id || null, flip: !!e.flip, elem: e.elem || null, active: !e.id || !!e.flip, anim: (!e.id || !!e.flip) ? 1 : 0, isBridge: true });
       else if (e.t === 'belt') this.belts.push({ x: e.x * T, y: e.y * T, w: (e.w || 3) * T, h: 16, thin: true, dir: e.dir || 1, curDir: e.dir || 1, speed: e.speed || 95, id: e.id || null, phase: 0, isBelt: true });
-      else if (e.t === 'box') this.boxes.push({ x: e.x * T + (T - BOX) / 2, y: (e.y + 1) * T - BOX, w: BOX, h: BOX, vx: 0, vy: 0, on: null, isBox: true, mirror: e.mirror || null });
+      else if (e.t === 'gpad') this.gpads.push({ x: e.x * T, y: e.y * T, w: T, h: T, dir: e.dir || 0, id: e.id || null, only: e.only || null, ceil: !!e.ceil, on: !e.id, anim: 0 });
+      else if (e.t === 'cannon') this.cannons.push({ x: e.x * T, y: e.y * T, cx: e.x * T + T / 2, cy: e.y * T + T / 2, w: T, h: T, vx: e.vx || 0, vy: e.vy !== undefined ? e.vy : -650, id: e.id || null, only: e.only || null, hold: e.hold || 0.14, on: !e.id, recoil: 0 });
+      else if (e.t === 'current') this.currents.push({ x: e.x * T, y: e.y * T, w: (e.w || 2) * T, h: (e.h || 2) * T, fx: e.fx || 0, fy: e.fy || 0, id: e.id || null, rev: !!e.rev, only: e.only || null, on: !e.id || !!e.rev, curFx: e.fx || 0, curFy: e.fy || 0, phase: 0 });
+      else if (e.t === 'barrier') {
+        const bw = e.w || 1, bh = e.h || 1, vThin = bw === 1 && bh > 1, hThin = bh === 1 && bw > 1;
+        this.barriers.push({ x: e.x * T + (vThin ? 9 : 0), y: e.y * T + (hThin ? 9 : 0), w: vThin ? T - 18 : bw * T, h: hThin ? T - 18 : bh * T, tx: e.x * T, ty: e.y * T, tw: bw * T, th: bh * T, elem: e.elem || 'solid', id: e.id || null, flip: !!e.flip, active: !e.id || !!e.flip, anim: (!e.id || !!e.flip) ? 1 : 0, isBarrier: true });
+      }
+      else if (e.t === 'phase') this.phases.push({ x: e.x * T, y: e.y * T, w: (e.w || 2) * T, h: (e.h || 1) * T, id: e.id, state: e.state ? 1 : 0, active: !e.state, anim: e.state ? 0 : 1, isPhase: true });
+      else if (e.t === 'box') this.boxes.push({ x: e.x * T + (T - BOX) / 2, y: (e.y + 1) * T - BOX, w: BOX, h: BOX, vx: 0, vy: 0, gravDir: 1, gLock: 0, cannon: null, cannonCd: 0, on: null, isBox: true, mirror: e.mirror || null });
       else if (e.t === 'pulley') { const p = new Pulley(e); this.pulleys.push(p); this.plats.push(p.a, p.b); }
     }
     // decorations, deterministic per level
@@ -3417,8 +3456,21 @@ class Level {
     for (const br of this.bridges) {
       if (!br.active) continue;
       if (br.elem && br.elem !== 'both' && mover.kind !== br.elem) continue;
-      if (overlap(mover, br) && mover.y + mover.h > br.y + 6) continue;
+      if (overlap(mover, br) && ((mover.gravDir || 1) > 0 ? mover.y + mover.h > br.y + 6 : mover.y < br.y + br.h - 6)) continue;
       r.push(br);
+    }
+    for (const ba of this.barriers) {
+      if (!ba.active) continue;
+      if (ba.elem === 'fire' && mover.kind === 'fire') continue;
+      if (ba.elem === 'water' && mover.kind === 'water') continue;
+      if (ba.elem === 'box' && mover.isBox) continue;
+      if (ba.pass && ba.pass.has(mover)) continue;
+      r.push(ba);
+    }
+    for (const ph of this.phases) {
+      if (!ph.active) continue;
+      if (ph.pass && ph.pass.has(mover)) continue;
+      r.push(ph);
     }
     for (const b of this.boxes) if (b !== mover) r.push(b);
     return r;
@@ -3457,8 +3509,11 @@ class Level {
     }
     return hit;
   }
-  // is `m` resting on top of rect s?
-  restingOn(m, s) { return Math.abs((m.y + m.h) - s.y) < 1.5 && m.x < s.x + s.w && m.x + m.w > s.x; }
+  // is `m` resting on top (or underside if inverted gravity) of rect s?
+  restingOn(m, s) {
+    if ((m.gravDir || 1) < 0) return Math.abs(m.y - (s.y + s.h)) < 1.5 && m.x < s.x + s.w && m.x + m.w > s.x;
+    return Math.abs((m.y + m.h) - s.y) < 1.5 && m.x < s.x + s.w && m.x + m.w > s.x;
+  }
 
   trigger(id) {
     if (!id) return false;
@@ -3492,6 +3547,39 @@ class Level {
       bl.curDir = (bl.dir || 1) * (bl.id && this.trigger(bl.id) ? -1 : 1);
       bl.phase += bl.curDir * bl.speed * dt;
     }
+    const allBodies = [...this.players, ...this.boxes];
+    for (const ba of this.barriers) {
+      const was = ba.active;
+      ba.active = ba.id ? (this.trigger(ba.id) !== ba.flip) : true;
+      if (!ba.pass) ba.pass = new Set();
+      if (ba.active && !was) { for (const m of allBodies) if (overlap(m, ba)) ba.pass.add(m); }
+      else if (ba.active) { for (const m of ba.pass) if (!overlap(m, ba)) ba.pass.delete(m); }
+      else ba.pass.clear();
+      ba.anim = lerp(ba.anim, ba.active ? 1 : 0, Math.min(1, dt * 14));
+    }
+    let phaseFlip = false;
+    for (const ph of this.phases) {
+      const was = ph.active;
+      ph.active = Boolean(this.trigger(ph.id)) === Boolean(ph.state);
+      if (!ph.pass) ph.pass = new Set();
+      if (ph.active !== was) phaseFlip = true;
+      if (ph.active && !was) { for (const m of allBodies) if (overlap(m, ph)) ph.pass.add(m); }
+      else if (ph.active) { for (const m of ph.pass) if (!overlap(m, ph)) ph.pass.delete(m); }
+      else ph.pass.clear();
+      ph.anim = lerp(ph.anim, ph.active ? 1 : 0, Math.min(1, dt * 16));
+    }
+    if (phaseFlip) Audio.phase && Audio.phase();
+    for (const cu of this.currents) {
+      if (cu.rev) {
+        cu.on = true;
+        const rev = cu.id && this.trigger(cu.id) ? -1 : 1;
+        cu.curFx = cu.fx * rev; cu.curFy = cu.fy * rev;
+      } else {
+        cu.on = !cu.id || this.trigger(cu.id);
+        cu.curFx = cu.fx; cu.curFy = cu.fy;
+      }
+      if (cu.on) cu.phase += dt * Math.max(40, Math.hypot(cu.curFx, cu.curFy));
+    }
     this.updateFrost();
     this.updateFairies(dt);
     // 2. platforms move, carrying riders
@@ -3502,24 +3590,52 @@ class Level {
       const push = bl.curDir * bl.speed * dt;
       for (const m of [...this.players, ...this.boxes]) if (!m.dead && this.restingOn(m, bl)) this.moveX(m, push, !m.isBox);
     }
-    // 3. boxes: gravity & horizontal launch momentum
+    // 3. boxes: gravity (supports inverted gravity) & cannon/spring launch momentum
     for (const b of this.boxes) {
+      if (b.gLock > 0) b.gLock -= dt;
+      if (b.cannonCd > 0) b.cannonCd -= dt;
+      if (b.cannon) {
+        const c = b.cannon.c;
+        const holdY = (c.cy + b.h / 2 > c.y + T) ? c.y + T - b.h - 1 : c.cy - b.h / 2;
+        b.x = c.cx - b.w / 2; b.y = holdY; b.vx = 0; b.vy = 0;
+        b.cannon.t -= dt;
+        if (b.cannon.t <= 0) {
+          b.vx = c.vx; b.vy = c.vy; b.gravDir = 1; b.cannon = null; b.cannonCd = 0.45; c.recoil = 1;
+          Audio.cannon && Audio.cannon();
+          this.burst(c.cx, c.cy, '#ffe49e', 14, 170, true);
+        }
+        continue;
+      }
+      const g = b.gravDir || 1;
       const previousBottom = b.y + b.h;
       if (b.vx) {
         if (this.moveX(b, b.vx * dt, false)) b.vx = 0;
       }
-      b.vy = Math.min(MAX_FALL, b.vy + GRAV * dt);
+      b.vy = g > 0 ? Math.min(MAX_FALL, b.vy + GRAV * dt) : Math.max(-MAX_FALL, b.vy - GRAV * dt);
       const hit = this.moveY(b, b.vy * dt);
       if (hit) { b.vy = 0; b.vx = 0; b.on = hit === 'tile' ? null : hit; } else b.on = null;
-      // A crate floats just below the exposed liquid surface, and carries riders.
-      for (const l of this.liquids) {
-        if (this.liquidAt(l.x,l.y-1) === l.kind) continue;
-        const surface=l.y*T+T*.55+5;
-        if (b.x+b.w<=l.x*T || b.x>=(l.x+1)*T || previousBottom>surface+1 || b.y+b.h<surface) continue;
-        b.y=surface-b.h;b.vy=0;break;
+      if (g > 0) {
+        // A crate floats just below the exposed liquid surface, and carries riders.
+        for (const l of this.liquids) {
+          if (this.liquidAt(l.x,l.y-1) === l.kind) continue;
+          const surface=l.y*T+T*.55+5;
+          if (b.x+b.w<=l.x*T || b.x>=(l.x+1)*T || previousBottom>surface+1 || b.y+b.h<surface) continue;
+          b.y=surface-b.h;b.vy=0;break;
+        }
       }
       const dy=b.y+b.h-previousBottom;
       for(const p of this.players) if(Math.abs(p.y+p.h-(previousBottom-b.h))<1.5 && p.x<b.x+b.w && p.x+p.w>b.x) this.moveY(p,dy);
+    }
+    // 3a. currents / jet streams: directional water/thermal/astral force zones
+    for (const cu of this.currents) {
+      if (!cu.on) continue;
+      for (const m of [...this.players, ...this.boxes]) {
+        if (m.dead || m.cannon || !overlap(m, cu)) continue;
+        if (cu.only && m.kind !== cu.only) continue;
+        if (cu.curFx) this.moveX(m, cu.curFx * dt, !m.isBox);
+        if (cu.curFy < 0 && m.vy > cu.curFy) { m.vy = Math.max(cu.curFy, m.vy - 2800 * dt); if (!m.isBox) { m.onGround = false; m.fanned = 0.12; } }
+        else if (cu.curFy > 0 && m.vy < cu.curFy) { m.vy = Math.min(cu.curFy, m.vy + 1800 * dt); }
+      }
     }
     // 3b. fans: an updraft that lifts heroes and crates to the top of the column
     for (const f of this.fans) {
@@ -3541,7 +3657,7 @@ class Level {
       if (!sp.on) continue;
       const pad = { x: sp.x + 3, y: sp.y + T - 14, w: T - 6, h: 14 };
       for (const m of [...this.players, ...this.boxes]) {
-        if (m.dead || m.vy < -80 || !overlap(m, pad)) continue;
+        if (m.dead || m.cannon || m.vy < -80 || !overlap(m, pad)) continue;
         if (sp.only && m.kind !== sp.only) continue;
         m.y = Math.min(m.y, sp.y + T - 14 - m.h);
         m.vy = -sp.power;
@@ -3549,6 +3665,42 @@ class Level {
         if (!m.isBox) { m.onGround = false; m.coyote = 0; m.stretch = 1; m.sprung = 0.45; } else { m.on = null; }
         sp.anim = 1; Audio.spring && Audio.spring();
         this.burst(sp.x + T / 2, sp.y + T - 8, sp.only === 'fire' ? '#ffb36b' : sp.only === 'water' ? '#9fe6ff' : '#e8fff8', 12, 130, true);
+      }
+    }
+    // 4a2. gravity inversion pads: flip hero or crate gravity between floor & ceiling
+    for (const gp of this.gpads) {
+      gp.on = !gp.id || this.trigger(gp.id);
+      gp.anim = Math.max(0, gp.anim - dt * 4);
+      if (!gp.on) continue;
+      const pad = gp.ceil ? { x: gp.x + 3, y: gp.y, w: T - 6, h: 14 } : { x: gp.x + 3, y: gp.y + T - 14, w: T - 6, h: 14 };
+      for (const m of [...this.players, ...this.boxes]) {
+        if (m.dead || m.cannon || (m.gLock > 0) || !overlap(m, pad)) continue;
+        if (gp.only && m.kind !== gp.only) continue;
+        const curG = m.gravDir || 1;
+        const nextG = gp.dir || -curG;
+        if (nextG === curG) continue;
+        m.gravDir = nextG;
+        m.vy = nextG * 110;
+        m.gLock = 0.4;
+        if (!m.isBox) { m.onGround = false; m.coyote = 0; m.stretch = 1; } else { m.on = null; }
+        gp.anim = 1; Audio.grav && Audio.grav();
+        this.burst(gp.x + T / 2, gp.ceil ? gp.y + 8 : gp.y + T - 8, nextG < 0 ? '#d89bff' : '#7ef7ec', 14, 130, true);
+      }
+    }
+    // 4a3. elemental launch cannons: brief charge then parabolic blast
+    for (const cn of this.cannons) {
+      cn.on = !cn.id || this.trigger(cn.id);
+      cn.recoil = Math.max(0, cn.recoil - dt * 5);
+      if (!cn.on) continue;
+      const core = { x: cn.cx - 13, y: cn.cy - 13, w: 26, h: 26 };
+      for (const m of [...this.players, ...this.boxes]) {
+        if (m.dead || m.cannon || (m.cannonCd > 0) || !overlap(m, core)) continue;
+        if (cn.only && m.kind !== cn.only) continue;
+        m.cannon = { c: cn, t: cn.hold };
+        m.vx = 0; m.vy = 0;
+        if (!m.isBox) { m.onGround = false; m.coyote = 0; } else { m.on = null; }
+        Audio.button();
+        this.burst(cn.cx, cn.cy, '#9ff7f0', 8, 70, true);
       }
     }
     // 4b. crystal portals: step in one, step out of its twin with the same momentum
@@ -3579,11 +3731,11 @@ class Level {
       l.anim = lerp(l.anim, l.state, Math.min(1, dt * 14));
     }
     for (const b of this.buttons) {
-      const zone = { x: b.x + 4, y: b.y + T - 12, w: T - 8, h: 12 };
+      const zone = b.ceil ? { x: b.x + 4, y: b.y, w: T - 8, h: 12 } : { x: b.x + 4, y: b.y + T - 12, w: T - 8, h: 12 };
       let pressed = false;
       for (const p of this.players) if ((!b.only || p.kind === b.only) && overlap(p, zone)) pressed = true;
       if (!b.only) for (const bx of this.boxes) if (overlap(bx, zone)) pressed = true;
-      if (pressed && !b.pressed) { Audio.button(); this.burst(b.x + T / 2, b.y + T - 6, b.only === 'fire' ? '#ff9a4d' : b.only === 'water' ? '#7fd4ff' : '#ffd166', 5, 50); }
+      if (pressed && !b.pressed) { Audio.button(); this.burst(b.x + T / 2, b.ceil ? b.y + 6 : b.y + T - 6, b.only === 'fire' ? '#ff9a4d' : b.only === 'water' ? '#7fd4ff' : '#ffd166', 5, 50); }
       b.pressed = pressed; b.anim = lerp(b.anim, pressed ? 1 : 0, Math.min(1, dt * 16));
     }
     // 5b. timer runes: striking one powers its id, then the charge drains no matter what
@@ -3609,9 +3761,10 @@ class Level {
         continue;
       }
       const top = { x: k.x * T + 3, y: k.y * T - 5, w: T - 6, h: 7 };
+      const bot = { x: k.x * T + 3, y: (k.y + 1) * T - 2, w: T - 6, h: 7 };
       let weight = false;
-      for (const p of this.players) if (p.onGround && overlap(p, top)) weight = true;
-      for (const b of this.boxes) if (overlap(b, top)) weight = true;
+      for (const p of this.players) if (p.onGround && ((p.gravDir || 1) > 0 ? overlap(p, top) : overlap(p, bot))) weight = true;
+      for (const b of this.boxes) if ((b.gravDir || 1) > 0 ? overlap(b, top) : overlap(b, bot)) weight = true;
       if (weight) {
         k.load += dt; k.shake = Math.min(1, k.load / CRUMBLE_LOAD);
         if (k.load >= CRUMBLE_LOAD) {
@@ -3633,6 +3786,7 @@ class Level {
     }
     // 7. hazards
     for (const p of this.players) {
+      if (p.cannon) continue;
       const feet = { x: p.x + 8, y: p.y + p.h - 10, w: p.w - 16, h: 10 };
       const ty = Math.floor((p.y + p.h - 1) / T);
       for (let tx = Math.floor(feet.x / T); tx <= Math.floor((feet.x + feet.w) / T); tx++) {
@@ -3642,6 +3796,14 @@ class Level {
         if (p.y + p.h < surface) continue;
         if (liq === 'goo' || (liq === 'lava' && p.kind === 'water') || (liq === 'water' && p.kind === 'fire')) { this.kill(p, liq); return; }
         else if (p.onGround) p.splash += dt; // wading in own element
+      }
+      if ((p.gravDir || 1) < 0) {
+        const hty = Math.floor((p.y + 2) / T);
+        for (let tx = Math.floor(feet.x / T); tx <= Math.floor((feet.x + feet.w) / T); tx++) {
+          const liq = this.liquidAt(tx, hty);
+          if (!liq) continue;
+          if (liq === 'goo' || (liq === 'lava' && p.kind === 'water') || (liq === 'water' && p.kind === 'fire')) { this.kill(p, liq); return; }
+        }
       }
     }
     // 8. doors
@@ -3841,7 +4003,7 @@ class Player {
   constructor(kind, x, y) {
     this.kind = kind; this.x = x; this.y = y; this.w = PW; this.h = PH; this.vx = 0; this.vy = 0; this.onGround = false; this.face = 1; this.dead = false;
     this.anim = 0; this.squash = 0; this.stretch = 0; this.blink = 0; this.splash = 0; this.coyote = 0; this.jumpBuf = 0; this.air = 0; this.fell = 0; this.standing = null;
-    this.hairT = rnd(10); this.idle = 0;
+    this.hairT = rnd(10); this.idle = 0; this.gravDir = 1; this.gLock = 0; this.cannon = null; this.cannonCd = 0; this.cannonLock = 0;
   }
   controls() {
     const solo = Game.solo, active = Game.active === this.kind;
@@ -3853,43 +4015,65 @@ class Player {
   }
   update(level, dt) {
     if (this.dead) return;
+    if (this.gLock > 0) this.gLock -= dt;
+    if (this.cannonCd > 0) this.cannonCd -= dt;
+    if (this.cannonLock > 0) this.cannonLock -= dt;
+    if (this.cannon) {
+      const c = this.cannon.c;
+      const holdY = (c.cy + this.h / 2 > c.y + T) ? c.y + T - this.h - 1 : c.cy - this.h / 2;
+      this.x = c.cx - this.w / 2; this.y = holdY; this.vx = 0; this.vy = 0;
+      this.cannon.t -= dt;
+      if (this.cannon.t <= 0) {
+        this.vx = c.vx; this.vy = c.vy; this.gravDir = 1; this.onGround = false; this.coyote = 0;
+        this.stretch = 1; this.sprung = 1.4; this.cannonLock = 2.0; this.vcap = Math.max(MOVE, Math.abs(c.vx));
+        this.cannon = null; this.cannonCd = 0.45; c.recoil = 1;
+        if (c.vx) this.face = Math.sign(c.vx);
+        Audio.cannon && Audio.cannon();
+        level.burst(c.cx, c.cy, this.kind === 'fire' ? '#ffb36b' : '#9fe6ff', 16, 190, true);
+      }
+      return;
+    }
+    const g = this.gravDir || 1;
     const c = this.controls();
     const dir = (c.r ? 1 : 0) - (c.l ? 1 : 0);
     let surf = SURF_NORMAL;
     if (this.onGround && !this.standing) {
-      const ty = Math.floor((this.y + this.h + 2) / T);
+      const ty = g > 0 ? Math.floor((this.y + this.h + 2) / T) : Math.floor((this.y - 2) / T);
       for (let tx = Math.floor((this.x + 3) / T); tx <= Math.floor((this.x + this.w - 3) / T); tx++) if (level.grid[ty] && level.grid[ty][tx] === ICE) { surf = this.kind === 'fire' ? ICE_FIRE : ICE_WATER; break; }
     }
     this.onIce = surf !== SURF_NORMAL;
     const prevSpeed = Math.abs(this.vx);
-    if (dir !== 0) { this.vx += dir * ACCEL * surf.acc * dt; this.face = dir; this.idle = 0; } else { const f = FRICTION * surf.fric * dt; if (Math.abs(this.vx) <= f) this.vx = 0; else this.vx -= Math.sign(this.vx) * f; this.idle += dt; }
-    // momentum from an ice slide carries through the air and bleeds off on normal ground
+    if (this.cannonLock > 0 && !this.onGround) {
+      // Preserve cannon arc momentum; gentle air steering only if pressed
+      if (dir !== 0) { this.vx += dir * ACCEL * 0.25 * dt; this.face = dir; this.idle = 0; }
+    } else if (dir !== 0) { this.vx += dir * ACCEL * surf.acc * dt; this.face = dir; this.idle = 0; } else { const f = FRICTION * surf.fric * dt; if (Math.abs(this.vx) <= f) this.vx = 0; else this.vx -= Math.sign(this.vx) * f; this.idle += dt; }
+    // momentum from an ice slide or cannon launch carries through the air and bleeds off on normal ground
     const cap = this.onGround ? MOVE * surf.max : Math.max(MOVE, this.vcap || MOVE);
-    this.vcap = this.onGround ? cap : Math.max(MOVE, (this.vcap || MOVE) - 90 * dt);
+    this.vcap = this.onGround ? cap : Math.max(MOVE, (this.vcap || MOVE) - (this.cannonLock > 0 ? 0 : 90) * dt);
     // above the cap (an ice slide landing on stone): never speed up, bleed the excess off
     if (Math.abs(this.vx) > cap) this.vx = Math.sign(this.vx) * Math.max(cap, Math.min(Math.abs(this.vx), prevSpeed - (this.onGround ? FRICTION * 0.6 : 0) * dt));
     // jumping with coyote time + buffer
     if (c.jp) this.jumpBuf = 0.12;
     this.coyote = this.onGround ? 0.09 : this.coyote - dt; this.jumpBuf -= dt;
     if (this.jumpBuf > 0 && this.coyote > 0) {
-      this.vy = -JUMP_V; this.onGround = false; this.coyote = 0; this.jumpBuf = 0; this.stretch = 1; Audio.jump(this.kind === 'fire');
-      level.burst(this.x + this.w / 2, this.y + this.h, this.kind === 'fire' ? '#ffb36b' : '#9fe6ff', 5, 50);
+      this.vy = -JUMP_V * g; this.onGround = false; this.coyote = 0; this.jumpBuf = 0; this.stretch = 1; Audio.jump(this.kind === 'fire');
+      level.burst(this.x + this.w / 2, g > 0 ? this.y + this.h : this.y, this.kind === 'fire' ? '#ffb36b' : '#9fe6ff', 5, 50);
     }
     if (this.sprung > 0) this.sprung -= dt;
-    if (!c.j && !this.sprung && this.vy < -200) this.vy = -200; // variable jump height
-    this.vy = Math.min(MAX_FALL, this.vy + GRAV * dt);
+    if (!c.j && !this.sprung && g * this.vy < -200) this.vy = -200 * g; // variable jump height
+    this.vy = g > 0 ? Math.min(MAX_FALL, this.vy + GRAV * dt) : Math.max(-MAX_FALL, this.vy - GRAV * dt);
     // horizontal
     if (level.moveX(this, this.vx * dt, true)) this.vx = 0;
     // vertical
     const wasGround = this.onGround; const prevVy = this.vy;
     const hit = level.moveY(this, this.vy * dt);
     if (hit) {
-      if (this.vy > 0) { this.onGround = true; this.standing = hit === 'tile' ? null : hit; if (!wasGround && prevVy > 250) { this.squash = 1; Audio.land(); level.burst(this.x + this.w / 2, this.y + this.h, '#cfd8c8', 4, 40); } }
+      if (g * this.vy > 0) { this.onGround = true; this.standing = hit === 'tile' ? null : hit; this.cannonLock = 0; if (!wasGround && Math.abs(prevVy) > 250) { this.squash = 1; Audio.land(); level.burst(this.x + this.w / 2, g > 0 ? this.y + this.h : this.y, '#cfd8c8', 4, 40); } }
       this.vy = 0;
     } else { this.onGround = false; this.standing = null; }
     // also grounded if resting on a rect (platform moved us)
-    if (!this.onGround && this.vy >= 0) { for (const s of level.solidsFor(this)) if (level.restingOn(this, s)) { this.onGround = true; this.standing = s; break; } }
-    if (this.y > H + 50) level.kill(this, 'goo');
+    if (!this.onGround && g * this.vy >= 0) { for (const s of level.solidsFor(this)) if (level.restingOn(this, s)) { this.onGround = true; this.standing = s; break; } }
+    if (this.y > H + 50 || this.y < -120) level.kill(this, 'goo');
     // trail
     this.trailT = (this.trailT || 0) + dt;
     if (this.trailT > 0.05 && (Math.abs(this.vx) > 40 || !this.onGround)) {
@@ -3919,6 +4103,7 @@ const Render = {
     this.t += dt;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     this.background(level);
+    this.currents(level);
     this.liquids(level);
     this.tiles(level);
     this.ice(level);
@@ -3930,10 +4115,14 @@ const Render = {
     this.levers(level);
     this.timers(level);
     this.springs(level);
+    this.gpads(level);
     this.belts(level);
     this.bridges(level);
+    this.phases(level);
+    this.barriers(level);
     this.platforms(level);
     this.boxes(level);
+    this.cannons(level);
     this.optics(level);
     this.gems(level);
     this.rings(level);
@@ -3950,21 +4139,26 @@ const Render = {
     const bgKey = level.season + ':' + level.index;
     if (this.bgLevel !== bgKey || !this.bgCache) {
       const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR; const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
-      const isS2 = level.season === 2;
+      const isS2 = level.season === 2, isS3 = level.season === 3;
       const realm = Math.min(3, Math.floor(level.index / 15));
       const sky = g.createLinearGradient(0, 0, 0, H);
-      if (isS2) {
+      if (isS3) {
+        const pals = [['#072538','#0b3144','#061420'],['#261214','#2e1812','#120a0d'],['#171036','#241646','#0c0a1e'],['#09102e','#161238','#060718']][realm];
+        sky.addColorStop(0, pals[0]); sky.addColorStop(0.5, pals[1]); sky.addColorStop(1, pals[2]);
+      } else if (isS2) {
         const pals = [['#16283b','#1f2d38','#101824'],['#1f1924','#241c1a','#100e14'],['#141936','#1d1a3a','#0c0d20'],['#18102b','#221226','#090814']][realm];
         sky.addColorStop(0, pals[0]); sky.addColorStop(0.5, pals[1]); sky.addColorStop(1, pals[2]);
       } else {
         sky.addColorStop(0, '#0d2a2a'); sky.addColorStop(0.5, '#0f2b22'); sky.addColorStop(1, '#0a1611');
       }
       g.fillStyle = sky; g.fillRect(0, 0, W, H);
-      const art = isS2 ? paintedS2[realm] : paintedForest;
+      const art = isS3 ? paintedS3[realm] : isS2 ? paintedS2[realm] : paintedForest;
       const painted = art && art.complete && art.naturalWidth;
       if (painted) {
         g.drawImage(art, 0, 0, W, H);
-        if (isS2) {
+        if (isS3) {
+          g.fillStyle = ['rgba(4,20,34,.22)','rgba(22,10,12,.26)','rgba(14,10,36,.24)','rgba(6,8,26,.24)'][realm];
+        } else if (isS2) {
           g.fillStyle = ['rgba(12,24,38,.26)','rgba(24,14,12,.30)','rgba(14,14,42,.28)','rgba(12,8,26,.32)'][realm];
         } else {
           g.fillStyle = level.index<7?'rgba(3,17,24,.24)':level.index<14?'rgba(8,32,75,.34)':'rgba(63,27,9,.32)';
@@ -3973,13 +4167,15 @@ const Render = {
       }
       // god rays
       g.save(); g.globalCompositeOperation = 'lighter';
-      const rayCol = isS2 ? ['rgba(255,224,150,0.09)','rgba(255,180,100,0.08)','rgba(180,190,255,0.09)','rgba(255,170,210,0.08)'][realm] : 'rgba(140,220,170,0.10)';
+      if ((isS2 || isS3) && painted) g.globalAlpha = 0;
+      const rayCol = isS3 ? ['rgba(100,245,235,0.09)','rgba(255,155,80,0.08)','rgba(195,150,255,0.09)','rgba(130,225,255,0.09)'][realm]
+        : isS2 ? ['rgba(255,224,150,0.09)','rgba(255,180,100,0.08)','rgba(180,190,255,0.09)','rgba(255,170,210,0.08)'][realm] : 'rgba(140,220,170,0.10)';
       for (let i = 0; i < 6; i++) { const x = 120 + i * 190 + hash(i, level.index) * 80; const gr = g.createLinearGradient(x, 0, x + 260, H); gr.addColorStop(0, rayCol); gr.addColorStop(1, 'rgba(140,220,170,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 70, 0); g.lineTo(x + 330, H); g.lineTo(x + 180, H); g.closePath(); g.fill(); }
       g.restore();
       // far trees
-      const tr = Art.img.trees; if (!painted && !isS2 && tr && tr.complete) { for (let x = -60 + (level.index * 37) % 120; x < W; x += 240) g.drawImage(tr, x, H - 200 - 120, 240, 200); }
+      const tr = Art.img.trees; if (!painted && !isS2 && !isS3 && tr && tr.complete) { for (let x = -60 + (level.index * 37) % 120; x < W; x += 240) g.drawImage(tr, x, H - 200 - 120, 240, 200); }
       // mist
-      const mist = g.createLinearGradient(0, H * 0.5, 0, H); mist.addColorStop(0, 'rgba(90,140,120,0)'); mist.addColorStop(1, isS2 ? 'rgba(90,100,150,0.22)' : 'rgba(90,140,120,0.25)'); g.fillStyle = mist; g.fillRect(0, 0, W, H);
+      const mist = g.createLinearGradient(0, H * 0.5, 0, H); mist.addColorStop(0, 'rgba(90,140,120,0)'); mist.addColorStop(1, isS3 ? 'rgba(60,125,160,0.20)' : isS2 ? 'rgba(90,100,150,0.22)' : 'rgba(90,140,120,0.25)'); g.fillStyle = mist; g.fillRect(0, 0, W, H);
       // temple back wall inside the play area
       const bb = Art.img.bgBrick;
       g.save(); g.globalAlpha = painted ? 0.08 : 0.55;
@@ -3992,12 +4188,12 @@ const Render = {
         if (level.solid(x - 1, y)) { const sh = g.createLinearGradient(x * T, 0, x * T + 12, 0); sh.addColorStop(0, 'rgba(0,0,0,.3)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(x * T, y * T, 12, T); }
         if (level.solid(x + 1, y)) { const sh = g.createLinearGradient(x * T + T, 0, x * T + T - 12, 0); sh.addColorStop(0, 'rgba(0,0,0,.3)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(x * T + T - 12, y * T, 12, T); }
       }
-      // vines hanging from ceilings (Season 1 & Sky Sanctum only)
-      if (!isS2 || realm === 0) for (const v of level.vines) { const im = Art.img.vine; if (im && im.complete) g.drawImage(im, v.x, v.y - 4, 24, 96 * v.len); }
+      // Sky Sanctum's painted foliage replaces the fallback vines.
+      if (!isS3 && (!isS2 || (realm === 0 && !painted))) for (const v of level.vines) { const im = Art.img.vine; if (im && im.complete) g.drawImage(im, v.x, v.y - 4, 24, 96 * v.len); }
       this.bgCache = c; this.bgLevel = bgKey;
     }
     ctx.drawImage(this.bgCache, 0, 0, W, H);
-    this.atmosphere();
+    this.atmosphere(level);
   },
   atmosphere() {
     const t = motionPreference.matches ? 0 : this.t;
@@ -4021,23 +4217,30 @@ const Render = {
     ctx.restore();
   },
   tiles(level) {
-    const isS2 = level.season === 2;
+    const isS2 = level.season === 2, isS3 = level.season === 3;
     const realm = Math.min(3, Math.floor(level.index / 15));
-    const s2Tint = ['rgba(235,214,165,.22)', 'rgba(180,110,60,.24)', 'rgba(110,120,235,.26)', 'rgba(90,45,125,.32)'][realm];
-    const s2Trim = ['#f3d68a', '#e69f55', '#a8b8ff', '#e089c0'][realm];
+    const tint = isS3
+      ? ['rgba(40,175,185,.26)', 'rgba(180,75,45,.28)', 'rgba(135,85,220,.28)', 'rgba(65,120,235,.30)'][realm]
+      : ['rgba(235,214,165,.22)', 'rgba(180,110,60,.24)', 'rgba(110,120,235,.26)', 'rgba(90,45,125,.32)'][realm];
+    const trim = isS3
+      ? ['#68f5e8', '#ff9f5a', '#cda6ff', '#8cf0ff'][realm]
+      : ['#f3d68a', '#e69f55', '#a8b8ff', '#e089c0'][realm];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       if (!level.solid(x, y)) continue;
       const v = Math.floor(hash(x, y) * 4);
       img('stone' + v, x * T, y * T, T, T);
-      if (isS2) {
-        ctx.fillStyle = s2Tint; ctx.fillRect(x * T, y * T, T, T);
+      if (isS2 || isS3) {
+        ctx.fillStyle = tint; ctx.fillRect(x * T, y * T, T, T);
       }
       const up = !level.solid(x, y - 1), left = !level.solid(x - 1, y), right = !level.solid(x + 1, y), down = !level.solid(x, y + 1);
-      if (isS2) {
+      if (isS2 || isS3) {
         if (up && y > 0) {
-          ctx.fillStyle = s2Trim; ctx.fillRect(x * T, y * T, T, 3.5);
+          ctx.fillStyle = trim; ctx.fillRect(x * T, y * T, T, 3.5);
           ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x * T + 2, y * T, T - 4, 1.2);
-          if (realm === 0) img('mossTop', x * T, y * T - 6, T, 14);
+          if (isS2 && realm === 0) img('mossTop', x * T, y * T - 6, T, 14);
+        }
+        if (isS3 && down && y < ROWS - 1) {
+          ctx.fillStyle = trim; ctx.globalAlpha = 0.55; ctx.fillRect(x * T, y * T + T - 2.5, T, 2.5); ctx.globalAlpha = 1;
         }
       } else {
         if (up && y > 0) img('mossTop', x * T, y * T - 6, T, 14);
@@ -4145,7 +4348,9 @@ const Render = {
         const py = topY - 10 - ((this.t * 24) % 10);
         const ax = cx + (sp.vx ? Math.sign(sp.vx) * 5 : 0);
         ctx.strokeStyle = col; ctx.globalAlpha = 0.75; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(ax - 5, py + 4); ctx.lineTo(ax, py); ctx.lineTo(ax + 5, py + 4); ctx.stroke();
+        ctx.translate(level.season > 1 ? cx : ax, py);
+        if (level.season > 1) ctx.rotate(Math.atan2(sp.vx, sp.power));
+        ctx.beginPath(); ctx.moveTo(-5, 4); ctx.lineTo(0, 0); ctx.lineTo(5, 4); ctx.stroke();
       }
       ctx.restore();
       if (sp.id && sp.id.includes('&')) this.lockBadge(level, sp.id, cx, base - 2);
@@ -4204,8 +4409,180 @@ const Render = {
       if (bl.id && bl.id.includes('&')) this.lockBadge(level, bl.id, bl.x + bl.w / 2, bl.y + bl.h / 2);
     }
   },
+  currents(level) {
+    for (const cu of level.currents || []) {
+      ctx.save();
+      const rev = cu.rev && cu.id && level.trigger(cu.id);
+      const col = cu.only === 'fire' ? ['rgba(255,140,60,', '#ffbe78'] : cu.only === 'water' ? ['rgba(70,210,255,', '#9cf0ff'] : rev ? ['rgba(220,115,255,', '#f0b5ff'] : ['rgba(75,240,225,', '#98fff4'];
+      ctx.fillStyle = col[0] + (cu.on ? '0.14)' : '0.04)');
+      ctx.fillRect(cu.x, cu.y, cu.w, cu.h);
+      ctx.strokeStyle = col[0] + (cu.on ? '0.36)' : '0.16)'); ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 6]); ctx.strokeRect(cu.x + 1, cu.y + 1, cu.w - 2, cu.h - 2); ctx.setLineDash([]);
+      if (cu.on) {
+        const len = Math.hypot(cu.curFx, cu.curFy) || 1, ux = cu.curFx / len, uy = cu.curFy / len;
+        const ang = Math.atan2(uy, ux);
+        ctx.beginPath(); ctx.rect(cu.x, cu.y, cu.w, cu.h); ctx.clip();
+        ctx.strokeStyle = col[1]; ctx.lineWidth = 1.8; ctx.globalAlpha = 0.7;
+        const step = 34, shift = (cu.phase * 0.7) % step;
+        for (let gy = cu.y + 18; gy < cu.y + cu.h; gy += 32) {
+          for (let gx = cu.x - step; gx < cu.x + cu.w + step; gx += step) {
+            const px = gx + ux * shift, py = gy + uy * shift;
+            ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+            ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(6, 0); ctx.moveTo(2, -4); ctx.lineTo(7, 0); ctx.lineTo(2, 4); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+      ctx.restore();
+      if (cu.id && cu.id.includes('&')) this.lockBadge(level, cu.id, cu.x + cu.w / 2, cu.y + cu.h / 2);
+    }
+  },
+  phases(level) {
+    for (const ph of level.phases || []) {
+      const sun = ph.state === 0;
+      const c1 = sun ? '#ffd468' : '#7ea8ff', c2 = sun ? '#c97b18' : '#3a42a8', glow = sun ? 'rgba(255,210,90,' : 'rgba(120,170,255,';
+      ctx.save();
+      if (level.season === 3 ? ph.active : ph.anim > 0.08) {
+        ctx.globalAlpha = level.season === 3 ? 1 : 0.25 + ph.anim * 0.75;
+        const g = ctx.createLinearGradient(ph.x, ph.y, ph.x, ph.y + ph.h); g.addColorStop(0, c1); g.addColorStop(1, c2);
+        ctx.fillStyle = g; ctx.shadowColor = c1; ctx.shadowBlur = 10 * ph.anim;
+        ctx.beginPath(); ctx.roundRect(ph.x + 1, ph.y + 1, ph.w - 2, ph.h - 2, 5); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 1.5; ctx.strokeRect(ph.x + 3, ph.y + 3, ph.w - 6, ph.h - 6);
+        // emblem (sun circle or crescent moon) in each tile
+        ctx.fillStyle = 'rgba(255,255,255,.78)';
+        for (let tx = ph.x + T / 2; tx < ph.x + ph.w; tx += T) for (let ty = ph.y + T / 2; ty < ph.y + ph.h; ty += T) {
+          if (sun) {
+            ctx.beginPath(); ctx.arc(tx, ty, 5.5, 0, 6.283); ctx.fill();
+            if (level.season === 3) {
+              ctx.strokeStyle = '#fff6cb'; ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              for (let i = 0; i < 8; i++) {
+                const angle = i * Math.PI / 4, dx = Math.cos(angle), dy = Math.sin(angle);
+                ctx.moveTo(tx + dx * 8, ty + dy * 8); ctx.lineTo(tx + dx * 11, ty + dy * 11);
+              }
+              ctx.stroke();
+            }
+          }
+          else { ctx.beginPath(); ctx.arc(tx, ty, 6, 0.4, 5.6); ctx.arc(tx + 2.6, ty - 1, 4.5, 5.4, 0.6, true); ctx.fill(); }
+        }
+      } else {
+        ctx.fillStyle = glow + '0.08)'; ctx.fillRect(ph.x + 2, ph.y + 2, ph.w - 4, ph.h - 4);
+        ctx.strokeStyle = glow + '0.6)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 5]);
+        ctx.strokeRect(ph.x + 2, ph.y + 2, ph.w - 4, ph.h - 4); ctx.setLineDash([]);
+      }
+      ctx.restore();
+      if (ph.id && ph.id.includes('&')) this.lockBadge(level, ph.id, ph.x + ph.w / 2, ph.y + ph.h / 2);
+    }
+  },
+  barriers(level) {
+    for (const ba of level.barriers || []) {
+      const col = ba.elem === 'fire' ? ['#ff7828', '#ffd29a', 'rgba(255,115,40,']
+        : ba.elem === 'water' ? ['#30c2ff', '#c2f3ff', 'rgba(55,195,255,']
+        : ba.elem === 'box' ? ['#f5c542', '#fff0b2', 'rgba(245,197,66,']
+        : ['#e0b0ff', '#fff0ff', 'rgba(215,155,255,'];
+      const vert = ba.th >= ba.tw;
+      ctx.save();
+      // emitters at ends
+      ctx.fillStyle = '#25313d'; ctx.strokeStyle = col[0]; ctx.lineWidth = 1.5;
+      if (vert) {
+        ctx.fillRect(ba.x - 3, ba.y, ba.w + 6, 6); ctx.strokeRect(ba.x - 3, ba.y, ba.w + 6, 6);
+        ctx.fillRect(ba.x - 3, ba.y + ba.h - 6, ba.w + 6, 6); ctx.strokeRect(ba.x - 3, ba.y + ba.h - 6, ba.w + 6, 6);
+      } else {
+        ctx.fillRect(ba.x, ba.y - 3, 6, ba.h + 6); ctx.strokeRect(ba.x, ba.y - 3, 6, ba.h + 6);
+        ctx.fillRect(ba.x + ba.w - 6, ba.y - 3, 6, ba.h + 6); ctx.strokeRect(ba.x + ba.w - 6, ba.y - 3, 6, ba.h + 6);
+      }
+      if (level.season === 3 ? ba.active : ba.anim > 0.05) {
+        ctx.globalAlpha = level.season === 3 ? 1 : 0.25 + ba.anim * 0.75;
+        ctx.fillStyle = col[2] + '0.32)'; ctx.shadowColor = col[0]; ctx.shadowBlur = 14 * ba.anim;
+        ctx.fillRect(ba.x + 2, ba.y + 2, ba.w - 4, ba.h - 4);
+        ctx.strokeStyle = col[1]; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        if (vert) { ctx.moveTo(ba.x + ba.w / 2, ba.y + 6); ctx.lineTo(ba.x + ba.w / 2, ba.y + ba.h - 6); }
+        else { ctx.moveTo(ba.x + 6, ba.y + ba.h / 2); ctx.lineTo(ba.x + ba.w - 6, ba.y + ba.h / 2); }
+        ctx.stroke(); ctx.shadowBlur = 0;
+        // badge in middle
+        const cx = ba.x + ba.w / 2, cy = ba.y + ba.h / 2;
+        if (level.season === 3) {
+          ctx.fillStyle = '#111b30';
+          ctx.strokeStyle = col[1];
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          if (ba.elem === 'solid') {
+            ctx.beginPath(); ctx.moveTo(cx - 5, cy + 4); ctx.lineTo(cx + 5, cy - 4); ctx.stroke();
+          }
+        }
+        if (ba.elem === 'fire' || ba.elem === 'water') this.elemSigil(ba.elem, cx, cy);
+        else if (ba.elem === 'box') { ctx.strokeStyle = col[1]; ctx.lineWidth = 1.6; ctx.strokeRect(cx - 5, cy - 5, 10, 10); }
+      } else {
+        ctx.strokeStyle = col[2] + '0.32)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 6]);
+        ctx.strokeRect(ba.x + 3, ba.y + 3, ba.w - 6, ba.h - 6); ctx.setLineDash([]);
+      }
+      ctx.restore();
+      if (ba.id && ba.id.includes('&')) this.lockBadge(level, ba.id, ba.x + ba.w / 2, ba.y + ba.h / 2);
+    }
+  },
+  gpads(level) {
+    for (const gp of level.gpads || []) {
+      const cx = gp.x + T / 2, by = gp.ceil ? gp.y : gp.y + T - 10;
+      const col = gp.dir < 0 ? '#d88aff' : gp.dir > 0 ? '#68f5e8' : '#b89eff';
+      ctx.save();
+      ctx.fillStyle = '#1e2538'; ctx.strokeStyle = gp.on ? col : '#56647a'; ctx.lineWidth = 1.6;
+      if (gp.on) { ctx.shadowColor = col; ctx.shadowBlur = 10 + gp.anim * 12; }
+      ctx.beginPath(); ctx.roundRect(gp.x + 3, by, T - 6, 10, 4); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      if (gp.on) {
+        const up = gp.dir < 0 || (gp.dir === 0 && !gp.ceil);
+        const shift = ((this.t * 22) % 10) * (up ? -1 : 1);
+        const ay = (gp.ceil ? gp.y + 18 : gp.y + T - 18) + shift;
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, ay + (up ? 4 : -4)); ctx.lineTo(cx, ay); ctx.lineTo(cx + 6, ay + (up ? 4 : -4));
+        ctx.stroke();
+      }
+      ctx.restore();
+      if (gp.only) this.elemSigil(gp.only, cx, gp.ceil ? gp.y + 24 : gp.y + T - 24);
+      if (gp.id && gp.id.includes('&')) this.lockBadge(level, gp.id, cx, by + 5);
+    }
+  },
+  cannons(level) {
+    for (const cn of level.cannons || []) {
+      const ang = Math.atan2(cn.vy, cn.vx);
+      const col = cn.only === 'fire' ? '#ff9440' : cn.only === 'water' ? '#58d4ff' : '#7ef7ec';
+      ctx.save();
+      // aim guide dots when armed
+      if (cn.on) {
+        ctx.fillStyle = col;
+        for (let k = 1; k <= 4; k++) {
+          const dt = k * 0.085;
+          const px = cn.cx + cn.vx * dt, py = cn.cy + cn.vy * dt + 0.5 * GRAV * dt * dt;
+          ctx.globalAlpha = 0.65 - k * 0.12;
+          ctx.beginPath(); ctx.arc(px, py, 3.2 - k * 0.4, 0, 6.283); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.translate(cn.cx, cn.cy);
+      ctx.rotate(ang);
+      const kick = cn.recoil * 6;
+      // barrel
+      ctx.fillStyle = '#253142'; ctx.strokeStyle = cn.on ? col : '#596b7a'; ctx.lineWidth = 2;
+      if (cn.on) { ctx.shadowColor = col; ctx.shadowBlur = 10 + cn.recoil * 12; }
+      ctx.beginPath(); ctx.roundRect(-14 - kick, -11, 28, 22, 6); ctx.fill(); ctx.stroke();
+      // muzzle ring
+      ctx.fillStyle = cn.on ? col : '#6d7f8d'; ctx.fillRect(10 - kick, -12, 5, 24);
+      // glowing core orb
+      ctx.fillStyle = cn.on ? '#ffffff' : '#4a5a68'; ctx.beginPath(); ctx.arc(-2 - kick, 0, 5.5, 0, 6.283); ctx.fill();
+      ctx.restore();
+      if (cn.only) this.elemSigil(cn.only, cn.cx, cn.cy - 22);
+      if (cn.id && cn.id.includes('&')) this.lockBadge(level, cn.id, cn.cx, cn.cy + 18);
+    }
+  },
   boxes(level) {
     for (const b of level.boxes) {
+      if (b.cannon) continue;
+      if ((b.gravDir || 1) < 0) {
+        ctx.save(); ctx.strokeStyle = '#d88aff'; ctx.lineWidth = 2; ctx.shadowColor = '#d88aff'; ctx.shadowBlur = 10;
+        ctx.strokeRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.restore();
+      }
       img('box', b.x, b.y, b.w, b.h);
       if (b.mirror) { // a mirror set into the crate
         ctx.save(); ctx.strokeStyle = '#e9f7ff'; ctx.lineWidth = 4; ctx.shadowColor = '#bfe9ff'; ctx.shadowBlur = 6;
@@ -4306,6 +4683,10 @@ const Render = {
     for (const pt of level.portals || []) hole(pt.cx, pt.y + T, 44, 0.55);
     for (const sp of level.springs || []) if (sp.on) hole(sp.x + T / 2, sp.y + T / 2, 42, 0.55);
     for (const br of level.bridges || []) if (br.active) { for (let bx = br.x + T / 2; bx < br.x + br.w; bx += T) hole(bx, br.y + SLAB / 2, 44, 0.55); }
+    for (const gp of level.gpads || []) if (gp.on) hole(gp.x + T / 2, gp.y + T / 2, 46, 0.65);
+    for (const cn of level.cannons || []) if (cn.on) hole(cn.cx, cn.cy, 54, 0.7);
+    for (const ba of level.barriers || []) if (ba.active) hole(ba.x + ba.w / 2, ba.y + ba.h / 2, 52, 0.6);
+    for (const ph of level.phases || []) if (ph.active) hole(ph.x + ph.w / 2, ph.y + ph.h / 2, 48, 0.55);
     g.lineCap = 'round';
     for (const pts of level.beams) { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 34; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) g.lineTo(p[0], p[1]); g.stroke(); }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore();
@@ -4422,16 +4803,21 @@ const Render = {
   },
   levers(level) {
     for (const l of level.levers) {
+      ctx.save();
+      if (l.ceil) { ctx.translate(l.x + T / 2, l.y + T / 2); ctx.scale(1, -1); ctx.translate(-(l.x + T / 2), -(l.y + T / 2)); }
       img('leverBase', l.x, l.y + T - 18, T, 18);
       const ang = lerp(-0.85, 0.85, l.anim);
       ctx.save(); ctx.translate(l.x + T / 2, l.y + T - 12); ctx.rotate(ang); img('leverHandle', -5, -28, 10, 30); ctx.restore();
       const on = l.flip ? !l.state : !!l.state;
       ctx.fillStyle = on ? 'rgba(140,255,160,.9)' : 'rgba(255,120,80,.9)'; ctx.beginPath(); ctx.arc(l.x + T / 2, l.y + T - 12, 2.2, 0, 6.283); ctx.fill();
-      if (l.only) this.elemSigil(l.only, l.x + T / 2, l.y - 4);
+      ctx.restore();
+      if (l.only) this.elemSigil(l.only, l.x + T / 2, l.ceil ? l.y + T + 4 : l.y - 4);
     }
   },
   buttons(level) {
     for (const b of level.buttons) {
+      ctx.save();
+      if (b.ceil) { ctx.translate(b.x + T / 2, b.y + T / 2); ctx.scale(1, -1); ctx.translate(-(b.x + T / 2), -(b.y + T / 2)); }
       img('buttonBase', b.x, b.y + T - 12, T, 12);
       if (b.only) {
         const fire = b.only === 'fire';
@@ -4441,10 +4827,11 @@ const Render = {
         ctx.shadowColor = fire ? '#ff7a2d' : '#37b6ff'; ctx.shadowBlur = b.pressed ? 14 : 6;
         ctx.beginPath(); ctx.roundRect(b.x + 4, b.y + T - 14 + b.anim * 5, T - 8, 10, 4); ctx.fill(); ctx.stroke();
         ctx.restore();
-        this.elemSigil(b.only, b.x + T / 2, b.y + T - 22);
       } else {
         img('buttonCap', b.x + 4, b.y + T - 14 + b.anim * 5, T - 8, 10);
       }
+      ctx.restore();
+      if (b.only) this.elemSigil(b.only, b.x + T / 2, b.ceil ? b.y + 22 : b.y + T - 22);
     }
   },
   doors(level) {
@@ -4506,9 +4893,9 @@ const Render = {
   },
   /* -------- characters: drawn as vector shapes so they can animate -------- */
   player(level, p) {
-    if (p.dead) return;
-    const fire = p.kind === 'fire';
-    const cx = p.x + p.w / 2, base = p.y + p.h;
+    if (p.dead || p.cannon) return;
+    const fire = p.kind === 'fire', inv = (p.gravDir || 1) < 0;
+    const cx = p.x + p.w / 2, base = inv ? p.y : p.y + p.h;
     const sx = 1 + p.squash * 0.25 - p.stretch * 0.12, sy = 1 - p.squash * 0.22 + p.stretch * 0.15;
     const run = Math.abs(p.vx) > 20 && p.onGround;
     const bounce = run ? Math.abs(Math.sin(p.anim)) * 3 : (p.idle > 0.2 ? Math.sin(this.t * 3) * 1.2 : 0);
@@ -4530,7 +4917,7 @@ const Render = {
     // element glow
     const gl = ctx.createRadialGradient(cx, base - 26, 4, cx, base - 26, 46); gl.addColorStop(0, fire ? 'rgba(255,140,50,.35)' : 'rgba(80,190,255,.35)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = gl; ctx.fillRect(cx - 46, base - 72, 92, 92);
-    ctx.save(); ctx.translate(cx, base); ctx.scale(sx * (p.face < 0 ? -1 : 1), sy); ctx.translate(0, -bounce);
+    ctx.save(); ctx.translate(cx, base); ctx.scale(sx * (p.face < 0 ? -1 : 1), sy * (inv ? -1 : 1)); ctx.translate(0, -bounce);
     const body1 = fire ? '#ff7a2d' : '#37b6ff', body2 = fire ? '#c8401a' : '#1a6fc8', body3 = fire ? '#ffb36b' : '#9fe6ff', dark = fire ? '#7a1a10' : '#0d3f8a';
     // legs
     const legA = run ? Math.sin(p.anim) * 9 : 0, legB = run ? -Math.sin(p.anim) * 9 : 0;
@@ -4604,23 +4991,23 @@ const UI = {
   buildMap() {
     const map = $('map'); map.innerHTML = '';
     const lvls = Game.seasonLevels(), sd = Save.seasonData();
-    const n = lvls.length, isS2 = Game.season === 2;
-    $('mapTitle').textContent = isS2 ? 'SEASON 2 · CELESTIAL SANCTUM' : 'THE FOREST TEMPLE';
+    const n = lvls.length, isS2 = Game.season === 2, isS3 = Game.season === 3;
+    $('mapTitle').textContent = isS3 ? 'SEASON 3 · THE ASTRAL ODYSSEY' : isS2 ? 'SEASON 2 · CELESTIAL SANCTUM' : 'THE FOREST TEMPLE';
     // winding path across the temple
     const rows=n>40?Math.ceil(n/10):Math.max(2,Math.ceil(n/8)), perRow=Math.ceil(n/rows);
     map.classList.toggle('expanded',n>24);
     map.classList.toggle('dense',n>40);
     const y0=n>40?27:35,ySpan=n>40?440:400;
     const pts=lvls.map((L,i)=>{const row=Math.floor(i/perRow),k=i%perRow,col=row%2?perRow-1-k:k;return{x:(n>40?70:90)+col*((n>40?860:820)/Math.max(1,perRow-1)),y:y0+row*ySpan/(rows-1)};});
-    const strokeMain = isS2 ? '#6b4f36' : '#3e5b4e', strokeDash = isS2 ? '#e6c27a' : '#89a894';
+    const strokeMain = isS3 ? '#2c4c6e' : isS2 ? '#6b4f36' : '#3e5b4e', strokeDash = isS3 ? '#7cf7ed' : isS2 ? '#e6c27a' : '#89a894';
     let path = `<path d="M${pts.map(p => p.x + ' ' + p.y).join(' L')}" fill="none" stroke="${strokeMain}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
     path += `<path d="M${pts.map(p => p.x + ' ' + p.y).join(' L')}" fill="none" stroke="${strokeDash}" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round"/>`;
     let deco = '';
-    for (let i = 0; i < 26; i++) { const x = hash(i, 3) * 1000, y = 60 + hash(i, 7) * 420; deco += isS2 ? `<circle cx="${x}" cy="${y}" r="${1.2 + hash(i, 9) * 1.8}" fill="#ffe9b0" opacity=".45"/>` : `<g opacity=".5"><path d="M${x} ${y + 30} L${x - 16} ${y + 30} L${x} ${y} L${x + 16} ${y + 30}Z" fill="#12312a"/><path d="M${x} ${y + 44} L${x - 22} ${y + 44} L${x} ${y + 10} L${x + 22} ${y + 44}Z" fill="#0f2822"/></g>`; }
-    map.innerHTML = `<svg viewBox="0 0 1000 520" preserveAspectRatio="none"><rect width="1000" height="520" fill="url(#mg)" opacity=".25"/><defs>${rgrad('mg', isS2 ? [[0, '#2a2244'], [1, '#0d0b1a']] : [[0, '#17382f'], [1, '#0a1b17']], .5, .4, .7)}</defs>${deco}${path}</svg>`;
+    for (let i = 0; i < 26; i++) { const x = hash(i, 3) * 1000, y = 60 + hash(i, 7) * 420; deco += (isS2 || isS3) ? `<circle cx="${x}" cy="${y}" r="${1.2 + hash(i, 9) * 1.8}" fill="${isS3 ? '#a4f8ff' : '#ffe9b0'}" opacity=".5"/>` : `<g opacity=".5"><path d="M${x} ${y + 30} L${x - 16} ${y + 30} L${x} ${y} L${x + 16} ${y + 30}Z" fill="#12312a"/><path d="M${x} ${y + 44} L${x - 22} ${y + 44} L${x} ${y + 10} L${x + 22} ${y + 44}Z" fill="#0f2822"/></g>`; }
+    map.innerHTML = `<svg viewBox="0 0 1000 520" preserveAspectRatio="none"><rect width="1000" height="520" fill="url(#mg)" opacity=".25"/><defs>${rgrad('mg', isS3 ? [[0, '#10284c'], [1, '#070a1c']] : isS2 ? [[0, '#2a2244'], [1, '#0d0b1a']] : [[0, '#17382f'], [1, '#0a1b17']], .5, .4, .7)}</defs>${deco}${path}</svg>`;
     pts.forEach((p, i) => {
       const unlocked = i < (sd.unlocked || 1), rank = sd.ranks && sd.ranks[i];
-      const realmCls = isS2 ? ' realm-' + (Math.min(3, Math.floor(i / 15)) + 1) : '';
+      const realmCls = (isS2 || isS3) ? ' realm-' + (Math.min(3, Math.floor(i / 15)) + 1) : '';
       const d = document.createElement('button'); d.type='button'; d.disabled=!unlocked; d.setAttribute('aria-label',`Season ${Game.season} Level ${i+1}: ${lvls[i].name}${unlocked?'':' (locked)'}`); d.className = 'node' + realmCls + (unlocked ? '' : ' locked'); d.style.left = p.x / 10 + '%'; d.style.top = p.y / 5.2 + '%';
       d.innerHTML = `${unlocked ? i + 1 : '🔒'}${rank ? `<span class="rank ${rank}">${rank}</span>` : ''}<span class="name">${lvls[i].name}</span>`;
       if (unlocked) d.onclick = () => { Audio.click(); Game.startLevel(i); };
@@ -4645,22 +5032,31 @@ const UI = {
 /* ------------------------- game controller ------------------------- */
 const Game = {
   state: 'title', season: 1, level: null, solo: false, active: 'fire', current: 0, last: 0, acc: 0, paused: false,
-  seasonLevels() { return this.season === 2 && typeof SEASON2_LEVELS !== 'undefined' ? SEASON2_LEVELS : LEVELS; },
+  seasonLevels() {
+    if (this.season === 3 && typeof SEASON3_LEVELS !== 'undefined' && SEASON3_LEVELS.length) return SEASON3_LEVELS;
+    if (this.season === 2 && typeof SEASON2_LEVELS !== 'undefined' && SEASON2_LEVELS.length) return SEASON2_LEVELS;
+    return LEVELS;
+  },
   setSeason(s) {
-    const next = s === 2 && typeof SEASON2_LEVELS !== 'undefined' && SEASON2_LEVELS.length ? 2 : 1;
+    const next = s === 3 && typeof SEASON3_LEVELS !== 'undefined' && SEASON3_LEVELS.length ? 3
+      : s === 2 && typeof SEASON2_LEVELS !== 'undefined' && SEASON2_LEVELS.length ? 2 : 1;
     this.season = next;
     document.body.classList.toggle('season2', next === 2);
+    document.body.classList.toggle('season3', next === 3);
     document.querySelectorAll('.season-tab').forEach(btn => {
       const active = Number(btn.dataset.season) === next;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
-    $('titleSub').textContent = next === 2 ? 'SEASON 2 · CELESTIAL SANCTUM (60 NEW LEVELS)' : 'A FOREST TEMPLE CO-OP PLATFORMER';
-    $('titleTip').innerHTML = next === 2
+    $('titleSub').textContent = next === 3 ? 'SEASON 3 · THE ASTRAL ODYSSEY (60 NEW LEVELS)'
+      : next === 2 ? 'SEASON 2 · CELESTIAL SANCTUM (60 NEW LEVELS)' : 'A FOREST TEMPLE CO-OP PLATFORMER';
+    $('titleTip').innerHTML = next === 3
+      ? '<b>Season 3 Physics:</b> Gravity-flip pads &amp; ceiling switches, launch cannons, tidal jet streams, elemental forcefields &amp; Sun/Moon phase blocks — Coral Abyss to Astral Nexus!<br>Solo? Press <kbd>Shift</kbd> to swap heroes — either key set moves the active one. <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>H</kbd> hints · <kbd>M</kbd> mute<br>Fairies (from level 46): drag one with the mouse or a finger, or steer it with <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> — <kbd>U</kbd> switches fairy.'
+      : next === 2
       ? '<b>Season 2 Co-op:</b> Elemental switches, dual-lock gates, steam springs, hard-light bridges &amp; reversible conveyor belts — from Sky Sanctum to Eclipse Citadel!<br>Solo? Press <kbd>Shift</kbd> to swap heroes — either key set moves the active one. <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>H</kbd> hints · <kbd>M</kbd> mute<br>Fairies (from level 46): drag one with the mouse or a finger, or steer it with <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> — <kbd>U</kbd> switches fairy.'
       : 'Green goo kills both. Collect your colour of gems, push levers by walking into them, stand on buttons, and get <b>both</b> heroes to their doors.<br>Solo? Press <kbd>Shift</kbd> to swap heroes — either key set moves the active one. <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>H</kbd> hints · <kbd>M</kbd> mute<br>Fairies (from level 50): drag one with the mouse or a finger, or steer it with <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> — <kbd>U</kbd> switches fairy.';
-    $('creditLine').textContent = next === 2 ? 'Water Jac and Fire Jay · Season 2 · The Celestial Sanctum' : 'Water Jac and Fire Jay · The Forest Temple';
-    $('btnPauseSeason').textContent = next === 2 ? '🌿 Season 1' : '✨ Season 2';
+    $('creditLine').textContent = next === 3 ? 'Water Jac and Fire Jay · Season 3 · The Astral Odyssey'
+      : next === 2 ? 'Water Jac and Fire Jay · Season 2 · The Celestial Sanctum' : 'Water Jac and Fire Jay · The Forest Temple';
     this.preview = null; Render.bgLevel = -1; Render.bgCache = null;
     if (this.state === 'map') UI.buildMap();
   },
@@ -4668,14 +5064,16 @@ const Game = {
     setupCanvas(); Input.init(); this.setSeason(1); UI.buildMap(); UI.titleArt();
     const start = solo => { Audio.init(); Audio.resume(); this.solo = solo; Audio.click(); this.toMap(); };
     $('btnPlay').onclick = () => start(false); $('btnSolo').onclick = () => start(true);
-    document.querySelectorAll('.season-tab').forEach(btn => { btn.onclick = () => { Audio.init(); Audio.click(); this.setSeason(Number(btn.dataset.season)); }; });
+    document.querySelectorAll('.season-tab').forEach(btn => {
+      btn.onclick = () => { Audio.init(); Audio.click(); this.setSeason(Number(btn.dataset.season)); if (btn.dataset.jumpMap) this.toMap(); };
+    });
     $('btnBackTitle').onclick = () => { this.state = 'title'; UI.show('ovTitle'); };
     $('btnUnlockAll').onclick = () => { const sd = Save.seasonData(); sd.unlocked = this.seasonLevels().length; Save.save(); Audio.click(); UI.buildMap(); UI.toast('All 60 levels unlocked for Season ' + this.season + '!', 2000); };
     $('btnResetSave').onclick = () => { if (confirm(`Reset progress for Season ${this.season}?`)) { Save.resetSeason(this.season); UI.buildMap(); } };
     $('btnMenu').onclick = () => this.toMap(); $('btnRestart').onclick = () => this.startLevel(this.current, true, this.level ? this.level.deaths : 0);
     $('btnMute').onclick = () => this.toggleMute();
     $('btnWinRetry').onclick = () => this.startLevel(this.current); $('btnWinMap').onclick = () => this.toMap(); $('btnWinNext').onclick = () => this.startLevel(Math.min(this.seasonLevels().length - 1, this.current + 1));
-    $('btnResume').onclick = () => this.togglePause(); $('btnPauseMap').onclick = () => this.toMap(); $('btnPauseSeason').onclick = () => { this.setSeason(this.season === 1 ? 2 : 1); this.toMap(); }; $('btnPauseRestart').onclick = () => { this.togglePause(); this.startLevel(this.current, true, this.level ? this.level.deaths : 0); };
+    $('btnResume').onclick = () => this.togglePause(); $('btnPauseMap').onclick = () => this.toMap(); $('btnPauseRestart').onclick = () => { this.togglePause(); this.startLevel(this.current, true, this.level ? this.level.deaths : 0); };
     $('btnMute').textContent = Audio.muted ? '🔇' : '🔊';
     addEventListener('resize', () => this.fit()); this.fit();
     this.last = performance.now(); requestAnimationFrame(t => this.loop(t));
@@ -4708,7 +5106,7 @@ const Game = {
     Audio.init(); Audio.resume();
     this.acc=0; Input.down={}; Input.flush();
     this.current = i; this.level = new Level(lvls[i], i); this.level.deaths = deaths; this.state = 'play'; this.paused = false; this.active = 'fire';
-    UI.hideAll(); $('hud').style.display = 'flex'; $('lvlName').textContent = (this.season === 2 ? 'S2 · ' : '') + (i + 1) + '. ' + lvls[i].name; $('pauseMode').textContent = `Season ${this.season} · ` + (this.solo ? 'Solo mode — Shift swaps heroes' : 'Co-op mode');
+    UI.hideAll(); $('hud').style.display = 'flex'; $('lvlName').textContent = (this.season > 1 ? 'S' + this.season + ' · ' : '') + (i + 1) + '. ' + lvls[i].name; $('pauseMode').textContent = `Season ${this.season} · ` + (this.solo ? 'Solo mode — Shift swaps heroes' : 'Co-op mode');
     if (!isRestart) UI.toast(lvls[i].hint + (this.level.fairies.length ? '  (Fairy: drag it, or I J K L' + (this.level.fairies.length > 1 ? ', U to switch' : '') + ')' : ''), this.level.fairies.length ? 5200 : 3200);
     Render.bgLevel = -1;
   },
@@ -4723,7 +5121,7 @@ const Game = {
     if (!prev || order[rank] > order[prev]) sd.ranks[this.current] = rank;
     if (!sd.times[this.current] || level.time < sd.times[this.current]) sd.times[this.current] = level.time;
     sd.unlocked = Math.max(sd.unlocked || 1, Math.min(lvls.length, this.current + 2)); Save.save();
-    $('winName').textContent = (this.season === 2 ? 'SEASON 2 · ' : '') + 'LEVEL ' + (this.current + 1) + ' · ' + L.name.toUpperCase();
+    $('winName').textContent = (this.season > 1 ? 'SEASON ' + this.season + ' · ' : '') + 'LEVEL ' + (this.current + 1) + ' · ' + L.name.toUpperCase();
     $('winRank').textContent = rank; $('winRank').className = 'bigrank ' + rank;
     $('winStars').innerHTML = ['★', '★', '★'].map((s, i) => `<span class="${i < order[rank] ? 'on' : ''}">${s}</span>`).join('');
     $('winTime').textContent = fmtTime(level.time); $('winPar').textContent = fmtTime(L.par); $('winGems').textContent = (gf + gw) + '/' + (tf + tw); $('winDeaths').textContent = level.deaths;
@@ -4771,7 +5169,10 @@ window.addEventListener('load', () => Game.init());
 
 </script>
 <script src="season2-levels.js"></script>
+<script src="season3-levels.js"></script>
 <script src="forest-polish.js"></script>
 <script src="player-experience.js"></script>
+<script src="realm-polish.js"></script>
+<script src="season3-effects.js"></script>
 </body>
 </html>

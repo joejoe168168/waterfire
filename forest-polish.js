@@ -75,7 +75,7 @@ Save.reset=function(){oldReset.call(this);this.data.medals={};this.save()};
 const oldTiles=Render.tiles;
 Render.tiles=function(level){
   oldTiles.call(this,level);
-  if(level.season===2&&level.index>=15)return;
+  if(level.season===3||(level.season===2&&level.index>=15))return;
   const t=motionPreference.matches?0:this.t;
   ctx.save();
   for(let y=1;y<ROWS;y++)for(let x=1;x<COLS-1;x++){
@@ -97,16 +97,17 @@ Render.tiles=function(level){
 
 // Larger expressive faces and fluid silhouettes remain articulated at game speed.
 Render.player=function(level,p){
-  if(p.dead)return;
-  const fire=p.kind==='fire',x=p.x+p.w/2,y=p.y+p.h;
+  if(p.dead||p.cannon)return;
+  const fire=p.kind==='fire',inv=(p.gravDir||1)<0,x=p.x+p.w/2,y=inv?p.y:p.y+p.h;
   const t=motionPreference.matches?0:this.t;
   const moving=Math.abs(p.vx)>20&&p.onGround;
   const stride=moving?Math.sin(p.anim):0;
   const bounce=moving?Math.abs(stride)*2:Math.sin(t*2.6)*.7;
   const light=fire?'#ffe49a':'#c1faff',mid=fire?'#ff9737':'#4ad2ef',dark=fire?'#cc451e':'#1677ae';
   ctx.save();ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y,15,3,0,0,Math.PI*2);ctx.fill();
-  const glow=ctx.createRadialGradient(x,y-28,3,x,y-28,43);glow.addColorStop(0,fire?'#ff9d3638':'#40cfff38');glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.fillRect(x-43,y-71,86,86);
-  ctx.translate(x,y);ctx.scale((p.face<0?-1:1)*(1+p.squash*.2-p.stretch*.1),1-p.squash*.18+p.stretch*.12);ctx.translate(0,-bounce);
+  if(inv){ctx.strokeStyle='#d88affaa';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(x,p.y+p.h/2,19,27,0,0,Math.PI*2);ctx.stroke();}
+  const glow=ctx.createRadialGradient(x,y+(inv?28:-28),3,x,y+(inv?28:-28),43);glow.addColorStop(0,fire?'#ff9d3638':'#40cfff38');glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.fillRect(x-43,y+(inv?-15:-71),86,86);
+  ctx.translate(x,y);ctx.scale((p.face<0?-1:1)*(1+p.squash*.2-p.stretch*.1),(inv?-1:1)*(1-p.squash*.18+p.stretch*.12));ctx.translate(0,-bounce);
   const gradient=ctx.createLinearGradient(-12,-50,13,0);gradient.addColorStop(0,light);gradient.addColorStop(.45,mid);gradient.addColorStop(1,dark);
   const oval=(a,b,rx,ry,fill,angle=0)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(a,b,rx,ry,angle,0,Math.PI*2);ctx.fill()};
   oval(-7,-4-Math.max(0,stride)*5,7,4,dark);oval(7,-4-Math.max(0,-stride)*5,7,4,dark);
@@ -187,7 +188,7 @@ Render.background=function(level){
   for(const control of [...level.buttons,...level.levers,...(level.timers||[]),...(level.sensors||[]),...(level.rings||[])]){
     const x=control.x+T/2,y=control.y+T/2;
     ctx.strokeStyle=level.trigger(control.id)?'#acf7bfaa':'#ffdd9488';
-    const targets=[...level.plats,...(level.fans||[]),...(level.mirrors||[]),...(level.frosts||[]),...(level.emitters||[]),...(level.springs||[]),...(level.bridges||[]),...(level.belts||[])];
+    const targets=[...level.plats,...(level.fans||[]),...(level.mirrors||[]),...(level.frosts||[]),...(level.emitters||[]),...(level.springs||[]),...(level.bridges||[]),...(level.belts||[]),...(level.gpads||[]),...(level.cannons||[]),...(level.currents||[]),...(level.barriers||[]),...(level.phases||[])];
     for(const platform of targets.filter(p=>p.id&&(p.id===control.id||p.id.split(/[&|]/).includes(control.id)))){
       const px=platform.x+(platform.w||T)/2,py=platform.y+(platform.h||T)/2;
       ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x,y-50,px,py-50,px,py);ctx.stroke();
