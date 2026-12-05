@@ -1,10 +1,23 @@
 # waterfire — Water Jac and Fire Jay
 
-A cooperative elemental puzzle platformer with **180 levels across three full seasons** (60 levels in Season 1 + 60 levels in Season 2 + 60 new levels in Season 3), switchable directly inside the game.
-Open `index.html` in any modern browser or publish this folder as a GitHub Pages site.
+A cooperative elemental puzzle platformer with **180 levels across three full seasons** (60 levels in Season 1 + 60 levels in Season 2 + 60 new levels in Season 3), switchable directly inside the game — plus **2-Phone Online Co-op & TV/Laptop Remote Gamepad mode** over WebRTC P2P.
+Open `index.html` in any modern browser or publish this folder as a GitHub Pages / Vercel static site.
 `ember-tide.html` is the source filename; run `node sync-entry.cjs` after editing it to update the identical GitHub entry point, `index.html`.
-Keep `levels-pack.js`, `season2-levels.js`, `season3-levels.js`, `forest-polish.js`, `player-experience.js`, `realm-polish.js`, `realm-polish.css`, `season3-effects.js`, and the `assets` folder with the HTML files.
+Keep `levels-pack.js`, `season2-levels.js`, `season3-levels.js`, `forest-polish.js`, `player-experience.js`, `realm-polish.js`, `realm-polish.css`, `season3-effects.js`, `online-coop.js`, `online-coop.css`, `vendor/`, and the `assets` folder with the HTML files.
 No build step or server required; Google Fonts is optional.
+
+## Two-Phone Online Co-op & Remote Gamepad Mode
+
+Tap **📱 2-Phone Online** on the title screen (or **📱 Online** inside the Pause menu) to connect two phones over the internet or Wi-Fi with zero server setup:
+
+- **📱↔📱 Two Phones (Internet Sync)**:
+  - Phone 1 creates a **5-digit Room Code** with an instant scannable **QR code** and **1-tap Share Link** (`?room=12345`).
+  - Phone 2 scans the QR code, opens the shared link, or enters the 5-digit code to join immediately.
+  - Each phone renders the full synced 60 fps game with a **dedicated single-hero 2-thumb control pad** (slideable `◀ / ▶` rocker on the left thumb, large `▲ JUMP` button on the right thumb, plus `⇄ Swap Hero`).
+  - **Hybrid Physics Sync**: Each player moves and jumps their own hero locally on frame 0 (`0 ms` input delay), while Host authoritatively syncs puzzle world state (`boxes`, `levers`, `buttons`, `timers`, `plats`, `pulleys`, `crumbles`, `frost`, `gems`, `fairies`, `deaths`, and `win`) at 30 Hz over WebRTC DataChannels (`PeerJS` + Google/Cloudflare STUN, with automatic `BroadcastChannel` local-tab link).
+  - **Tap-to-Ping Callouts (`📍`)**: Send quick callouts (`👋 Here!`, `⚡ Switch!`, `🚪 Door!`) or tap `📍 Point` and touch anywhere on the temple to place a glowing directional beacon on both screens.
+- **🖥️+📱📱 Screen + 2 Phone Gamepads**:
+  - Open the game on a Laptop, iPad, or TV in **Screen + 2 Phone Gamepads** mode (`?room=12345&pad=1`), and scan the QR code with up to **two phones** to turn each phone into a full-screen tactile elemental controller (including a live **Fairy Touchpad** on fairy levels). Either phone in 2-Phone mode can also toggle **🎮 Pad** view anytime.
 
 ## Season 3 — The Astral Odyssey (60 Levels)
 
