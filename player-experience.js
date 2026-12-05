@@ -90,6 +90,7 @@ experienceStyle.textContent=`
  #stage.menu #game{opacity:.35}
  #stage.menu .overlay{padding:16px;box-sizing:border-box;gap:14px;overflow:auto;justify-content:flex-start}
  #stage.menu #ovTitle .card{width:100%;min-width:0!important;min-height:0;max-width:440px;padding:190px 20px 24px;margin:auto}
+ #stage.menu .season-bar{margin:4px auto 8px}#stage.menu .season-tab{padding:5px 10px;font-size:12px}
  #stage.menu #titleArt{width:100%;height:175px!important;bottom:auto;background-position:center 58%;mask-image:linear-gradient(#000 75%,transparent)}
  #stage.menu #ovTitle h1.logo{font-size:27px;line-height:1.15}
  #stage.menu #ovTitle h1.logo span{display:inline}#stage.menu #ovTitle h1.logo .amp{font-size:16px;margin:0 4px}

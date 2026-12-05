@@ -40,24 +40,28 @@ Level.prototype.update = function(dt) {
 const oldHud=UI.hud;
 UI.hud=function(level){
   oldHud.call(this,level);
-  const best=Save.data.times[level.index];
+  const sd=Save.seasonData();
+  const best=sd.times && sd.times[level.index];
   goal.textContent=`${level.deaths===0?'✦ Clean run':'↻ '+level.deaths} · Par ${fmtTime(level.def.par)}${best?' · Best '+fmtTime(best):''}`;
 };
 const oldComplete=Game.levelComplete;
 Game.levelComplete=function(level){
   // Ignore a delayed win callback if the player already restarted or changed level.
   if(this.level!==level||this.state!=='play')return;
+  const sd=Save.seasonData();
+  sd.medals=sd.medals||{};
   const earned=[level.gems.every(g=>g.got),level.deaths===0,level.time<=level.def.par];
-  const prev=Save.data.medals[level.index]||[];
-  Save.data.medals[level.index]=earned.map((e,i)=>e||!!prev[i]);
+  const prev=sd.medals[level.index]||[];
+  sd.medals[level.index]=earned.map((e,i)=>e||!!prev[i]);
   challenges.innerHTML=['◆ Crystal collector','✦ Flawless team','◷ Beat the par'].map((label,i)=>`<span class="challenge ${earned[i]?'earned':''}">${earned[i]?'✓ ':''}${label}</span>`).join('');
   oldComplete.call(this,level);
 };
 const oldMap=UI.buildMap;
 UI.buildMap=function(){
   oldMap.call(this);
+  const sd=Save.seasonData();
   document.querySelectorAll('.node').forEach((node,i)=>{
-    const medals=Save.data.medals?.[i];
+    const medals=sd.medals?.[i];
     if(!medals)return;
     const el=document.createElement('span');el.className='medals';
     el.textContent=medals.map((v,j)=>v?['◆','✦','◷'][j]:'·').join(' ');
@@ -71,6 +75,7 @@ Save.reset=function(){oldReset.call(this);this.data.medals={};this.save()};
 const oldTiles=Render.tiles;
 Render.tiles=function(level){
   oldTiles.call(this,level);
+  if(level.season===2&&level.index>=15)return;
   const t=motionPreference.matches?0:this.t;
   ctx.save();
   for(let y=1;y<ROWS;y++)for(let x=1;x<COLS-1;x++){
@@ -182,8 +187,9 @@ Render.background=function(level){
   for(const control of [...level.buttons,...level.levers,...(level.timers||[]),...(level.sensors||[]),...(level.rings||[])]){
     const x=control.x+T/2,y=control.y+T/2;
     ctx.strokeStyle=level.trigger(control.id)?'#acf7bfaa':'#ffdd9488';
-    for(const platform of [...level.plats,...(level.fans||[]),...(level.mirrors||[]),...(level.frosts||[]),...(level.emitters||[])].filter(p=>p.id===control.id)){
-      const px=platform.x+platform.w/2,py=platform.y+platform.h/2;
+    const targets=[...level.plats,...(level.fans||[]),...(level.mirrors||[]),...(level.frosts||[]),...(level.emitters||[]),...(level.springs||[]),...(level.bridges||[]),...(level.belts||[])];
+    for(const platform of targets.filter(p=>p.id&&(p.id===control.id||p.id.split(/[&|]/).includes(control.id)))){
+      const px=platform.x+(platform.w||T)/2,py=platform.y+(platform.h||T)/2;
       ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x,y-50,px,py-50,px,py);ctx.stroke();
       ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.stroke();
     }

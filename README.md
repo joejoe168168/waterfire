@@ -1,10 +1,38 @@
 # waterfire — Water Jac and Fire Jay
 
-A cooperative elemental puzzle platformer with 60 levels across eight temples.
+A cooperative elemental puzzle platformer with **120 levels across two full seasons** (60 levels in Season 1 + 60 new levels in Season 2), switchable directly inside the game.
 Open `index.html` in any modern browser or publish this folder as a GitHub Pages site.
 `ember-tide.html` is the source filename; run `node sync-entry.cjs` after editing it to update the identical GitHub entry point, `index.html`.
-Keep `forest-polish.js`, `player-experience.js`, and the `assets` folder with the HTML files.
+Keep `levels-pack.js`, `season2-levels.js`, `forest-polish.js`, `player-experience.js`, and the `assets` folder with the HTML files.
 No build step or server required; Google Fonts is optional.
+
+## Season 2 — The Celestial Sanctum (60 Levels)
+
+Switch freely between **Season 1** and **Season 2** from the title screen, the level map, or the pause menu. Season 2 keeps its own independent progress, medals, ranks, and best times while preserving Season 1 saves intact.
+
+### Four Progressive Realms (Beginner → Master)
+1. **The Sky Sanctum** (Levels 1–15) — Introductory & foundational co-op: elemental switches, steam springs, angled crate launches, and dual-lock doors.
+2. **The Clockwork Foundry** (Levels 16–30) — Intermediate mechanical puzzles: reversible conveyor belts, trapdoor bridges, crate logistics, and pulley timing.
+3. **The Prism Observatory** (Levels 31–45) — Advanced multi-layer relays: hard-light & elemental bridges, light beams, frost pools, portals, and dual-lock synchronization.
+4. **The Eclipse Citadel** (Levels 46–60) — Master trials: fairies, dark chambers, crumbling spires, and full multi-mechanic gauntlets culminating in **60 · Celestial Confluence**.
+
+### Season 2 Cooperative Mechanics
+- **Elemental Switches**: pressure plates, levers, and runes tuned exclusively to Fire Jay or Water Jac (marked with glowing flame or droplet sigils).
+- **Dual-Lock Gates (`A&B` / `A&B|L`)**: gates and bridges requiring both heroes (or a crate + partner) to hold linked switches together, indicated by twin status orbs.
+- **Steam Springs**: brass steam vents that launch heroes and crates upward or across gaps in parabolic arcs; some only arm while a partner powers them.
+- **Hard-Light & Elemental Bridges**: shimmering retracting walkways, trapdoors, and element-filtered bridges (solid for Fire, Water, or both).
+- **Reversible Conveyor Belts**: geared stone tracks that carry heroes and crates and reverse direction when their linked switch is triggered.
+
+### Season 2 Artwork & Verification
+All Season 2 backgrounds (`s2-sky-sanctum.png`, `s2-clockwork-forge.png`, `s2-prism-observatory.png`, `s2-eclipse-citadel.png`) and the Season 2 title hero illustration (`s2-heroes.png`) were generated with Nano Banana and documented in `assets/PROMPTS.md`.
+
+Run the pure-Node physics verifier (no Playwright required) to simulate all 60 Season 2 levels end-to-end (every crystal collected, zero deaths, under par):
+
+```text
+node qa-season2.cjs
+node qa-season2.cjs 1-15
+node qa-season2.cjs 60
+```
 
 ## Visual edition
 Generated forest-temple artwork now appears in gameplay, the title screen and the level map.
