@@ -1,0 +1,14 @@
+{
+  "name": "waterfire",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Water Jac and Fire Jay — 3-season cooperative puzzle platformer with WebRTC 2-phone online co-op",
+  "scripts": {
+    "sync": "node sync-entry.cjs",
+    "lint": "node check-invariants.cjs",
+    "test:s2": "node qa-season2.cjs",
+    "test:s3": "node qa-season3.cjs",
+    "test:net": "node qa-online-coop.cjs",
+    "test": "node test-all.cjs"
+  }
+}

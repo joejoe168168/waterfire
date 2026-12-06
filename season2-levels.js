@@ -1,17 +1,4 @@
-/* ============================================================
-   Water Jac and Fire Jay — Season 2: The Celestial Sanctum
-   60 Cooperative Levels (Beginner -> Master) across 4 Realms:
-     Realm I   (1–15)  : The Sky Sanctum        (Beginner -> Early Intermediate)
-     Realm II  (16–30) : The Clockwork Foundry  (Intermediate)
-     Realm III (31–45) : The Prism Observatory  (Hard)
-     Realm IV  (46–60) : The Eclipse Citadel    (Expert -> Master)
-   Season 2 Mechanics:
-     only: 'fire'|'water'  on button/lever/timer (Elemental Switches)
-     id: 'A&B'             AND-logic (both A and B must be powered together)
-     spring {x,y,id?,only?,power?}  Steam Spring (launches heroes & crates high)
-     bridge {x,y,w,id?,flip?,elem?} Hard-Light / Elemental Bridge
-     belt   {x,y,w,dir,speed?,id?}  Conveyor Belt (reverses when id is powered)
-   ============================================================ */
+// Season 2 levels (schema: types/level-schema.d.ts; realms: realm-polish.js)
 const SEASON2_LEVELS = [
 // ==================== REALM I: THE SKY SANCTUM (1-15) ====================
 { name: 'Skyward Steps', par: 40,

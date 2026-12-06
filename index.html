@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Water Jac and Fire Jay</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;700;800&display=swap">
 <style>
@@ -169,6 +169,20 @@ body.season3 .credit{color:#c9f0ef;text-shadow:0 1px 4px rgba(0,0,0,.9)}
       </div>
       <h1 class="logo"><span class="w">Water Jac</span><span class="amp">and</span><span class="f">Fire Jay</span></h1>
       <div class="sub" id="titleSub">A FOREST TEMPLE CO-OP PLATFORMER</div>
+      <div class="mobile-hero-guide" id="mobileHeroGuide" aria-label="How to Play">
+        <div class="mhg-card fire">
+          <div class="mhg-vis">🔥<span>➔</span>🌋<b>✓</b></div>
+          <div class="mhg-lbl"><b>Fire Jay</b><span>Lava safe · 💧✕</span></div>
+        </div>
+        <div class="mhg-card water">
+          <div class="mhg-vis">💧<span>➔</span>🌊<b>✓</b></div>
+          <div class="mhg-lbl"><b>Water Jac</b><span>Water safe · 🔥✕</span></div>
+        </div>
+        <div class="mhg-card goal">
+          <div class="mhg-vis">💎<span>+</span>🚪🚪</div>
+          <div class="mhg-lbl"><b>Team Goal</b><span>Avoid 🧪 · Both Doors</span></div>
+        </div>
+      </div>
       <div class="keys">
         <div class="col"><h3 class="f">🔥 Fire Jay</h3><p><kbd>←</kbd><kbd>→</kbd> move &nbsp; <kbd>↑</kbd> jump</p><p>Walks through lava. Water is deadly.</p></div>
         <div class="col"><h3 class="w">💧 Water Jac</h3><p><kbd>A</kbd><kbd>D</kbd> move &nbsp; <kbd>W</kbd> jump</p><p>Swims through water. Lava is deadly.</p></div>
@@ -438,29 +452,7 @@ function buildArt() {
 }
 buildArt();
 
-/* ------------------------- levels -------------------------
-   Grid legend:  # stone   x crumbling stone (breaks under weight, rebuilds)   i ice (Fire slides, Water trudges)
-                 * white crystal (either hero; the doors stay sealed until it is taken)
-                 . air   L lava   ~ water   G goo
-                 F/W hero spawns   f/w exit doors (2 wide, marker = left column, row = floor-1)
-                 r/b red (fire) / blue (water) gems
-   Entities (tile coords):
-     plat   {id?, x,y,w,h?, to:{x,y}, speed?, auto?, pause?}  slab that moves to `to` when trigger id is on (or cycles if auto)
-     lever  {x,y,id, flip?}      pushed by walking through it; flip = handle starts on the right
-     button {x,y,id}             held down while a hero or box stands on it
-     box    {x,y}                pushable crate
-     pulley {a:{x,y,w}, b:{x,y,w}, dy}  weight on A sinks A by dy tiles and raises B
-     timer  {x,y,id, dur?}       rune: touching it powers id for dur seconds, then it dies
-     fan    {x,y,w?,h?,id?}      updraft over columns x..x+w-1, rows y-h+1..y (y = row just above the floor); id = only while powered
-     portal {a:{x,y}, b:{x,y}}   linked crystal portals, each 1x2 tiles standing on row y+1; heroes and crates pass both ways
-     emitter {x,y,dir,id?}       light source firing a beam 'r','l','u' or 'd' from the tile centre (id = only while powered)
-     mirror {x,y,a,id?}          fixed mirror '/' or '\\' at a tile centre; with id it swings to the other diagonal while powered
-     sensor {x,y,id}             light crystal: powers id while a beam reaches it. Crates block beams; box {mirror:'/'} reflects them
-     frost  {x,y,w,h?,id,flip?}  the water tiles in this box freeze solid while id is powered (flip: frozen while NOT powered)
-     fairy  {x,y}                a fairy the players steer (drag with mouse/touch, or I J K L + U); it flies through walls
-     ring   {x,y,id}             fairy ring: powers id while a fairy hovers in it
-   Level option  dark: 0.9      a dark level; only light around heroes, fairies, doors, lava and beams shows the way
-------------------------------------------------------------- */
+/* ------------------------- levels (typed in types/level-schema.d.ts; validated by check-invariants.cjs) ------------------------- */
 const LEVELS = [
 { name: 'First Steps', par: 40, hint: 'Fire Jay holds the button, Water Jac rides up and pulls the lever.',
   map: [

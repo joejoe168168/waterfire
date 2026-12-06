@@ -82,8 +82,8 @@ experienceStyle.textContent=`
 #touch .pad.l:before{content:'FIRE JAY'}#touch .pad.r:before{content:'WATER JAC';color:#b0eeff;right:0;white-space:nowrap}
 #touch.solo .pad.l:before{content:'MOVE & JUMP';color:#d9f5ef}#touch.solo .pad.r:before{content:'SWAP HERO';color:#d9f5ef}
 #touch.solo .pad.r [data-k^="Key"]{display:none}#touch:not(.solo) [data-k="ShiftLeft"]{display:none}
-@media(pointer:coarse){#touch:not(.playing){display:none}#app{padding-bottom:100px;box-sizing:border-box}}
-@media(pointer:coarse) and (orientation:landscape){#app{padding-bottom:70px}#touch .touch-tools{position:fixed;left:10px;top:10px;bottom:auto;transform:none}}
+@media(pointer:coarse){#touch:not(.playing){display:none}#app{padding-bottom:0;box-sizing:border-box}#stage:not(.menu){border-radius:0;box-shadow:none}#touch{height:76px;bottom:max(6px,env(safe-area-inset-bottom))}#touch .tb{width:48px;height:48px;font-size:19px;background:rgba(11,41,59,.32);border-color:rgba(255,255,255,.32);box-shadow:none}}
+@media(pointer:coarse) and (orientation:landscape){#app{padding-bottom:0}#touch .touch-tools{position:fixed;left:10px;top:6px;bottom:auto;transform:none}}
 @media(max-width:650px) and (orientation:portrait), (pointer:coarse) and (max-height:500px){
  #app:has(#stage.menu){padding-bottom:0}
  #stage.menu{width:100vw;height:100dvh;transform:none!important;border-radius:0;box-shadow:none}
@@ -108,9 +108,19 @@ experienceStyle.textContent=`
 `;
 document.head.appendChild(experienceStyle);
 Game.fit=function(){
-  const touch=matchMedia('(pointer:coarse)').matches;
-  const availableHeight=innerHeight-(touch?(innerWidth>innerHeight?70:100):0);
-  const s=Math.min(innerWidth/W,availableHeight/H)*.98;
+  const touch=matchMedia('(pointer:coarse)').matches || innerWidth<=960;
+  const playing=this.state==='play'&&!this.paused;
+  if(touch&&playing){
+    if(innerWidth>innerHeight){
+      const sx=innerWidth/W,sy=innerHeight/H;
+      $('stage').style.transform=`scale(${sx},${sy})`;
+      return;
+    }
+    const sx=innerWidth/W,sy=Math.min(innerHeight/H,sx*1.22);
+    $('stage').style.transform=`scale(${sx},${sy})`;
+    return;
+  }
+  const s=Math.min(innerWidth/W,innerHeight/H)*(playing?1:.98);
   $('stage').style.transform=`scale(${s})`;
 };
 function syncScreen(){

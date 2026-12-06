@@ -1,12 +1,5 @@
 'use strict';
-// ============================================================================
-//  Water Jac and Fire Jay — Season 3: The Astral Odyssey (60 Co-op Levels)
-//  4 Progressive Realms (Beginner -> Master):
-//    Realm I   (1-15) : The Coral Abyss   (Currents, Barriers, Phase, Cannons, Gravity Pads)
-//    Realm II  (16-30): The Magma Caldera (Thermal Updrafts, Chained Cannons, Ceiling Switches)
-//    Realm III (31-45): The Gravity Spire (Zero-G Crates, Ceiling Mirrors, Phase Gravity, Frost)
-//    Realm IV  (46-60): The Astral Nexus  (Fairies, Dark Nebulas, Grand Multi-Mechanic Finales)
-// ============================================================================
+// Season 3 levels (schema: types/level-schema.d.ts; realms: realm-polish.js)
 const SEASON3_LEVELS = [
 // ======================= REALM I: THE CORAL ABYSS (1-15) =======================
 { name: 'Tidal Drift', par: 40,

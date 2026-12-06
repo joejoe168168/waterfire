@@ -1175,10 +1175,38 @@
       $('gpViewBtn').style.display = this.mode === 'tv' && this.role === 'guest' ? '' : '';
     },
 
+    lobbyTab: 'host',    // 'host' | 'join' | 'tv'
+    _pingPopTimer: null,
+
+    toggleFullscreen(autoOnly = false) {
+      const doc = document;
+      const el = doc.documentElement;
+      if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+        try {
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) {
+            const p = req.call(el);
+            if (p && p.catch) p.catch(() => {});
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (_) {}
+      } else if (!autoOnly) {
+        try {
+          const ex = doc.exitFullscreen || doc.webkitExitFullscreen;
+          if (ex) ex.call(doc);
+        } catch (_) {}
+      }
+      setTimeout(() => Game.fit(), 120);
+    },
+
     updateHudPill() {
       const pill = $('netHudPill');
       if (!pill) return;
       pill.classList.toggle('hidden', !this.active);
+      const pausePadBtn = $('btnPausePad');
+      if (pausePadBtn) pausePadBtn.style.display = this.active ? '' : 'none';
       if (!this.active) {
         $('netMapBanner')?.classList.add('hidden');
         return;
@@ -1186,22 +1214,20 @@
       const connected = this.role === 'host' ? this.peers.size > 0 : !!this.hostLink?.ready;
       $('netHudDot').className = 'net-hud-dot' + (connected ? '' : ' wait');
       const heroIcon = this.mode === 'tv' && this.role === 'host'
-        ? `🖥️ ${this.peers.size}/2 Pads`
+        ? `🖥️ ${this.peers.size}/2`
         : (this.myHero === 'fire' ? '🔥' : '💧');
-      const rttTxt = this.role === 'guest' && this.rtt ? ` · ${this.rtt}ms` : '';
+      const rttTxt = this.role === 'guest' && this.rtt ? `·${this.rtt}ms` : '';
       $('netHudText').textContent = `${heroIcon} #${this.code}${rttTxt}`;
       const pingBtn = $('netHudPingBtn');
       if (pingBtn) pingBtn.classList.toggle('armed', this.pingArmed);
-      const ntPing = $('ntPingMapBtn');
-      if (ntPing) ntPing.classList.toggle('armed', this.pingArmed);
 
       const banner = $('netMapBanner');
       if (banner) {
         banner.classList.toggle('hidden', !this.active);
         if (this.active) {
           banner.textContent = this.role === 'host'
-            ? `🟢 Room #${this.code} (${this.peers.size} phone${this.peers.size === 1 ? '' : 's'} connected) — Pick any Season & Level to launch together!`
-            : `🟢 Connected to Room #${this.code} as ${this.myHero === 'fire' ? '🔥 Fire Jay' : '💧 Water Jac'} — Host selects the level`;
+            ? `🟢 #${this.code} (${this.peers.size} joined) — Tap a level to play full screen!`
+            : `🟢 #${this.code} (${this.myHero === 'fire' ? '🔥 Fire Jay' : '💧 Water Jac'}) — Waiting for Host`;
         }
       }
     },
@@ -1209,9 +1235,17 @@
     updateLobbyUI() {
       const codeEl = $('netCodeVal');
       if (!codeEl) return;
-      document.querySelectorAll('.net-mode-tab').forEach(b => {
-        b.classList.toggle('active', b.dataset.mode === this.mode);
+      if (this.role === 'guest' && this.lobbyTab !== 'join') this.lobbyTab = 'join';
+      else if (this.mode === 'tv' && this.role === 'host') this.lobbyTab = 'tv';
+
+      document.querySelectorAll('.net-role-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === this.lobbyTab);
       });
+
+      const showJoin = this.lobbyTab === 'join';
+      $('netHostPane')?.classList.toggle('hidden', showJoin);
+      $('netJoinPane')?.classList.toggle('hidden', !showJoin);
+
       const isHost = this.role === 'host';
       codeEl.textContent = isHost ? this.code : '-----';
       if (isHost && this.code) {
@@ -1220,27 +1254,35 @@
         $('netQrBox').textContent = '';
       }
 
-      // Roster preview
+      // Roster preview with inline Swap button
       const roster = $('netRoster');
       if (roster) {
         if (this.mode === 'tv') {
           const fireOn = [...this.peers.values()].some(p => p.hero === 'fire');
           const waterOn = [...this.peers.values()].some(p => p.hero === 'water');
           roster.innerHTML = `
-            <div class="net-slot fire ${fireOn ? 'online' : ''}"><span class="dot"></span>🔥 Phone 1: ${fireOn ? 'Connected' : 'Scan QR'}</div>
-            <div class="net-slot water ${waterOn ? 'online' : ''}"><span class="dot"></span>💧 Phone 2: ${waterOn ? 'Connected' : 'Scan QR'}</div>`;
+            <div class="net-slot fire ${fireOn ? 'online' : ''}"><span class="dot"></span><span class="txt">🔥 Pad 1: ${fireOn ? 'Ready' : 'Scan QR'}</span></div>
+            <span style="color:#8ec5d2;font-size:12px">🖥️</span>
+            <div class="net-slot water ${waterOn ? 'online' : ''}"><span class="dot"></span><span class="txt">💧 Pad 2: ${waterOn ? 'Ready' : 'Scan QR'}</span></div>`;
         } else {
           const fireMine = (isHost ? this.hostHero : this.myHero) === 'fire';
           const p2On = isHost ? this.peers.size > 0 : !!this.hostLink?.ready;
           roster.innerHTML = `
-            <div class="net-slot fire ${(fireMine || p2On) ? 'online' : ''}"><span class="dot"></span>🔥 Fire Jay (${fireMine ? 'This Phone' : (p2On ? 'Partner' : 'Waiting…')})</div>
-            <div class="net-slot water ${(!fireMine || p2On) ? 'online' : ''}"><span class="dot"></span>💧 Water Jac (${!fireMine ? 'This Phone' : (p2On ? 'Partner' : 'Waiting…')})</div>`;
+            <div class="net-slot fire ${(fireMine || p2On) ? 'online' : ''}"><span class="dot"></span><span class="txt">🔥 ${fireMine ? 'You' : (p2On ? 'Partner' : 'Waiting…')}</span></div>
+            <button type="button" class="net-mini-btn" id="btnNetSwapInline" title="Swap Fire & Water">⇄</button>
+            <div class="net-slot water ${(!fireMine || p2On) ? 'online' : ''}"><span class="dot"></span><span class="txt">💧 ${!fireMine ? 'You' : (p2On ? 'Partner' : 'Waiting…')}</span></div>`;
+          const sw = $('btnNetSwapInline');
+          if (sw) sw.onclick = () => {
+            Audio.click();
+            if (this.role === 'host') this.swapHeroes();
+            else if (this.role === 'guest') this.sendHostCtrl({ t: 'swap_req' });
+          };
         }
       }
 
-      $('btnNetSwap').style.display = this.mode === 'coop' && this.active ? '' : 'none';
+      $('btnNetGoMap').style.display = showJoin && !this.hostLink?.ready ? 'none' : '';
       $('btnNetGoMap').disabled = !isHost;
-      $('btnNetGoMap').textContent = this.role === 'guest' ? 'Host chooses the level' : '▶ Choose Level & Play';
+      $('btnNetGoMap').textContent = this.role === 'guest' ? 'Waiting for Host…' : '▶ Choose Level & Play';
       $('btnNetLeave').style.display = this.active ? '' : 'none';
     },
 
@@ -1255,7 +1297,7 @@
         b.textContent = '📱 2-Phone Online';
         b.onclick = () => {
           Audio.init(); Audio.click();
-          if (!this.active) this.createRoom();
+          if (!this.active) { this.mode = 'coop'; this.lobbyTab = 'host'; this.createRoom(); }
           Game.state = 'online';
           UI.show('ovOnline');
           this.updateLobbyUI();
@@ -1275,7 +1317,7 @@
         }
       }
 
-      // Pause menu "📱 Room" shortcut
+      // Pause menu "📱 Online" & "🎮 Pad" shortcuts (keeps gameplay screen uncluttered!)
       const pauseRow = $('btnResume')?.parentElement;
       if (pauseRow && !$('btnPauseOnline')) {
         const pb = document.createElement('button');
@@ -1285,63 +1327,81 @@
         pb.textContent = '📱 Online';
         pb.onclick = () => {
           Audio.click();
-          if (!this.active) this.createRoom();
+          if (!this.active) { this.mode = 'coop'; this.lobbyTab = 'host'; this.createRoom(); }
           this._returnFromOnline = 'pause';
           UI.show('ovOnline');
           this.updateLobbyUI();
         };
         pauseRow.insertBefore(pb, $('btnResume'));
+
+        const padBtn = document.createElement('button');
+        padBtn.type = 'button';
+        padBtn.className = 'btn ghost';
+        padBtn.id = 'btnPausePad';
+        padBtn.style.display = 'none';
+        padBtn.textContent = '🎮 Pad View';
+        padBtn.onclick = () => {
+          Audio.click();
+          if (Game.paused) Game.togglePause();
+          this.padView = true;
+          this.syncBodyClasses();
+        };
+        pauseRow.insertBefore(padBtn, $('btnResume'));
       }
 
-      // 2. Lobby Overlay (#ovOnline)
+      // 2. Zero-Scroll Illustrative Lobby Overlay (#ovOnline)
       const stage = $('stage');
       const ov = document.createElement('div');
       ov.className = 'overlay';
       ov.id = 'ovOnline';
       ov.innerHTML = `
         <div class="card net-card">
-          <div class="sub">INTERNET &amp; WI-FI MULTIPLAYER</div>
-          <h2 id="netTitleHeading" tabindex="-1" style="margin:4px 0 2px">Two-Phone Co-op &amp; Remote</h2>
-          <div class="net-mode-tabs" role="tablist" aria-label="Multiplayer Mode">
-            <button type="button" class="net-mode-tab active" data-mode="coop">📱↔📱 Two Phones (Internet Sync)</button>
-            <button type="button" class="net-mode-tab" data-mode="tv">🖥️+📱📱 Screen + 2 Phone Gamepads</button>
+          <h2 id="netTitleHeading" tabindex="-1" style="margin:0">📱 Two-Phone Co-op</h2>
+          <div class="net-visual-steps" aria-hidden="true">
+            <span class="net-step-pill">📱1 Host Code</span>
+            <span class="net-step-arrow">➔</span>
+            <span class="net-step-pill">📷 Scan / Type</span>
+            <span class="net-step-arrow">➔</span>
+            <span class="net-step-pill">🔥💧 Sync Play!</span>
           </div>
 
-          <div class="net-grid">
-            <div class="net-pane">
-              <h3><span>Host Room (Phone 1 / Screen)</span><button type="button" class="net-mini-btn" id="btnNetNewCode">↻ New Room</button></h3>
-              <div class="net-code-row">
-                <div class="net-qr" id="netQrBox" aria-label="Room QR Code"></div>
-                <div class="net-code-box">
-                  <div class="net-code-label">5-Digit Room Code</div>
-                  <div class="net-code-val" id="netCodeVal">-----</div>
-                  <div class="net-mini-btns">
-                    <button type="button" class="net-mini-btn" id="btnNetShare">📤 Share Link</button>
-                    <button type="button" class="net-mini-btn" id="btnNetCopy">📋 Copy</button>
-                    <button type="button" class="net-mini-btn" id="btnNetSwap">⇄ Swap Hero</button>
-                  </div>
+          <div class="net-role-tabs" role="tablist" aria-label="Choose Role">
+            <button type="button" class="net-role-tab active" data-tab="host">📡 Host · P1</button>
+            <button type="button" class="net-role-tab" data-tab="join">📲 Join · P2</button>
+            <button type="button" class="net-role-tab" data-tab="tv">🖥️ TV Pads</button>
+          </div>
+
+          <div class="net-pane" id="netHostPane">
+            <div class="net-code-row">
+              <div class="net-qr" id="netQrBox" aria-label="Room QR Code"></div>
+              <div class="net-code-box">
+                <div class="net-code-label">Room Code</div>
+                <div class="net-code-val" id="netCodeVal">-----</div>
+                <div class="net-mini-btns">
+                  <button type="button" class="net-mini-btn" id="btnNetShare">📤 Share</button>
+                  <button type="button" class="net-mini-btn" id="btnNetCopy">📋 Copy</button>
+                  <button type="button" class="net-mini-btn" id="btnNetNewCode" title="Generate new code">↻</button>
                 </div>
               </div>
-              <div class="net-roster" id="netRoster"></div>
             </div>
+            <div class="net-roster" id="netRoster"></div>
+          </div>
 
-            <div class="net-pane">
-              <h3><span>Join Partner's Room (Phone 2)</span></h3>
-              <p class="tip" style="margin:0;text-align:left">Scan the QR code with your phone camera, open the shared link, or enter the 5-digit code:</p>
-              <input id="netRoomInput" class="net-join-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="12345" aria-label="5-digit room code" />
-              <div class="row" style="margin-top:2px;flex-wrap:nowrap">
-                <button type="button" class="btn small" id="btnNetJoin" style="flex:1;white-space:nowrap">🔗 Join</button>
-                <button type="button" class="btn ghost small" id="btnNetJoinPad" style="white-space:nowrap" title="Join as full-screen controller pad">🎮 Pad Mode</button>
-              </div>
+          <div class="net-pane hidden" id="netJoinPane">
+            <div class="net-join-visual" aria-hidden="true">📱1 <span>➔</span> 🔢 <span>➔</span> 📱2</div>
+            <input id="netRoomInput" class="net-join-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="12345" aria-label="5-digit room code" />
+            <div class="row" style="margin-top:2px;flex-wrap:nowrap">
+              <button type="button" class="btn small" id="btnNetJoin" style="flex:1;white-space:nowrap">🔗 Join Game</button>
+              <button type="button" class="btn ghost small" id="btnNetJoinPad" style="white-space:nowrap" title="Join as full-screen controller pad">🎮 Pad Only</button>
             </div>
           </div>
 
-          <div class="net-status" id="netStatus" role="status" style="margin-top:12px">Ready to create or join a room.</div>
+          <div class="net-status" id="netStatus" role="status">Ready to connect.</div>
 
-          <div class="row" style="margin-top:14px">
-            <button type="button" class="btn ghost small" id="btnNetBack">◀ Title</button>
-            <button type="button" class="btn ghost small" id="btnNetLeave" style="display:none">✕ Disconnect</button>
-            <button type="button" class="btn" id="btnNetGoMap">▶ Choose Level &amp; Play</button>
+          <div class="row" style="margin-top:2px">
+            <button type="button" class="btn ghost small" id="btnNetBack">◀ Back</button>
+            <button type="button" class="btn ghost small" id="btnNetLeave" style="display:none">✕ Leave</button>
+            <button type="button" class="btn small" id="btnNetGoMap">▶ Choose Level &amp; Play</button>
           </div>
         </div>`;
       stage.appendChild(ov);
@@ -1355,7 +1415,7 @@
         mapHeader.after(banner);
       }
 
-      // 4. HUD Network Status + Ping + Pad View Pill (keep fire/water gem counters together)
+      // 4. Top HUD: Fullscreen button + Compact Network Pill + Non-blocking Ping Popover
       const soloBadge = $('soloBadge');
       if (soloBadge && soloBadge.parentElement) {
         const pill = document.createElement('span');
@@ -1364,12 +1424,25 @@
         pill.innerHTML = `
           <span class="net-hud-dot" id="netHudDot"></span>
           <span id="netHudText">#-----</span>
-          <button type="button" class="net-hud-btn" id="netHudPingBtn" title="Tap canvas or send ping">📍</button>
-          <button type="button" class="net-hud-btn" id="netHudPadBtn" title="Switch to full-screen gamepad remote">🎮</button>`;
+          <button type="button" class="net-hud-btn" id="netHudPingBtn" title="Ping partner">📍</button>
+          <div class="net-ping-pop hidden" id="netPingPop">
+            <button type="button" class="net-hud-btn" id="popPingHere">👋</button>
+            <button type="button" class="net-hud-btn" id="popPingSwitch">⚡</button>
+            <button type="button" class="net-hud-btn" id="popPingPoint">📍Map</button>
+          </div>`;
         soloBadge.before(pill);
+
+        const fsBtn = document.createElement('button');
+        fsBtn.type = 'button';
+        fsBtn.id = 'btnFullscreen';
+        fsBtn.title = 'Full Screen';
+        fsBtn.setAttribute('aria-label', 'Toggle Full Screen');
+        fsBtn.textContent = '⛶';
+        fsBtn.onclick = () => { Audio.click(); this.toggleFullscreen(false); };
+        $('btnMute')?.after(fsBtn);
       }
 
-      // 5. Ergonomic Single-Hero 2-Thumb Mobile Pad (#netTouch)
+      // 5. Clean See-Through Corner Controls (#netTouch) — NO center quickbar blocking the screen!
       const nt = document.createElement('div');
       nt.id = 'netTouch';
       nt.className = 'fire';
@@ -1378,15 +1451,8 @@
           <div class="nt-btn" id="ntLeft">◀</div>
           <div class="nt-btn" id="ntRight">▶</div>
         </div>
-        <div class="nt-quickbar">
-          <button type="button" class="nt-qbtn" id="ntPingHere">👋 Here</button>
-          <button type="button" class="nt-qbtn" id="ntPingSwitch">⚡ Switch</button>
-          <button type="button" class="nt-qbtn" id="ntPingMapBtn">📍 Point</button>
-          <button type="button" class="nt-qbtn" id="ntToPadBtn">🎮 Pad</button>
-          <button type="button" class="nt-qbtn" id="ntPauseBtn">Ⅱ</button>
-        </div>
         <div class="nt-jump-wrap">
-          <div class="nt-jump" id="ntJump">▲<small>JUMP</small></div>
+          <div class="nt-jump" id="ntJump">▲</div>
         </div>`;
       document.body.appendChild(nt);
 
@@ -1492,23 +1558,30 @@
     },
 
     bindUIEvents() {
-      // Mode tabs (2 Phones vs TV + 2 Remotes)
-      document.querySelectorAll('.net-mode-tab').forEach(tab => {
+      // Role tabs (Host Phone 1 / Join Phone 2 / TV + 2 Pads)
+      document.querySelectorAll('.net-role-tab').forEach(tab => {
         tab.onclick = () => {
-          if (this.mode === tab.dataset.mode || this.role === 'guest') return;
+          const t = tab.dataset.tab;
           Audio.click();
-          this.mode = tab.dataset.mode;
-          if (this.role === 'host') this.createRoom(this.code);
-          else this.updateLobbyUI();
+          this.lobbyTab = t;
+          if (t === 'join') {
+            if (this.role === 'host' && this.peers.size === 0) this.disconnectAll(true);
+            this.setStatus('Enter the 5-digit Room Code from Phone 1', '');
+            this.updateLobbyUI();
+            setTimeout(() => $('netRoomInput')?.focus(), 40);
+          } else {
+            const nextMode = t === 'tv' ? 'tv' : 'coop';
+            if (this.role !== 'host' || this.mode !== nextMode) {
+              this.mode = nextMode;
+              this.createRoom(this.role === 'host' ? this.code : undefined);
+            } else {
+              this.updateLobbyUI();
+            }
+          }
         };
       });
 
       $('btnNetNewCode').onclick = () => { Audio.click(); this.createRoom(); };
-      $('btnNetSwap').onclick = () => {
-        Audio.click();
-        if (this.role === 'host') this.swapHeroes();
-        else if (this.role === 'guest') this.sendHostCtrl({ t: 'swap_req' });
-      };
 
       const copyLink = async shareNative => {
         if (!this.code) return;
@@ -1554,26 +1627,33 @@
       $('btnNetLeave').onclick = () => { Audio.click(); this.disconnectAll(false); };
       $('btnNetGoMap').onclick = () => { Audio.click(); Game.toMap(); };
 
-      // HUD & Quickbar buttons
-      const toggleArmPing = () => {
+      // Compact Top-Right Ping Popover (never blocks playfield!)
+      const closePop = () => {
+        clearTimeout(this._pingPopTimer);
+        $('netPingPop')?.classList.add('hidden');
+      };
+      $('netHudPingBtn').onclick = e => {
+        e.stopPropagation();
+        const pop = $('netPingPop');
+        if (!pop) return;
+        const willShow = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden', !willShow);
+        clearTimeout(this._pingPopTimer);
+        if (willShow) this._pingPopTimer = setTimeout(closePop, 3200);
+      };
+      $('popPingHere').onclick = () => { closePop(); this.sendCallout('👋 Here!'); };
+      $('popPingSwitch').onclick = () => { closePop(); this.sendCallout('⚡ Switch!'); };
+      $('popPingPoint').onclick = () => {
+        closePop();
         this.pingArmed = !this.pingArmed;
         this.updateHudPill();
-        if (this.pingArmed) UI.toast('Tap anywhere on the temple to ping your partner!', 1800);
+        if (this.pingArmed) UI.toast('Tap anywhere on map to ping!', 1500);
       };
-      $('netHudPingBtn').onclick = () => {
-        if (matchMedia('(pointer:coarse)').matches) toggleArmPing();
-        else this.sendCallout('👋 Here!');
-      };
-      $('ntPingMapBtn').onclick = toggleArmPing;
-      $('ntPingHere').onclick = () => this.sendCallout('👋 Here!');
-      $('ntPingSwitch').onclick = () => this.sendCallout('⚡ Switch!');
 
       const setPadMode = on => {
         this.padView = on;
         this.syncBodyClasses();
       };
-      $('netHudPadBtn').onclick = () => setPadMode(true);
-      $('ntToPadBtn').onclick = () => setPadMode(true);
       $('gpViewBtn').onclick = () => setPadMode(false);
 
       const reqPause = () => {
@@ -1584,7 +1664,6 @@
         if (this.role === 'guest') this.request('restart');
         else if (Game.level) Game.startLevel(Game.current, true, Game.level.deaths);
       };
-      $('ntPauseBtn').onclick = reqPause;
       $('gpPauseBtn').onclick = reqPause;
       $('gpRestartBtn').onclick = reqRestart;
       $('gpNextBtn').onclick = () => {
@@ -1718,6 +1797,9 @@
           NetCoop.resetInputs();
         }
         origStartLevel.call(this, i, isRestart, deaths);
+        if (!isRestart && matchMedia('(pointer:coarse)').matches) {
+          NetCoop.toggleFullscreen(true);
+        }
         if (NetCoop.active && NetCoop.role === 'host') {
           const sd = Save.seasonData(this.season);
           NetCoop.broadcastCtrl({
@@ -1852,6 +1934,7 @@
       if (!room) return;
       const wantPad = params.get('pad') === '1';
       if (wantPad) this.mode = 'tv';
+      this.lobbyTab = 'join';
       $('netRoomInput').value = room.replace(/\D/g, '').slice(0, 5);
       Game.state = 'online';
       UI.show('ovOnline');

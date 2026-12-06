@@ -309,7 +309,7 @@ body.season3 #ovTitle .card {
   .celestial-chamber { grid-template-columns: minmax(0, 1fr); }
   .celestial-details { border: 0; border-top: 1px solid var(--celestial-border); padding: 10px 0 0; }
   .celestial-launch { width: 100%; min-height: 42px; }
-  :is(body.season2, body.season3) #app:has(.celestial-mobile-bar:not([hidden])) { padding-top: 108px; }
+  :is(body.season2, body.season3) #app:has(.celestial-mobile-bar:not([hidden])) { padding-top: 52px; }
   .celestial-mobile-bar {
     position: absolute;
     z-index: 2;
