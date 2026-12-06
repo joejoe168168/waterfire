@@ -9,8 +9,10 @@
 (() => {
   if (typeof window === 'undefined' || typeof Game === 'undefined') return;
 
-  const PEER_PREFIX = 'wf-agy-v3-';
-  const BC_PREFIX = 'wf-agy-bc-';
+  const PEER_PREFIX = 'wf-agy-v4-';
+  const BC_PREFIX = 'wf-agy-v4-bc-';
+  const ROOM_TIMEOUT = 12000;
+  const INPUT_TIMEOUT = 500;
   const DEFAULT_ICE = window.WATERFIRE_ICE_SERVERS || [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
@@ -18,6 +20,7 @@
   ];
 
   const clientId = Math.random().toString(36).slice(2, 10);
+  const newRemoteInput = () => ({ l: 0, r: 0, j: 0, jSeq: 0, lastSeq: 0 });
 
   const NetCoop = {
     active: false,
@@ -34,10 +37,7 @@
     peers: new Map(),    // cid -> { cid, slot, hero, pad, ctrl, fast, viaBc, rtt, lastSeen }
     hostLink: null,      // Guest's link to host: { cid, ctrl, fast, viaBc }
     vPad: { l: false, r: false, j: false, jSeq: 0, lastProcessedSeq: 0 },
-    remoteInputs: {
-      fire:  { l: 0, r: 0, j: 0, jSeq: 0, lastSeq: 0, x: null, y: null, vx: 0, vy: 0, gd: 1, og: 0, fc: 1, cn: 0, fd: null, ts: 0 },
-      water: { l: 0, r: 0, j: 0, jSeq: 0, lastSeq: 0, x: null, y: null, vx: 0, vy: 0, gd: 1, og: 0, fc: 1, cn: 0, fd: null, ts: 0 }
-    },
+    remoteInputs: { fire: newRemoteInput(), water: newRemoteInput() },
     peerTarget: null,    // Guest's interpolation target for Host's hero
     pings: [],           // Active visual beacons: { x, y, hero, text, t, maxT }
     fairyLease: { i: -1, owner: null, until: 0 },
@@ -45,7 +45,11 @@
     _lastInputAt: 0,
     _lastPingAt: 0,
     _applyingHost: false,
-    _blurTick: false,
+    generation: 0,
+    round: 0,
+    assignment: 0,
+    inputSerial: 0,
+    snapshotSerial: 0,
 
     otherHero(h) { return h === 'fire' ? 'water' : 'fire'; },
 
@@ -63,12 +67,18 @@
 
     ensurePeerLib() {
       if (typeof window.Peer !== 'undefined') return Promise.resolve(true);
-      return new Promise(resolve => {
+      if (this.peerLibPromise) return this.peerLibPromise;
+      this.peerLibPromise = new Promise(resolve => {
         const s = document.createElement('script');
         s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
         s.onload = () => resolve(typeof window.Peer !== 'undefined');
         s.onerror = () => resolve(false);
+        setTimeout(() => resolve(false), 6000);
         document.head.appendChild(s);
+      });
+      return this.peerLibPromise.then(loaded => {
+        if (!loaded) this.peerLibPromise = null;
+        return loaded;
       });
     },
 
@@ -102,19 +112,24 @@
     },
 
     disconnectAll(silent = false) {
+      this.generation++;
       if (this.role === 'host') this.broadcastCtrl({ t: 'bye' });
       else if (this.role === 'guest') this.sendHostCtrl({ t: 'bye', cid: clientId });
-      try { if (this.bc) { this.bc.close(); this.bc = null; } } catch (_) {}
-      try { if (this.peer) { this.peer.destroy(); this.peer = null; } } catch (_) {}
+      const bc = this.bc, peer = this.peer;
+      this.bc = this.peer = null;
       this.peers.clear();
       this.hostLink = null;
       this.active = false;
       this.role = null;
+      this.round = this.assignment = this.inputSerial = this.snapshotSerial = this.rtt = 0;
+      this._lastSnapAt = this._lastInputAt = this._lastPingAt = 0;
       this.padView = false;
       this.pingArmed = false;
       this.peerTarget = null;
       this.pings.length = 0;
       this.resetInputs();
+      try { bc?.close(); } catch (_) {}
+      try { peer?.destroy(); } catch (_) {}
       this.syncBodyClasses();
       this.updateLobbyUI();
       this.updateHudPill();
@@ -122,15 +137,36 @@
     },
 
     resetInputs() {
+      this.releaseLocalInput();
+      this.vPad.jSeq = this.vPad.lastProcessedSeq = 0;
+      this.fairyLease = { i: -1, owner: null, until: 0 };
+      for (const k of ['fire', 'water']) this.remoteInputs[k] = newRemoteInput();
+    },
+
+    releaseLocalInput() {
       this.vPad.l = this.vPad.r = this.vPad.j = false;
-      for (const k of ['fire', 'water']) {
-        Object.assign(this.remoteInputs[k], { l: 0, r: 0, j: 0, x: null, y: null, vx: 0, vy: 0, fd: null });
-      }
+      this.vPad.lastProcessedSeq = this.vPad.jSeq;
+      Input.down = {};
+      Input.flush();
+      Game.fairyDrag = null;
+      document.querySelectorAll('#netTouch .pressed, #ovGamepad .pressed').forEach(el => el.classList.remove('pressed'));
+    },
+
+    showTitle() {
+      Game.state = 'title';
+      Game.paused = false;
+      if ($('hud')) $('hud').style.display = 'none';
+      UI.show('ovTitle');
+    },
+
+    request(k) {
+      this.sendHostCtrl({ t: 'req', k, round: this.round });
     },
 
     /* ---------------- Host Room Creation ---------------- */
     async createRoom(preferredCode) {
       this.disconnectAll(true);
+      const generation = this.generation;
       this.active = true;
       this.role = 'host';
       this.code = preferredCode || this.randomCode();
@@ -145,9 +181,9 @@
       this.updateHudPill();
 
       const hasPeer = await this.ensurePeerLib();
-      if (!this.active || this.role !== 'host') return;
+      if (this.generation !== generation) return;
       if (!hasPeer) {
-        this.setStatus('Local network ready (PeerJS offline)', 'warn');
+        if (!this.peers.size) this.setStatus('Same-browser rooms only. Internet signaling is unavailable.', 'warn');
         return;
       }
 
@@ -158,7 +194,7 @@
 
       peer.on('open', () => {
         if (this.peer !== peer) return;
-        this.setStatus('Waiting for partner phone to join #' + this.code + '…', '');
+        if (!this.peers.size) this.setStatus('Waiting for partner phone to join #' + this.code + '…', '');
         this.updateLobbyUI();
       });
 
@@ -178,30 +214,34 @@
     },
 
     bindIncomingPeerConn(conn) {
-      conn.on('open', () => {
-        conn.on('data', msg => {
-          if (!msg || typeof msg !== 'object') return;
-          const cid = msg.cid || conn.peer;
-          let rec = this.peers.get(cid);
-          if (!rec) {
-            rec = this.registerGuest(cid, !!msg.pad);
-            if (!rec) {
-              try { conn.send({ t: 'full' }); conn.close(); } catch (_) {}
-              return;
-            }
+      const generation = this.generation;
+      const fast = conn.label === 'fast';
+      if (!fast && conn.label !== 'ctrl') { conn.close(); return; }
+      let bound;
+      conn.on('data', msg => {
+        if (this.generation !== generation || !msg || typeof msg.cid !== 'string') return;
+        if (!bound) {
+          if (msg.t !== (fast ? 'bind_fast' : 'hello')) return;
+          const existing = this.peers.get(msg.cid);
+          if (existing && (existing.viaBc || existing.peerId !== conn.peer)) return;
+          bound = fast ? existing : (existing || this.registerGuest(msg.cid, !!msg.pad));
+          if (!bound) {
+            if (!fast) conn.send({ t: 'full' });
+            return;
           }
-          if (conn.label === 'fast') rec.fast = conn;
-          else rec.ctrl = conn;
-          rec.lastSeen = performance.now();
-          this.onHostReceive(rec, msg);
-        });
+          bound.peerId = conn.peer;
+          if (fast) bound.fast = conn;
+          else bound.ctrl = conn;
+        }
+        if (this.peers.get(bound.cid) !== bound || bound.cid !== msg.cid) return;
+        if ((fast ? bound.fast : bound.ctrl) !== conn) return;
+        bound.lastSeen = performance.now();
+        this.onHostReceive(bound, msg);
       });
       const cleanup = () => {
-        for (const [cid, rec] of this.peers.entries()) {
-          if (rec.ctrl === conn || rec.fast === conn) {
-            if (!rec.viaBc) this.removeGuest(cid);
-          }
-        }
+        if (!bound || this.peers.get(bound.cid) !== bound) return;
+        if (fast && bound.fast === conn) bound.fast = null;
+        else if (!fast && bound.ctrl === conn) this.removeGuest(bound.cid);
       };
       conn.on('close', cleanup);
       conn.on('error', cleanup);
@@ -220,7 +260,6 @@
           : (!usedHeroes.has('fire') ? 'fire' : 'water');
         rec = {
           cid,
-          slot: this.peers.size + 1,
           hero,
           pad: this.mode === 'tv' ? true : !!wantPad,
           ctrl: null,
@@ -243,7 +282,10 @@
       const rec = this.peers.get(cid);
       if (!rec) return;
       this.peers.delete(cid);
-      Object.assign(this.remoteInputs[rec.hero], { l: 0, r: 0, j: 0, fd: null, x: null, y: null });
+      this.remoteInputs[rec.hero] = newRemoteInput();
+      if (this.fairyLease.owner === cid) this.fairyLease = { i: -1, owner: null, until: 0 };
+      try { rec.ctrl?.close(); } catch (_) {}
+      try { rec.fast?.close(); } catch (_) {}
       UI.toast('Partner phone disconnected — waiting to reconnect #' + this.code, 2600);
       this.updateLobbyUI();
       this.updateHudPill();
@@ -252,11 +294,12 @@
     /* ---------------- Guest Room Join ---------------- */
     async joinRoom(rawCode, wantPad = false) {
       const code = String(rawCode || '').replace(/\D/g, '').slice(0, 5);
-      if (code.length < 4) {
+      if (code.length !== 5) {
         this.setStatus('Enter the 5-digit Room Code shown on Phone 1', 'warn');
         return;
       }
       this.disconnectAll(true);
+      const generation = this.generation;
       this.active = true;
       this.role = 'guest';
       this.code = code;
@@ -270,12 +313,16 @@
 
       // 1. Instant local same-browser channel (works offline & across local tabs)
       this.openBroadcastChannel(code);
-      this.sendBc({ t: 'hello', cid: clientId, pad: this.padView });
+      this.sendBc({ t: 'hello', to: 'host', cid: clientId, pad: this.padView });
+      setTimeout(() => {
+        if (this.generation === generation && !this.hostLink?.ready) {
+          this.setStatus('Could not connect to Room #' + code + '. Check the code and try again.', 'warn');
+        }
+      }, ROOM_TIMEOUT);
 
       // 2. Internet WebRTC DataChannels via PeerJS
       const hasPeer = await this.ensurePeerLib();
-      if (!this.active || this.role !== 'guest') return;
-      if (!hasPeer) return;
+      if (this.generation !== generation || !hasPeer || this.hostLink?.viaBc) return;
 
       const peer = new window.Peer({ config: { iceServers: DEFAULT_ICE } });
       this.peer = peer;
@@ -285,7 +332,7 @@
         const hostId = PEER_PREFIX + code;
         const ctrl = peer.connect(hostId, { label: 'ctrl', reliable: true, serialization: 'json' });
         const fast = peer.connect(hostId, { label: 'fast', reliable: false, serialization: 'json' });
-        const link = { ctrl, fast, viaBc: false };
+        const link = { ctrl, fast, viaBc: false, ready: false, lastSeen: performance.now() };
 
         ctrl.on('open', () => {
           if (this.peer !== peer) return;
@@ -294,20 +341,20 @@
             ctrl.send({ t: 'hello', cid: clientId, pad: this.padView });
           }
         });
-        ctrl.on('data', msg => this.onGuestReceive(msg));
+        const receive = msg => {
+          if (this.peer !== peer || this.hostLink !== link) return;
+          this.onGuestReceive(msg);
+          if (msg?.t === 'welcome' && fast.open) fast.send({ t: 'bind_fast', cid: clientId });
+        };
+        ctrl.on('data', receive);
         fast.on('open', () => {
           if (this.hostLink === link) fast.send({ t: 'bind_fast', cid: clientId });
         });
-        fast.on('data', msg => this.onGuestReceive(msg));
+        fast.on('data', receive);
 
         const onDrop = () => {
           if (this.hostLink === link && this.active && this.role === 'guest') {
-            this.hostLink = null;
-            this.setStatus('Connection lost — retrying #' + code + '…', 'warn');
-            this.updateHudPill();
-            setTimeout(() => {
-              if (this.active && this.role === 'guest' && !this.hostLink) this.joinRoom(code, this.padView);
-            }, 1800);
+            this.retryGuest();
           }
         };
         ctrl.on('close', onDrop);
@@ -323,6 +370,21 @@
       });
     },
 
+    retryGuest() {
+      if (!this.hostLink) return;
+      const { code, padView, generation } = this;
+      this.hostLink = null;
+      this.peerTarget = null;
+      this.resetInputs();
+      Game.state = 'online';
+      UI.show('ovOnline');
+      this.setStatus('Connection lost — retrying #' + code + '…', 'warn');
+      this.updateHudPill();
+      setTimeout(() => {
+        if (this.generation === generation && !this.hostLink) this.joinRoom(code, padView);
+      }, 1800);
+    },
+
     /* ---------------- BroadcastChannel (Same-Device / Local Tab Instant Link) ---------------- */
     openBroadcastChannel(code) {
       if (typeof BroadcastChannel === 'undefined') return;
@@ -331,22 +393,27 @@
         this.bc = bc;
         bc.onmessage = ev => {
           const msg = ev.data;
-          if (!msg || msg.from === clientId) return;
+          if (this.bc !== bc || !msg || msg.from === clientId) return;
           if (this.role === 'host') {
-            if (msg.to && msg.to !== 'host') return;
+            if (msg.to !== 'host') return;
             const cid = msg.cid;
-            if (!cid) return;
+            if (typeof cid !== 'string' || cid !== msg.from) return;
             let rec = this.peers.get(cid);
             if (!rec) {
+              if (msg.t !== 'hello') return;
               rec = this.registerGuest(cid, !!msg.pad);
               if (!rec) { this.sendBc({ t: 'full', to: cid }); return; }
             }
+            if (rec.ctrl) return;
             rec.viaBc = true;
             rec.lastSeen = performance.now();
             this.onHostReceive(rec, msg);
           } else if (this.role === 'guest') {
-            if (msg.to && msg.to !== clientId && msg.to !== 'all') return;
-            if (!this.hostLink) this.hostLink = { viaBc: true, ctrl: null, fast: null };
+            if (msg.to !== clientId) return;
+            if (msg.t === 'welcome' && !this.hostLink?.ready) {
+              this.hostLink = { viaBc: true, cid: msg.from, ready: false };
+            }
+            if (msg.t !== 'full' && (!this.hostLink?.viaBc || this.hostLink.cid !== msg.from)) return;
             this.onGuestReceive(msg);
           }
         };
@@ -411,7 +478,9 @@
         unlocked: sd.unlocked || 1,
         state: Game.state,
         current: Game.current,
-        paused: Game.paused
+        paused: Game.paused,
+        round: this.round,
+        assignment: this.assignment
       };
     },
 
@@ -419,6 +488,14 @@
       if (msg.t === 'hello') {
         if (typeof msg.pad === 'boolean' && this.mode !== 'tv') rec.pad = msg.pad;
         this.sendToGuest(rec, this.buildWelcome(rec), false);
+        if (Game.level && (Game.state === 'play' || Game.state === 'win')) {
+          this.sendToGuest(rec, this.buildWorldSnapshot(Game.level), false);
+          if (Game.level.dying > 0) {
+            const fallen = Game.level.players.find(p => p.dead);
+            if (fallen) this.sendToGuest(rec, { t: 'ev', k: 'kill', round: this.round, hero: fallen.kind, deaths: Game.level.deaths });
+          }
+          if (Game.level.done) this.sendToGuest(rec, this.winPacket(Game.level), false);
+        }
         this.setStatus('Connected! Ready to play together.', 'ready');
         this.updateLobbyUI();
         return;
@@ -436,18 +513,20 @@
         return;
       }
       if (msg.t === 'in') {
+        if (Game.state !== 'play' || Game.paused || msg.round !== this.round || msg.assignment !== this.assignment ||
+            !Number.isSafeInteger(msg.serial) || msg.serial <= (rec.lastInputSerial || 0)) return;
+        rec.lastInputSerial = msg.serial;
+        rec.lastInputAt = performance.now();
         const dst = this.remoteInputs[rec.hero];
         dst.l = msg.l ? 1 : 0;
         dst.r = msg.r ? 1 : 0;
         dst.j = msg.j ? 1 : 0;
-        if (typeof msg.jSeq === 'number') dst.jSeq = msg.jSeq;
-        if (typeof msg.x === 'number' && !rec.pad && this.mode === 'coop') {
-          dst.x = msg.x; dst.y = msg.y; dst.vx = msg.vx || 0; dst.vy = msg.vy || 0;
-          dst.gd = msg.gd || 1; dst.og = msg.og ? 1 : 0; dst.fc = msg.fc || 1; dst.cn = msg.cn ? 1 : 0;
-          dst.ts = performance.now();
-          this.reconcileGuestHeroOnHost(rec.hero, dst);
+        if (Number.isSafeInteger(msg.jSeq) && msg.jSeq > dst.jSeq) dst.jSeq = msg.jSeq;
+        if (!rec.pad && this.mode === 'coop' && [msg.x, msg.y, msg.vx, msg.vy].every(Number.isFinite)) {
+          this.reconcileGuestHeroOnHost(rec.hero, msg);
         }
-        if (msg.fd && Game.level && Game.level.fairies.length) {
+        if (msg.fd && Game.state === 'play' && Game.level?.fairies.length &&
+            Number.isInteger(msg.fd.i) && Number.isFinite(msg.fd.x) && Number.isFinite(msg.fd.y)) {
           const now = performance.now();
           if (this.fairyLease.owner === rec.cid || now > this.fairyLease.until) {
             this.fairyLease = { i: msg.fd.i || 0, owner: rec.cid, until: now + 260 };
@@ -458,13 +537,20 @@
         return;
       }
       if (msg.t === 'callout') {
-        this.spawnPing(msg.x, msg.y, rec.hero, msg.text, false);
+        const now = performance.now();
+        if (rec.lastCalloutAt !== undefined && now - rec.lastCalloutAt < 250) return;
+        if (!Number.isFinite(msg.x) || !Number.isFinite(msg.y) || typeof msg.text !== 'string') return;
+        rec.lastCalloutAt = now;
+        const ping = { t: 'callout', x: clamp(msg.x, 28, W - 28), y: clamp(msg.y, 28, H - 28),
+          hero: rec.hero, text: msg.text.slice(0, 60) };
+        this.spawnPing(ping.x, ping.y, ping.hero, ping.text, false);
         for (const other of this.peers.values()) {
-          if (other.cid !== rec.cid) this.sendToGuest(other, { t: 'callout', x: msg.x, y: msg.y, hero: rec.hero, text: msg.text }, false);
+          if (other.cid !== rec.cid) this.sendToGuest(other, ping, false);
         }
         return;
       }
       if (msg.t === 'req') {
+        if (msg.round !== this.round) return;
         if (msg.k === 'restart' && Game.state === 'play' && Game.level) Game.startLevel(Game.current, true, Game.level.deaths);
         else if (msg.k === 'pause' && Game.state === 'play') Game.togglePause();
         else if (msg.k === 'next' && Game.state === 'win') $('btnWinNext').click();
@@ -475,22 +561,36 @@
     onGuestReceive(msg) {
       if (!msg || typeof msg !== 'object') return;
       if (msg.t === 'full') {
-        this.setStatus('Room #' + this.code + ' already has max players', 'warn');
+        if (this.hostLink?.ready) return;
+        const code = this.code;
+        this.disconnectAll(true);
+        this.setStatus('Room #' + code + ' is full', 'warn');
         return;
       }
+      const link = this.hostLink;
+      if (!link || (!link.ready && msg.t !== 'welcome')) return;
+      link.lastSeen = performance.now();
       if (msg.t === 'bye') {
         this.disconnectAll(true);
         UI.toast('Host closed the online room', 2400);
-        if (Game.state !== 'title') { Game.state = 'title'; UI.show('ovTitle'); }
+        this.showTitle();
         return;
       }
       if (msg.t === 'pong') {
+        if (!Number.isFinite(msg.ts)) return;
         this.rtt = Math.max(1, Math.round(performance.now() - msg.ts));
         this.updateHudPill();
         this.updateGamepadHUD();
         return;
       }
       if (msg.t === 'welcome' || msg.t === 'role') {
+        if (msg.t === 'welcome') {
+          link.ready = true;
+          this.round = msg.round;
+        }
+        if (this.assignment !== msg.assignment || msg.t === 'welcome') this.resetInputs();
+        this.assignment = msg.assignment;
+        this.peerTarget = null;
         this.mode = msg.mode || this.mode;
         this.myHero = msg.hero || 'water';
         this.hostHero = msg.hostHero || this.otherHero(this.myHero);
@@ -510,7 +610,7 @@
           const sd = Save.seasonData(Game.season);
           if ((sd.unlocked || 1) < msg.unlocked) { sd.unlocked = msg.unlocked; Save.save(); }
         }
-        if (msg.state === 'play' && typeof msg.current === 'number') {
+        if ((msg.state === 'play' || msg.state === 'win') && typeof msg.current === 'number') {
           this._applyingHost = true;
           Game.startLevel(msg.current, false, 0);
           if (msg.paused && !Game.paused) Game.togglePause();
@@ -524,6 +624,11 @@
         return;
       }
       if (msg.t === 'nav') {
+        if (msg.k === 'start') {
+          this.round = msg.round;
+          this.peerTarget = null;
+          this.resetInputs();
+        } else if (msg.round !== this.round) return;
         this._applyingHost = true;
         if (typeof msg.season === 'number' && Game.season !== msg.season) Game.setSeason(msg.season);
         if (typeof msg.unlocked === 'number') {
@@ -539,6 +644,8 @@
           if (Game.state === 'play' && Game.paused !== !!msg.paused) Game.togglePause();
         } else if (msg.k === 'season') {
           if (Game.state === 'map') UI.buildMap();
+        } else if (msg.k === 'title') {
+          this.showTitle();
         }
         this._applyingHost = false;
         this.syncGamepadVisibility();
@@ -547,7 +654,7 @@
       }
       if (msg.t === 'ev') {
         const lv = Game.level;
-        if (!lv) return;
+        if (!lv || msg.round !== this.round) return;
         this._applyingHost = true;
         if (msg.k === 'kill') {
           const victim = msg.hero === 'fire' ? lv.fire : lv.water;
@@ -574,6 +681,9 @@
         return;
       }
       if (msg.t === 'st') {
+        if (msg.round !== this.round || msg.assignment !== this.assignment ||
+            !Number.isSafeInteger(msg.serial) || msg.serial <= this.snapshotSerial) return;
+        this.snapshotSerial = msg.serial;
         this.applyWorldSnapshot(msg);
       }
     },
@@ -582,9 +692,11 @@
       if (this.role !== 'host' || this.mode !== 'coop') return;
       this.hostHero = this.otherHero(this.hostHero);
       this.myHero = this.hostHero;
+      this.assignment++;
+      this.resetInputs();
       for (const rec of this.peers.values()) {
         rec.hero = this.otherHero(this.hostHero);
-        this.sendToGuest(rec, { t: 'role', mode: this.mode, hero: rec.hero, hostHero: this.hostHero }, false);
+        this.sendToGuest(rec, { t: 'role', mode: this.mode, hero: rec.hero, hostHero: this.hostHero, assignment: this.assignment }, false);
       }
       this.syncBodyClasses();
       this.updateLobbyUI();
@@ -593,10 +705,33 @@
     },
 
     /* ---------------- Hybrid Physics Sync ---------------- */
+    winPacket(level) {
+      return { t: 'ev', k: 'win', round: this.round, tm: +level.time.toFixed(2), deaths: level.deaths,
+        gems: level.gems.map(g => g.got ? '1' : '0').join('') };
+    },
+
     touchingAnyBox(lv, x, y, w, h) {
       const probe = { x: x - 2, y: y - 2, w: w + 4, h: h + 4 };
       for (const b of lv.boxes) if (overlap(probe, b)) return true;
       return false;
+    },
+
+    clearCorrectionPath(level, hero, dx, dy) {
+      const solids = level.solidsFor(hero);
+      const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / (T / 4)));
+      const inset = 0.15; // Snapshots round positions to tenths of a pixel.
+      const body = { w: hero.w - 2 * inset, h: hero.h - 2 * inset };
+      for (let i = 1; i <= steps; i++) {
+        body.x = hero.x + inset + dx * i / steps;
+        body.y = hero.y + inset + dy * i / steps;
+        for (let y = Math.floor(body.y / T); y <= Math.floor((body.y + body.h) / T); y++) {
+          for (let x = Math.floor(body.x / T); x <= Math.floor((body.x + body.w) / T); x++) {
+            if (level.solid(x, y)) return false;
+          }
+        }
+        if (solids.some(solid => overlap(body, solid))) return false;
+      }
+      return true;
     },
 
     reconcileGuestHeroOnHost(heroKind, pkt) {
@@ -614,19 +749,21 @@
 
       if (!nearBox) {
         const blend = dist > 48 ? 1 : 0.72;
-        p.x += dx * blend;
+        const shiftX = dx * blend, shiftY = onMovingPlat ? 0 : dy * blend;
+        if (!this.clearCorrectionPath(lv, p, shiftX, shiftY)) return;
+        p.x += shiftX;
         if (!onMovingPlat) {
-          p.y += dy * blend;
-          p.vy = pkt.vy;
+          p.y += shiftY;
+          p.vy = clamp(pkt.vy, -2400, 2400);
         }
-        p.vx = pkt.vx;
-      } else if (!onMovingPlat) {
+        p.vx = clamp(pkt.vx, -2400, 2400);
+      } else if (!onMovingPlat && this.clearCorrectionPath(lv, p, 0, dy * 0.5)) {
         p.y += dy * 0.5;
       }
 
       // Ensure reconciliation never embeds feet slightly inside a rising slab
       for (const pl of lv.plats) {
-        if (p.x + p.w > pl.x + 1 && p.x < pl.x + pl.w - 1 && p.y + p.h > pl.y && p.y + p.h < pl.y + 14) {
+        if (p.gravDir !== -1 && p.x + p.w > pl.x + 1 && p.x < pl.x + pl.w - 1 && p.y + p.h > pl.y && p.y + p.h < pl.y + 14) {
           p.y = pl.y - p.h;
           p.vy = Math.min(0, p.vy);
         }
@@ -650,6 +787,7 @@
       }
       return {
         t: 'st',
+        round: this.round, assignment: this.assignment, serial: ++this.snapshotSerial,
         i: lv.index,
         s: lv.season,
         tm: +lv.time.toFixed(2),
@@ -830,13 +968,26 @@
       }
 
       if (this.role === 'host') {
+        for (const rec of this.peers.values()) {
+          if (now - rec.lastSeen > ROOM_TIMEOUT) this.removeGuest(rec.cid);
+          else if (rec.lastInputAt !== undefined && now - rec.lastInputAt > INPUT_TIMEOUT) {
+            const input = this.remoteInputs[rec.hero];
+            input.l = input.r = input.j = 0;
+            input.lastSeq = input.jSeq;
+          }
+        }
         if (Game.state === 'play' && Game.level && !Game.paused && now - this._lastSnapAt >= 33) {
           this._lastSnapAt = now;
           this.broadcastFast(this.buildWorldSnapshot(Game.level));
         }
       } else if (this.role === 'guest') {
+        if (!this.hostLink?.ready) return;
+        if (now - this.hostLink.lastSeen > ROOM_TIMEOUT) {
+          this.retryGuest();
+          return;
+        }
         // Smoothly blend partner hero toward latest snapshot between frames
-        if (this.peerTarget && Game.level && !this.padView) {
+        if (this.peerTarget && Game.level && Game.state === 'play' && !Game.paused && !this.padView) {
           const peerKind = this.otherHero(this.myHero);
           const peerP = peerKind === 'fire' ? Game.level.fire : Game.level.water;
           if (peerP && !peerP.cannon) {
@@ -845,6 +996,12 @@
           }
         }
         // Send local input + hero state at ~45 Hz
+        if (this.padView && (Input.pressed.ArrowUp || Input.pressed.KeyW || Input.pressed.Space)) {
+          this.vPad.jSeq++;
+          delete Input.pressed.ArrowUp;
+          delete Input.pressed.KeyW;
+          delete Input.pressed.Space;
+        }
         if (now - this._lastInputAt >= 22) {
           this.flushGuestInput(now);
         }
@@ -867,12 +1024,13 @@
     },
 
     flushGuestInput(now = performance.now()) {
-      if (!this.active || this.role !== 'guest' || !this.hostLink) return;
+      if (this.role !== 'guest' || !this.hostLink?.ready || Game.state !== 'play' || Game.paused) return;
       this._lastInputAt = now;
       const l = (this.vPad.l || Input.down.ArrowLeft || Input.down.KeyA) ? 1 : 0;
       const r = (this.vPad.r || Input.down.ArrowRight || Input.down.KeyD) ? 1 : 0;
       const j = (this.vPad.j || Input.down.ArrowUp || Input.down.KeyW || Input.down.Space) ? 1 : 0;
-      const pkt = { t: 'in', l, r, j, jSeq: this.vPad.jSeq };
+      const pkt = { t: 'in', l, r, j, jSeq: this.vPad.jSeq, round: this.round,
+        assignment: this.assignment, serial: ++this.inputSerial };
       const lv = Game.level;
       if (lv && Game.state === 'play' && !this.padView) {
         const me = this.myHero === 'fire' ? lv.fire : lv.water;
@@ -1021,8 +1179,11 @@
       const pill = $('netHudPill');
       if (!pill) return;
       pill.classList.toggle('hidden', !this.active);
-      if (!this.active) return;
-      const connected = this.role === 'host' ? this.peers.size > 0 : !!this.hostLink;
+      if (!this.active) {
+        $('netMapBanner')?.classList.add('hidden');
+        return;
+      }
+      const connected = this.role === 'host' ? this.peers.size > 0 : !!this.hostLink?.ready;
       $('netHudDot').className = 'net-hud-dot' + (connected ? '' : ' wait');
       const heroIcon = this.mode === 'tv' && this.role === 'host'
         ? `🖥️ ${this.peers.size}/2 Pads`
@@ -1055,6 +1216,8 @@
       codeEl.textContent = isHost ? this.code : '-----';
       if (isHost && this.code) {
         this.renderQR($('netQrBox'), this.inviteUrl(this.code, this.mode === 'tv'));
+      } else {
+        $('netQrBox').textContent = '';
       }
 
       // Roster preview
@@ -1068,7 +1231,7 @@
             <div class="net-slot water ${waterOn ? 'online' : ''}"><span class="dot"></span>💧 Phone 2: ${waterOn ? 'Connected' : 'Scan QR'}</div>`;
         } else {
           const fireMine = (isHost ? this.hostHero : this.myHero) === 'fire';
-          const p2On = isHost ? this.peers.size > 0 : !!this.hostLink;
+          const p2On = isHost ? this.peers.size > 0 : !!this.hostLink?.ready;
           roster.innerHTML = `
             <div class="net-slot fire ${(fireMine || p2On) ? 'online' : ''}"><span class="dot"></span>🔥 Fire Jay (${fireMine ? 'This Phone' : (p2On ? 'Partner' : 'Waiting…')})</div>
             <div class="net-slot water ${(!fireMine || p2On) ? 'online' : ''}"><span class="dot"></span>💧 Water Jac (${!fireMine ? 'This Phone' : (p2On ? 'Partner' : 'Waiting…')})</div>`;
@@ -1076,8 +1239,8 @@
       }
 
       $('btnNetSwap').style.display = this.mode === 'coop' && this.active ? '' : 'none';
-      $('btnNetGoMap').disabled = !this.active;
-      $('btnNetGoMap').textContent = this.role === 'guest' ? '🗺️ View Synced Lobby' : '▶ Choose Level & Play';
+      $('btnNetGoMap').disabled = !isHost;
+      $('btnNetGoMap').textContent = this.role === 'guest' ? 'Host chooses the level' : '▶ Choose Level & Play';
       $('btnNetLeave').style.display = this.active ? '' : 'none';
     },
 
@@ -1138,7 +1301,7 @@
       ov.innerHTML = `
         <div class="card net-card">
           <div class="sub">INTERNET &amp; WI-FI MULTIPLAYER</div>
-          <h2 id="netTitleHeading" style="margin:4px 0 2px">Two-Phone Co-op &amp; Remote</h2>
+          <h2 id="netTitleHeading" tabindex="-1" style="margin:4px 0 2px">Two-Phone Co-op &amp; Remote</h2>
           <div class="net-mode-tabs" role="tablist" aria-label="Multiplayer Mode">
             <button type="button" class="net-mode-tab active" data-mode="coop">📱↔📱 Two Phones (Internet Sync)</button>
             <button type="button" class="net-mode-tab" data-mode="tv">🖥️+📱📱 Screen + 2 Phone Gamepads</button>
@@ -1173,7 +1336,7 @@
             </div>
           </div>
 
-          <div class="net-status" id="netStatus" style="margin-top:12px">Ready to create or join a room.</div>
+          <div class="net-status" id="netStatus" role="status" style="margin-top:12px">Ready to create or join a room.</div>
 
           <div class="row" style="margin-top:14px">
             <button type="button" class="btn ghost small" id="btnNetBack">◀ Title</button>
@@ -1332,6 +1495,7 @@
       // Mode tabs (2 Phones vs TV + 2 Remotes)
       document.querySelectorAll('.net-mode-tab').forEach(tab => {
         tab.onclick = () => {
+          if (this.mode === tab.dataset.mode || this.role === 'guest') return;
           Audio.click();
           this.mode = tab.dataset.mode;
           if (this.role === 'host') this.createRoom(this.code);
@@ -1385,8 +1549,7 @@
           return;
         }
         this._returnFromOnline = null;
-        Game.state = 'title';
-        UI.show('ovTitle');
+        this.showTitle();
       };
       $('btnNetLeave').onclick = () => { Audio.click(); this.disconnectAll(false); };
       $('btnNetGoMap').onclick = () => { Audio.click(); Game.toMap(); };
@@ -1414,18 +1577,18 @@
       $('gpViewBtn').onclick = () => setPadMode(false);
 
       const reqPause = () => {
-        if (this.role === 'guest') this.sendHostCtrl({ t: 'req', k: 'pause' });
+        if (this.role === 'guest') this.request('pause');
         else Game.togglePause();
       };
       const reqRestart = () => {
-        if (this.role === 'guest') this.sendHostCtrl({ t: 'req', k: 'restart' });
+        if (this.role === 'guest') this.request('restart');
         else if (Game.level) Game.startLevel(Game.current, true, Game.level.deaths);
       };
       $('ntPauseBtn').onclick = reqPause;
       $('gpPauseBtn').onclick = reqPause;
       $('gpRestartBtn').onclick = reqRestart;
       $('gpNextBtn').onclick = () => {
-        if (this.role === 'guest') this.sendHostCtrl({ t: 'req', k: 'next' });
+        if (this.role === 'guest') this.request('next');
         else $('btnWinNext').click();
       };
 
@@ -1478,13 +1641,15 @@
 
     /* ---------------- Engine Method Hooks ---------------- */
     installHooks() {
-      // 1. Prevent accidental window blur auto-pause during active online sessions
-      window.addEventListener('blur', () => {
+      // Clear held controls immediately when a phone switches apps or a tab loses focus.
+      const release = () => {
         if (this.active) {
-          this._blurTick = true;
-          setTimeout(() => { this._blurTick = false; }, 0);
+          this.releaseLocalInput();
+          if (this.role === 'guest') this.flushGuestInput();
         }
-      }, true);
+      };
+      window.addEventListener('blur', release);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
 
       // 2. Player.prototype.controls
       const origControls = Player.prototype.controls;
@@ -1518,7 +1683,7 @@
         if (NetCoop.active && NetCoop.role === 'guest' && !NetCoop._applyingHost) return;
         origKill.call(this, p, liq);
         if (NetCoop.active && NetCoop.role === 'host') {
-          NetCoop.broadcastCtrl({ t: 'ev', k: 'kill', hero: p.kind, liq, deaths: this.deaths });
+          NetCoop.broadcastCtrl({ t: 'ev', k: 'kill', round: NetCoop.round, hero: p.kind, liq, deaths: this.deaths });
           NetCoop.haptic(35);
         }
       };
@@ -1528,30 +1693,36 @@
         if (NetCoop.active && NetCoop.role === 'guest' && !NetCoop._applyingHost) return;
         origWin.call(this);
         if (NetCoop.active && NetCoop.role === 'host') {
-          NetCoop.broadcastCtrl({
-            t: 'ev',
-            k: 'win',
-            tm: +this.time.toFixed(2),
-            deaths: this.deaths,
-            gems: this.gems.map(g => g.got ? '1' : '0').join('')
-          });
+          NetCoop.broadcastCtrl(NetCoop.winPacket(this));
           NetCoop.haptic(25);
         }
+      };
+      const origRestart = Level.prototype.restart;
+      Level.prototype.restart = function () {
+        if (NetCoop.role === 'guest') {
+          this.dying = 1 / 120;
+          return;
+        }
+        origRestart.call(this);
       };
 
       // 4. Game navigation hooks (startLevel, toMap, setSeason, togglePause, levelComplete)
       const origStartLevel = Game.startLevel;
       Game.startLevel = function (i, isRestart = false, deaths = 0) {
         if (NetCoop.active && NetCoop.role === 'guest' && !NetCoop._applyingHost) {
-          NetCoop.sendHostCtrl({ t: 'req', k: isRestart ? 'restart' : 'retry' });
+          NetCoop.request(isRestart ? 'restart' : 'retry');
           return;
+        }
+        if (NetCoop.role === 'host') {
+          NetCoop.round++;
+          NetCoop.resetInputs();
         }
         origStartLevel.call(this, i, isRestart, deaths);
         if (NetCoop.active && NetCoop.role === 'host') {
           const sd = Save.seasonData(this.season);
           NetCoop.broadcastCtrl({
             t: 'nav', k: 'start', season: this.season, unlocked: sd.unlocked || 1,
-            i, restart: !!isRestart, deaths: deaths || 0
+            i, restart: !!isRestart, deaths: deaths || 0, round: NetCoop.round
           });
         }
         NetCoop.syncBodyClasses();
@@ -1560,10 +1731,14 @@
 
       const origToMap = Game.toMap;
       Game.toMap = function () {
+        if (NetCoop.role === 'guest' && !NetCoop._applyingHost) {
+          UI.toast('The host controls level selection', 1600);
+          return;
+        }
         origToMap.call(this);
         if (NetCoop.active && NetCoop.role === 'host') {
           const sd = Save.seasonData(this.season);
-          NetCoop.broadcastCtrl({ t: 'nav', k: 'map', season: this.season, unlocked: sd.unlocked || 1 });
+          NetCoop.broadcastCtrl({ t: 'nav', k: 'map', season: this.season, unlocked: sd.unlocked || 1, round: NetCoop.round });
         }
         NetCoop.syncBodyClasses();
         NetCoop.updateHudPill();
@@ -1578,20 +1753,24 @@
         origSetSeason.call(this, s);
         if (NetCoop.active && NetCoop.role === 'host') {
           const sd = Save.seasonData(this.season);
-          NetCoop.broadcastCtrl({ t: 'nav', k: 'season', season: this.season, unlocked: sd.unlocked || 1 });
+          NetCoop.broadcastCtrl({ t: 'nav', k: 'season', season: this.season, unlocked: sd.unlocked || 1, round: NetCoop.round });
         }
       };
 
       const origTogglePause = Game.togglePause;
       Game.togglePause = function () {
-        if (NetCoop.active && NetCoop._blurTick) return;
         if (NetCoop.active && NetCoop.role === 'guest' && !NetCoop._applyingHost) {
-          NetCoop.sendHostCtrl({ t: 'req', k: 'pause' });
+          NetCoop.request('pause');
           return;
         }
         origTogglePause.call(this);
+        if (NetCoop.active && this.paused) NetCoop.releaseLocalInput();
         if (NetCoop.active && NetCoop.role === 'host') {
-          NetCoop.broadcastCtrl({ t: 'nav', k: 'pause', paused: this.paused });
+          for (const input of Object.values(NetCoop.remoteInputs)) {
+            input.l = input.r = input.j = 0;
+            input.lastSeq = input.jSeq;
+          }
+          NetCoop.broadcastCtrl({ t: 'nav', k: 'pause', paused: this.paused, round: NetCoop.round });
         }
         NetCoop.syncBodyClasses();
       };
@@ -1606,10 +1785,13 @@
           });
           $('stage').classList.add('menu');
           $('touch').classList.remove('playing');
+          $('netTitleHeading').focus({ preventScroll: true });
           NetCoop.syncBodyClasses();
           return;
         }
         origShow.call(this, id);
+        const online = $('ovOnline');
+        if (online) online.inert = true;
         NetCoop.syncBodyClasses();
         NetCoop.updateHudPill();
       };
@@ -1637,13 +1819,26 @@
         origLoop.call(this, now);
       };
 
+      const backTitle = $('btnBackTitle');
+      if (backTitle) {
+        const prevBack = backTitle.onclick;
+        backTitle.onclick = e => {
+          if (NetCoop.role === 'guest') {
+            NetCoop.disconnectAll(true);
+            NetCoop.showTitle();
+            return;
+          }
+          if (prevBack) prevBack.call(backTitle, e);
+          if (NetCoop.role === 'host') NetCoop.broadcastCtrl({ t: 'nav', k: 'title', round: NetCoop.round });
+        };
+      }
       // Win screen "Next ▶" support when Guest clicks it
       const winNext = $('btnWinNext');
       if (winNext) {
         const prevNext = winNext.onclick;
         winNext.onclick = e => {
           if (NetCoop.active && NetCoop.role === 'guest') {
-            NetCoop.sendHostCtrl({ t: 'req', k: 'next' });
+            NetCoop.request('next');
             return;
           }
           if (prevNext) prevNext.call(winNext, e);

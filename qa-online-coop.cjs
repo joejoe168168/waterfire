@@ -303,6 +303,20 @@ function assert(cond, msg) {
   phone1.Game.startLevel(0);
   bus.advance(80);
   assert(phone2.Game.state === 'play' && phone2.Game.current === 0, 'Phone 2 launched Season 1 Level 1 automatically');
+  const priorAssignment = phone1.NetCoop.assignment;
+  const guest = [...phone1.NetCoop.peers.values()][0];
+  phone1.NetCoop.swapHeroes();
+  phone1.NetCoop.onHostReceive(guest, {
+    t: 'in', round: phone1.NetCoop.round, assignment: priorAssignment,
+    serial: 1, r: 1, jSeq: 1
+  });
+  assert(!phone1.NetCoop.remoteInputs.fire.r && !phone1.NetCoop.consumeRemoteFor('fire').jp,
+    'In-flight controls from before a hero swap cannot drive the newly assigned hero');
+  phone1.NetCoop.swapHeroes();
+  bus.advance(80);
+  const opening = phone1.Game.level;
+  assert(!phone1.NetCoop.clearCorrectionPath(opening, opening.water, 0, phone1.T),
+    'Position correction cannot push a remote hero through the floor');
 
   // Step A: Water jumps lava (7..10) AND hops onto Lift A slab (18..21); Fire jumps water (12..15) to wait at 16.8
   stepFrames(300, () => {
@@ -385,6 +399,51 @@ function assert(cond, msg) {
   }
   assert(tvScreen.Game.level.fire.x > fx0 + 40 && tvScreen.Game.level.water.x > wx0 + 40, 'Both remote phone pads drove Fire Jay & Water Jac on TV Host!');
   console.log('PASS TV/Laptop Screen + 2 Phone Pure Gamepad Remotes mode');
+
+  const extraPad = createPhoneInstance(bus, '?room=77777&pad=1');
+  bus.advance(100);
+  assert(!extraPad.NetCoop.active && !extraPad.NetCoop.hostLink && tvScreen.NetCoop.peers.size === 2,
+    'Third pad is rejected without disturbing the two connected pads');
+
+  const oldRound = tvScreen.NetCoop.round;
+  const water = [...tvScreen.NetCoop.peers.values()].find(rec => rec.hero === 'water');
+  assert(!!tvScreen.NetCoop.remoteInputs.water.r, 'The remote had an active held direction');
+  // Stop delivering input from one pad, as when a phone loses the network.
+  bus.advance(600);
+  tvScreen.NetCoop.tickNetwork(bus.now, 0);
+  assert(!tvScreen.NetCoop.remoteInputs.water.r, 'Missing input releases the held direction');
+  assert(tvScreen.NetCoop.peers.size === 2, 'A short interruption preserves the room slot');
+
+  tvScreen.Game.startLevel(0, true);
+  tvScreen.NetCoop.onHostReceive(water, {
+    t: 'in', round: oldRound, assignment: tvScreen.NetCoop.assignment,
+    serial: water.lastInputSerial + 1, r: 1, jSeq: 1
+  });
+  assert(!tvScreen.NetCoop.remoteInputs.water.r && !tvScreen.NetCoop.consumeRemoteFor('water').jp,
+    'A delayed packet from the previous run is ignored');
+  bus.advance(90);
+  assert(padWater.NetCoop.round === tvScreen.NetCoop.round && !padWater.NetCoop.vPad.r,
+    'The guest adopts the new run and clears held controls');
+  padWater.Game.toMap();
+  assert(padWater.Game.state === 'play', 'Opening the map locally cannot desynchronize a guest');
+  padWater.Input.pressed.KeyW = true;
+  padWater.NetCoop.tickNetwork(bus.now, 0);
+  bus.advance(90);
+  assert(tvScreen.NetCoop.consumeRemoteFor('water').jp && !tvScreen.NetCoop.consumeRemoteFor('water').jp,
+    'A keyboard jump in gamepad view arrives exactly once');
+
+  bus.advance(12500);
+  tvScreen.NetCoop.tickNetwork(bus.now, 0);
+  assert(tvScreen.NetCoop.peers.size === 0, 'Silent disconnects free room slots');
+  const returning = createPhoneInstance(bus, '?room=77777&pad=1');
+  bus.advance(100);
+  assert(returning.NetCoop.hostLink?.ready && returning.Game.state === 'play', 'A new pad can join the ongoing level');
+
+  const lonelyA = createPhoneInstance(bus, '?room=86342&pad=1');
+  const lonelyB = createPhoneInstance(bus, '?room=86342&pad=1');
+  bus.advance(13000);
+  assert(!lonelyA.NetCoop.hostLink && !lonelyB.NetCoop.hostLink, 'Two controllers waiting alone never become each other’s host');
+  console.log('PASS room capacity, lost input, stale packets, keyboard jump, and rejoining an ongoing level');
 
   console.log('\nAll 2-Phone Online Co-op & Remote Gamepad checks PASSED!');
 })();

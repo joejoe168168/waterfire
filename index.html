@@ -3358,7 +3358,8 @@ const Input = {
   init() {
     addEventListener('keydown', e => {
       if (e.target instanceof Element && e.target.closest('button,input,select,textarea') && ['Enter','Space'].includes(e.code)) return;
-      if (e.code === 'Tab' && Game.season > 1 && (Game.state !== 'play' || Game.paused)) return;
+      if (e.code === 'Tab' && (Game.season > 1 || Game.state === 'online' || window.NetCoop?.active) &&
+          (Game.state !== 'play' || Game.paused)) return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
       if (e.repeat) return;
       const fresh = !this.down[e.code];
@@ -3367,7 +3368,7 @@ const Input = {
       if (fresh) Game.onKey(e.code);
     });
     addEventListener('keyup', e => { this.down[e.code] = false; });
-    const suspend = () => { this.down = {}; this.pressed = {}; if (Game.state === 'play' && !Game.paused) Game.togglePause(); };
+    const suspend = () => { this.down = {}; this.pressed = {}; if (!window.NetCoop?.active && Game.state === 'play' && !Game.paused) Game.togglePause(); };
     addEventListener('blur', suspend);
     document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
     // touch pads

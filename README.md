@@ -19,6 +19,8 @@ Tap **📱 2-Phone Online** on the title screen (or **📱 Online** inside the P
 - **🖥️+📱📱 Screen + 2 Phone Gamepads**:
   - Open the game on a Laptop, iPad, or TV in **Screen + 2 Phone Gamepads** mode (`?room=12345&pad=1`), and scan the QR code with up to **two phones** to turn each phone into a full-screen tactile elemental controller (including a live **Fairy Touchpad** on fairy levels). Either phone in 2-Phone mode can also toggle **🎮 Pad** view anytime.
 
+For cross-device QR invites, open the game from an HTTP(S) address both devices can reach. The default internet connection uses STUN. A host deployment can set `window.WATERFIRE_ICE_SERVERS` before loading the game to provide a TURN relay for networks that block direct connections.
+
 ## Season 3 — The Astral Odyssey (60 Levels)
 
 Switch freely between **Season 1**, **Season 2**, and **Season 3** from the title screen, the level map, or the pause menu. Season 3 keeps its own independent progress, medals, ranks, and best times (`Save.data.s3`) while preserving Season 1 and Season 2 saves intact.
