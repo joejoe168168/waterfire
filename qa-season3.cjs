@@ -77,6 +77,59 @@ for (let i = 0; i < SEASON3_LEVELS.length; i++) {
 }
 console.log(`Structure & idle-spawn OK for ${SEASON3_LEVELS.length} Season 3 level(s).`);
 
+// Isolate the new cooperative condition in the *game* Level runtime. These
+// are deliberately negative tests: an intended route passing says nothing
+// about whether the cooldowns, fields or helper are actually required.
+function testRelayInterlocks() {
+  let checks = 0;
+  for (const [i,d] of SEASON3_LEVELS.entries()) {
+    const n=i+1, lv=new Level(d,i), source=id=>d.ents.find(e=>e.id===id);
+    const ok=(test,msg)=>{ if(!test) throw Error('S3-'+n+' '+msg); checks++; };
+    const step=(frames)=>{for(let j=0;j<frames;j++){lv.update(1/120);Input.flush();}};
+    Game.level=lv; Input.down={};Input.flush();
+    const pad=d.ents.find(e=>e.t==='gpad' && e.id && e.id.split('&').includes('Dock'+n));
+    if(pad) {
+      const p=lv[pad.only];
+      p.x=(pad.x+0.5)*T-p.w/2;p.y=(pad.y+1)*T-p.h;
+      step(30);
+      ok(p.gravDir===1 && !lv.gpads.find(q=>q.id===pad.id).on,'ignores the partner at the inversion pad');
+    }
+    const phase=d.ents.find(e=>e.t==='phase' && e.state===1 && e.id.includes('Astral'+n));
+    if(phase) {
+      step(6);
+      ok(!lv.phases.find(p=>p.id===phase.id && p.state===1).active,'second span starts open without a handoff');
+    }
+    const field=d.ents.find(e=>e.t==='barrier' && e.id==='First'+n);
+    if(field) {
+      // Walk the *wrong* hero straight into the unlatched upper field.
+      // They must stop before it; the positive completion replay then
+      // exercises the matching hero opening it from the other side.
+      const p=lv[field.elem==='fire'?'water':'fire'];
+      p.x=6.5*T-p.w/2;p.y=4*T-p.h;Input.down[p.kind==='fire'?'ArrowRight':'KeyD']=true;
+      step(100);Input.down={};
+      ok((p.x+p.w/2)/T < field.x+0.5 && !lv.trigger(field.id),'wrong hero crossed a closed field');
+    }
+    // The two combined cannon branches require a partner on one or the
+    // other plate. Powered stars/timer alone must not activate the launcher.
+    if(n===43 || n===52) {
+      const cn=lv.cannons.find(c=>c.x===17*T);
+      lv.states={CP43:true,TS52B:true,Return52:true};
+      ok(!lv.trigger(cn.id),'cannon accepts an unattended crossing');
+      lv.states['Launch'+n]=true;ok(lv.trigger(cn.id),'first cannon handoff never arms');
+      delete lv.states['Launch'+n];lv.states['Land'+n]=true;
+      ok(lv.trigger(cn.id),'return cannon handoff never arms');
+    }
+    if(n===60) {
+      const bridge=d.ents.find(e=>e.t==='phase' && e.id.includes('Crest60')), inputs=bridge.id.split('&');
+      lv.states=Object.fromEntries(inputs.map(k=>[k,true]));
+      ok(lv.trigger(bridge.id),'final crest never opens');
+      for(const key of inputs) {lv.states[key]=false;ok(!lv.trigger(bridge.id),'final crest bypasses '+key);lv.states[key]=true;}
+    }
+  }
+  console.log('Season 3 native relay interlock assertions: '+checks+' passed.');
+}
+testRelayInterlocks();
+
 // Parse filter arg
 let minL = 1, maxL = SEASON3_LEVELS.length;
 if (process.argv[2]) {
@@ -251,9 +304,10 @@ function runRoute(idx, routeFn) {
 }
 
 const routes = vm.runInContext(`(${routesSrc})`, vm.createContext({ Math }));
+if (SEASON3_LEVELS.length !== 60 || routes.length !== 60) throw Error('Season 3 needs 60 levels and 60 completion routes');
 let passed = 0, failed = 0;
 for (let i = minL - 1; i < Math.min(maxL, SEASON3_LEVELS.length); i++) {
-  if (!routes[i]) { console.log(`SKIP S3-${i + 1} ${SEASON3_LEVELS[i].name}: no route yet`); continue; }
+  if (typeof routes[i] !== 'function') throw Error('Missing full completion route for S3-'+(i+1));
   try {
     console.log(runRoute(i, routes[i]));
     passed++;

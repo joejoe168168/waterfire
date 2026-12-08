@@ -251,7 +251,11 @@ body.season3 {
 }
 :is(body.season2, body.season3) #ovTitle:not(.show) ~ .credit,
 body:not(.season2, .season3) .celestial-pause-help,
-body:not(.season2, .season3) .celestial-pause { display: none; }
+body:not(.season2, .season3) .celestial-pause, .celestial-touch-pause { display: none; }
+@media (pointer: coarse) {
+  :is(body.season2, body.season3) .celestial-key-pause { display: none; }
+  :is(body.season2, body.season3) .celestial-touch-pause { display: block; }
+}
 
 body.season3 #ovTitle .card {
   border-color: #8fdfdf9c;
@@ -334,4 +338,70 @@ body.season3 #ovTitle .card {
     font-size: 13px;
     max-width: calc(100% - 20px);
   }
+}
+
+/* Atlas wayfinding: illustrated seals echo the four engravings in Season 2's masonry. */
+.celestial-realm { position: relative; overflow: hidden; }
+.celestial-realm-seal {
+  position: absolute; top: 9px; left: 10px;
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 7px 3px 5px; border: 1px solid var(--realm-accent); border-radius: 7px;
+  color: var(--realm-accent); background: #0a1429e8; font: 700 12px Georgia, serif;
+}
+:is(body.season2, body.season3) #stage .celestial-realm-seal svg { display: block; position: static; inset: auto; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
+.celestial-realm-track { display: block; flex: none; height: 3px; margin-top: 7px; border-radius: 2px; background: #ccd7e240; overflow: hidden; }
+.celestial-realm-track::before { content: ''; display: block; width: var(--cleared); height: 100%; background: var(--realm-accent); }
+.celestial-route {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; min-width: 0; min-height: 36px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--celestial-border);
+}
+.celestial-route-title { color: var(--realm-accent); font: 700 17px/1.15 Georgia, serif; }
+.celestial-recall, .celestial-note-toggle {
+  appearance: none; border: 1px solid var(--celestial-border); border-radius: 7px;
+  background: #142238; color: var(--celestial-ink); font: 700 12px/1.2 var(--font); cursor: pointer;
+  padding: 6px 10px; min-height: 32px;
+}
+.celestial-recall { flex: none; }
+.celestial-note-toggle { background: transparent; color: var(--celestial-muted); }
+.celestial-note { width: 100%; }
+.celestial-note-text, .celestial-pause-fairy {
+  display: block; margin: 7px 0 0; color: var(--celestial-ink);
+  font: 500 14px/1.42 var(--font); text-wrap: pretty;
+}
+.celestial-pause-help {
+  text-align: left; padding: 13px 16px; margin: 12px auto 0;
+  border: 1px solid var(--celestial-border); border-left: 3px solid var(--celestial-gold);
+  border-radius: 8px; background: #0b1629; max-width: 48ch;
+}
+.celestial-pause-help .celestial-status { color: var(--celestial-gold); }
+.celestial-pause-fairy { color: var(--celestial-muted); font-size: 12px; }
+.celestial-next-mark {
+  position: absolute; bottom: 2px; left: 0; right: 0; text-align: center;
+  color: var(--realm-accent); font: 800 9px/1 var(--font); letter-spacing: .4px;
+}
+.celestial-level[aria-pressed="true"] .celestial-next-mark { color: inherit; }
+.celestial-level[aria-current="step"] .celestial-level-number { transform: translateY(-3px); }
+.celestial-seal-count {
+  white-space: nowrap; padding: 2px 5px; border: 1px solid var(--celestial-border);
+  border-radius: 5px; color: #fff1c5; font: 800 12px/1.1 var(--font);
+}
+.celestial-seal-count.complete { color: #b1ffe1; }
+.celestial-recall[hidden], .celestial-note[hidden], .celestial-note-text[hidden],
+.celestial-pause-fairy[hidden], .celestial-seal-count[hidden] { display: none; }
+
+@media (max-width:650px) and (orientation:portrait), (pointer:coarse) and (max-height:500px) {
+  .celestial-realm { min-height: 108px; }
+  .celestial-realm-seal { top: 7px; left: 8px; padding: 2px 6px 2px 4px; }
+  :is(body.season2, body.season3) #stage .celestial-realm-seal svg { width: 16px; height: 16px; }
+  .celestial-realm-track { margin-top: 5px; }
+  .celestial-recall, .celestial-note-toggle { min-height: 44px; }
+  .celestial-route { min-height: 44px; }
+}
+@media (max-width:650px) and (orientation:portrait) {
+  .celestial-details { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; }
+  .celestial-details .celestial-launch { width: auto; min-height: 44px; }
+  .celestial-note { grid-column: 1 / -1; }
+  .celestial-route-title { font-size: 16px; }
+  .celestial-seal-count { font-size: 11px; }
 }

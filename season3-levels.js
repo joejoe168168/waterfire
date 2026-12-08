@@ -2004,4 +2004,137 @@ const SEASON3_LEVELS = [
   ] }
 ];
 
+// Keep save indices and the four original realms. White shards are actual exit
+// requirements (colored gems still count toward the optional all-gems rank).
+// Coordinates are authored on the mechanic each room is meant to teach, not
+// chosen randomly or scaled from the level number.
+(() => {
+  function tile(d,x,y,c,expect='.') {
+    if (d.map[y][x] !== expect) throw new Error(d.name + ': unexpected tile '+x+','+y);
+    d.map[y] = d.map[y].slice(0,x)+c+d.map[y].slice(x+1);
+  }
+  const checkpoints = {
+     8:[[21,12]], 10:[[18,12]], 11:[[20,11]], 12:[[14,15]], 13:[[19,13]], 14:[[10,15]],
+    16:[[13,14]], 17:[[20,8]], 18:[[13,14]], 19:[[10,13]], 20:[[14,13]],
+    21:[[14,17]], 22:[[16,7]], 23:[[5,9],[24,9]], 24:[[15,17]], 25:[[13,14]],
+    26:[[15,17]], 27:[[15,12]], 28:[[24,9]], 29:[[7,8],[18,14]], 30:[[7,8],[18,14]],
+    31:[[12,10]], 32:[[12,12],[24,6]], 33:[[16,12]], 34:[[15,17]], 35:[[15,11],[19,13]],
+    36:[[17,9]], 37:[[14,7],[14,13]], 38:[[15,17]], 39:[[16,6]], 40:[[15,17]],
+    41:[[8,14],[24,14]], 42:[[18,9]], 43:[[15,11]], 44:[[15,9],[17,17]],
+    45:[[7,8],[18,14]], 46:[[16,12]], 47:[[12,15],[19,16]], 48:[[23,11]],
+    49:[[14,10]], 50:[[7,8],[22,8]], 51:[[15,17]], 52:[[16,11]], 53:[[15,9]],
+    54:[[15,17]], 55:[[15,17]], 56:[[15,6]], 57:[[8,10],[23,10]],
+    58:[[15,9]], 59:[[7,8],[18,14]], 60:[[7,8],[18,14]]
+  };
+  for (const [n,points] of Object.entries(checkpoints)) {
+    const d=SEASON3_LEVELS[n-1];
+    for (const [x,y] of points) tile(d,x,y,'*');
+  }
+
+  // A cannon's full arc needs open headroom. In these two rooms, the
+  // challenge belongs on the original route: one hero arms the first
+  // crossing, then the traveler reaches the far plate to return the favor.
+  for (const n of [43,52]) {
+    const d=SEASON3_LEVELS[n-1], inId='Launch'+n, outId='Land'+n;
+    d.ents.push({t:'button',x:4,y:18,id:inId,only:'water'},
+      {t:'button',x:27,y:18,id:outId,only:'fire'});
+    const cannon=d.ents.find(e=>e.t==='cannon' && e.x===17);
+    if (n===43) {
+      cannon.id='CP43&'+inId+'|CP43&'+outId;
+      d.hint='Water Jac holds the starting plate. Fire Jay taps the timer on the left, takes both cannons and holds the far plate. Water can now reset the timer and cross. Sweep the central phase landing for the white shard.';
+    } else {
+      d.ents.push({t:'ring',x:25,y:6,id:'Return52'});
+      cannon.id='TS52B&'+inId+'|Return52&'+outId;
+      d.hint='Light both launch rings. Water Jac holds the starting plate while Fire Jay takes both cannons to the far plate. Leave the first fairy in place and move the other to the high return ring for Water. Restore the landing ring to meet at the doors.';
+    }
+  }
+  // Fire sustains the lower crosswind until Water latches it from the far
+  // balcony. Walking back through one lever must not negate the whole solution.
+  {
+    const d=SEASON3_LEVELS[21];
+    d.ents.find(e=>e.t==='lever' && e.id==='CF22').t='button';
+    const wind=d.ents.find(e=>e.t==='current' && e.id==='CF22');
+    wind.id='CF22|G22'; wind.fy=40; // reversing the current must lift, not downwash
+    for (const [x,c] of [[13,'r'],[16,'*'],[18,'b']]) { tile(d,x,7,'.',c); tile(d,x,10,c); }
+    d.hint='Fire Jay holds the plate in the lava while Water Jac takes the left updraft and the rightward crosswind. Water throws the far balcony lever to keep the wind running for Fire. The white shard marks the high route.';
+  }
+
+  // The last two rooms no longer let the fairies stay in their starting
+  // rings for the whole finale. Each handoff has a stationary safe perch.
+  {
+    const d=SEASON3_LEVELS[58];
+    d.ents.push({t:'button',x:12,y:14,id:'Belay59',only:'fire'});
+    d.ents.find(e=>e.t==='cannon').id='AG59B&Belay59';
+    d.hint='Use the fairies to power the mirror and the star cannon. Fire Jay works the ceiling lever, then holds the plate on the middle ledge. Water Jac uses the spring and cannon to reach the crown before the pair regroups below.';
+  }
+  {
+    const d=SEASON3_LEVELS[59];
+    d.ents.push({t:'button',x:19,y:14,id:'Catch60',only:'water'},
+      {t:'ring',x:23,y:6,id:'Return60'}, {t:'ring',x:5,y:2,id:'Crest60'},
+      {t:'phase',x:3,y:4,w:5,h:1,id:'K60F&K60W&Catch60&Crest60',state:1},
+      {t:'barrier',x:1,y:1,w:2,h:3,elem:'solid',id:'K60F&K60W&Catch60&Crest60',flip:true});
+    d.ents.find(e=>e.t==='cannon' && e.x===26).id='K60W&Catch60&Return60';
+    tile(d,1,4,'#'); tile(d,2,4,'#'); tile(d,2,3,'*');
+    d.hint='Water Jac flips the ceiling key and holds the middle plate. Keep the first fairy by the mirror. Move the second from the launch ring to the right return ring, then to the high left ring after Fire Jay lands. Cross the star bridge for the last shard.';
+  }
+
+  // Second act: first play a portal handoff in a safe room. Third act: solve
+  // a different kind of upper exit with the partner. Fourth act: the same
+  // vocabulary now also involves fairy positioning. Fall = try the portal
+  // again, not an instant kill or a strict timer.
+  // [room kind, lead]: inversion (I), phase handoff (P), two-hero lock (L).
+  const galleries = {
+    20:['I','fire'], 24:['P','water'], 28:['L','fire'],
+    31:['I','water'], 33:['P','fire'], 34:['L','water'], 36:['I','fire'],
+    38:['P','water'], 40:['L','fire'], 42:['I','water'],
+    46:['P','water'], 48:['I','fire'], 49:['L','water'], 51:['P','fire'],
+    53:['I','water'], 54:['P','water'], 55:['L','water'],
+    56:['I','fire']
+  };
+  for (const [id,[mode,lead]] of Object.entries(galleries)) {
+    const n=Number(id), d=SEASON3_LEVELS[n-1], stars=n>=46;
+    const mate=lead==='fire'?'water':'fire', glyph=k=>k==='fire'?'f':'w';
+    const label=k=>k==='fire'?'Fire Jay':'Water Jac';
+    const dock=mate==='water'?28:26;
+    const place=(c,x,y)=>tile(d,x,y,c);
+    const shelf=(a,b)=>{for(let x=a;x<=b;x++)place('#',x,4);};
+    const moveDoor=(kind,x)=>{const c=glyph(kind);tile(d,d.map[18].indexOf(c),18,'.',c);place(c,x,3);};
+    const add=(t,o)=>d.ents.push({t,...o});
+    const post=(x,id,only)=>add('lever',{x,y:3,id,only});
+    const zone=(x,w,signal,state)=>add('phase',{x,y:4,w,h:1,id:signal,state});
+    // Both portal endpoints sit on permanent stone. The portal is at the
+    // far right, beyond both original exits. It never replaces a save point.
+    add('portal',{a:{x:30,y:18},b:{x:3,y:3}});
+    const rimId='Astral'+n, helpId='Dock'+n;
+    if(mode==='I') {
+      shelf(2,8); shelf(20,27);
+      add('button',{x:dock,y:18,id:helpId,only:mate});
+      if(stars) add('ring',{x:11,y:2,id:rimId});
+      const power=stars?helpId+'&'+rimId:helpId;
+      add('gpad',{x:7,y:3,dir:-1,only:lead,id:power});
+      add('gpad',{x:22,y:1,dir:1,only:lead,ceil:true});
+      place('*',15,1); moveDoor(lead,24);
+      d.hint += ' At the far-right portal, park '+label(mate)+' on the matching floor plate. '+(stars?'Light the high ring with a fairy. ':'')+label(lead)+' can then flip onto the ceiling, take the white shard and drop onto the high exit.';
+    } else if(mode==='P') {
+      shelf(2,6); shelf(13,16); shelf(24,28);
+      // Two substantial voids; a normal jump cannot bridge either one.
+      if(stars) {add('ring',{x:17,y:2,id:rimId});add('button',{x:dock,y:18,id:helpId,only:mate});}
+      else {add('lever',{x:dock-1,y:18,id:rimId,only:mate});}
+      zone(7,6,rimId,0); zone(17,7,stars?rimId+'&'+helpId:rimId,1);
+      place('*',14,3); moveDoor(lead,25);
+      d.hint += ' At the far-right portal, take '+label(lead)+' across the gold span and stop on the stone island. '+(stars?'Park '+label(mate)+' on the matching floor plate, then steer a fairy to the island ring.':'Have '+label(mate)+' move right through the exit lever (left restores gold).')+' Cross the blue span to the high door.';
+    } else {
+      shelf(2,12); shelf(20,28);
+      add('barrier',{x:8,y:1,w:1,h:3,id:'First'+n,elem:lead,flip:true});
+      post(10,'First'+n,lead);
+      if(stars) add('ring',{x:15,y:2,id:rimId});
+      zone(13,7,stars?'First'+n+'&'+rimId:'First'+n,1);
+      add('barrier',{x:22,y:1,w:1,h:3,id:'Return'+n,elem:mate,flip:true});
+      post(23,'Return'+n,mate);
+      place('*',21,3); moveDoor(lead,26); moveDoor(mate,24);
+      d.hint += ' Send both heroes through the far-right portal. '+label(lead)+' passes the first field and flips the lever.'+(stars?' Light the ring over the gap to form the bridge.':' The bridge now forms.')+' '+label(mate)+' passes the far field and opens it for the other hero. Both doors are upstairs.';
+    }
+  }
+})();
+
 if (typeof module !== 'undefined') module.exports = SEASON3_LEVELS;

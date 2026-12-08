@@ -252,18 +252,16 @@
   },
 
   /* S3-22 Caldera Crossfire */
-  ({ go, goBoth, walkTo, feet, land, cx }) => {
-    go('fire', 15.5); // reverses top current to RIGHT!
-    walkTo('fire', 2.0, () => feet('fire') < 11.8, 600);
-    go('fire', 6.5); land('fire');
-    walkTo('fire', 26.0, () => cx('fire') > 25.0, 900); land('fire');
-    walkTo('water', 2.0, () => feet('water') < 11.8, 600);
-    go('water', 6.5); land('water');
-    walkTo('water', 26.0, () => cx('water') > 25.0, 900); land('water');
-    go('water', 27.2); // flips G22
-    go('water', 29.5); land('water');
-    go('fire', 29.5); land('fire');
-    goBoth(27.0, 29.0);
+  ({ go, goBoth, walkTo, feet, land, cx, lit, until }) => {
+    go('fire',14.5); until(()=>lit('CF22'),120);
+    walkTo('water',2,()=>feet('water')<11.8,600);
+    go('water',6.5);land('water');
+    walkTo('water',26,()=>cx('water')>25,900);land('water');
+    go('water',27.2);until(()=>lit('G22'),120);
+    walkTo('fire',2,()=>feet('fire')<11.8,600);go('fire',6.5);land('fire');
+    walkTo('fire',26,()=>cx('fire')>25,900);land('fire');
+    go('water',29.5);land('water');go('fire',29.5);land('fire');
+    goBoth(27,29);
   },
 
   /* S3-23 Pyro Launch */
@@ -528,9 +526,11 @@
   /* S3-43 Chromatic Phase */
   ({ go, goBoth, enterCannon, land, cx }) => {
     go('fire', 1.5);
+    go('water',4.5);
     enterCannon('fire', 5.5, () => cx('fire') > 12.5, 600); land('fire');
     go('fire', 15.2);
     enterCannon('fire', 17.5, () => cx('fire') > 25.0, 600); land('fire');
+    go('fire',27.5);
     go('water', 1.5);
     enterCannon('water', 5.5, () => cx('water') > 12.5, 600); land('water');
     go('water', 16.2);
@@ -641,10 +641,14 @@
   ({ go, goBoth, enterCannon, fairy, fairyAt, land, cx }) => {
     fairy(0, 9.5, 10.5); fairy(1, 22.5, 10.5);
     fairyAt(0); fairyAt(1);
+    go('water',4.5);
     enterCannon('fire', 5.5, () => cx('fire') > 12.5, 600); land('fire');
     enterCannon('fire', 17.5, () => cx('fire') > 25.0, 600); land('fire');
+    go('fire',27.5);
+    fairy(1,25.5,6.5);fairyAt(1);
     enterCannon('water', 5.5, () => cx('water') > 12.5, 600); land('water');
     enterCannon('water', 17.5, () => cx('water') > 25.0, 600); land('water');
+    fairy(1,22.5,10.5);fairyAt(1);
     goBoth(27.0, 29.0);
   },
 
@@ -739,7 +743,7 @@
     go('fire', 8.5); until(() => grav('fire') < 0, 200); land('fire');
     go('fire', 15.2);
     go('fire', 18.5); until(() => grav('fire') > 0, 200); land('fire');
-    go('fire', 13.0);
+    go('fire',12.5);until(()=>lit('Belay59'),150);
     go('water', 7.0); hop('water', 1, 30, { hold: 20 }); land('water');
     springTo('water', 21.5, 23.2, 9, { holdDir: 0 });
     go('water', 25.0);
@@ -767,12 +771,56 @@
     go('fire', 5.5); land('fire');
     enterCannon('fire', 9.5, () => cx('fire') > 22.0, 800); land('fire');
     go('fire', 25.0);
+    fairy(1,23.5,6.5);fairyAt(1);until(()=>lit('Catch60')&&lit('Return60'),150);
     enterCannon('fire', 26.5, () => cx('fire') < 18.5 && feet('fire') < 4.5, 800); land('fire');
-    go('fire', 16.0);
+    go('fire',16.0);
+    fairy(1,5.5,2.5);fairyAt(1);until(()=>lit('K60F&K60W&Catch60&Crest60'),150);
+    go('fire',2.3);go('fire',16.0);
     go('fire', 20.5); land('fire');
     go('fire', 13.0);
     go('fire', 27.0); land('fire');
     go('water', 29.0); land('water');
     goBoth(27.0, 29.0);
   }
-]
+].map(base => api => {
+  const {level,go,goBoth,portal,fairy,fairyAt,until,land,lit,grav} = api;
+  const d=level.def, n=level.index+1, dock='Dock'+n, star='Astral'+n, first='First'+n;
+  const plate=d.ents.find(e=>e.t==='button' && e.id===dock);
+  const hand=d.ents.find(e=>e.t==='lever' && e.id===star);
+  const two=d.ents.find(e=>e.t==='barrier' && e.id===first);
+  if(!plate && !hand && !two) return base(api);
+  // Finish the original course first; the upper relay is driven with the
+  // same keyboard and fairy-control surface as the base course.
+  base({...api,goBoth(xf,xw,options){
+    goBoth(xf,xw,options);
+    const ring=d.ents.find(e=>e.t==='ring' && e.id===star);
+    const pad=d.ents.find(e=>e.t==='gpad' && e.id && e.id.split('&').includes(dock));
+    const mate=two?(two.elem==='fire'?'water':'fire'):(plate||hand).only;
+    const lead=mate==='fire'?'water':'fire';
+    const pi=level.portals.length-2, dx=mate==='fire'?26:28;
+    const light=()=>{fairy(0,ring.x+0.5,ring.y+0.5);fairyAt(0);until(()=>lit(star),120);};
+    if(two){
+      portal(lead,pi); go(lead,11.6); until(()=>lit(first),120);
+      if(ring) light();
+      go(lead,21.3);
+      portal(mate,pi); go(mate,24.8);
+      until(()=>lit('Return'+n),120);
+      goBoth(lead==='fire'?27:25,lead==='water'?27:25);
+    } else {
+      if(hand){go(mate,dx+0.6);go(mate,dx-2.2);until(()=>!lit(star),120);}
+      else {go(mate,dx+0.5);until(()=>lit(dock),120);}
+      portal(lead,pi);
+      if(pad){
+        if(ring) light();
+        go(lead,7.5);until(()=>grav(lead)<0,160);land(lead);
+        go(lead,22.5);until(()=>grav(lead)>0,160);land(lead);go(lead,24.9);
+      } else {
+        // Arrive on permanent ground before flipping the two spans.
+        go(lead,14.6);
+        if(ring) light(); else {go(mate,dx+0.6);until(()=>lit(star),120);}
+        go(lead,26.0);
+      }
+      goBoth(lead==='fire'?(pad?25:26):dx+0.5,lead==='water'?(pad?25:26):dx+0.5);
+    }
+  }});
+})

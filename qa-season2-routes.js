@@ -2,19 +2,11 @@
 [
 // 1. Skyward Steps
 () => {
-  go('water', 6); hop('water', 1, 38);
-  go('water', 13.5);
-  go('water', 19.5, { jump: true }); // board lift FA FIRST while it's down!
-  go('fire', 8.5);
-  go('fire', 11); hop('fire', 1, 38);
-  go('fire', 15.5); // Fire button FA raises Water up!
-  until(() => feet('water') < 13.2);
+  go('fire', 15.5); until(() => feet('water') < 13.2);
   go('water', 24.5, { jump: true, feet: 13 });
-  go('fire', 21.8, { jump: true, feet: 18 }); // board lift WB cleanly!
-  go('water', 26.5, { feet: 13 }); // flip Water lever WB -> raises Fire up!
-  go('water', 29, { feet: 13 });
-  until(() => feet('fire') < 13.2);
-  go('fire', 26, { feet: 13 });
+  go('fire', 21.8, { jump: true, feet: 18 });
+  go('water', 29, { feet: 13 }); until(() => feet('fire') < 13.2);
+  go('fire', 27, { feet: 13 });
 },
 
 // 2. Twin Altars
@@ -139,10 +131,8 @@
 
 // 11. Shatter Span
 () => {
-  go('fire', 4.5);
-  go('water', 27.5);
-  go('water', 29.5);
-  go('fire', 27.5);
+  go('fire', 5.6); go('water', 18.5);
+  go('fire', 27.5); go('water', 29.5);
 },
 
 // 12. Weight of Gold
@@ -219,11 +209,7 @@
   go('fire', 3.5, { feet: 12 });
   springTo('fire', 1.5, 4, 7);
   go('fire', 3.5, { feet: 7 });
-  pushBox('fire', 1, 9.8); // nudge upper box onto belt -> rides to row 7 right!
   go('fire', 13, { feet: 7 });
-  until(() => boxAt(1).x > 25);
-  go('fire', 24.5, { feet: 7 });
-  pushBox('fire', 1, 26.5); // stop cleanly on button K16B!
   go('fire', 24, { feet: 7 }); hop('fire', 1, 34); go('fire', 30.2, { feet: 19 }); // hop over box & drop!
   go('fire', 26.5);
   go('water', 9.5); hop('water', -1, 46);
@@ -232,7 +218,7 @@
   go('water', 4, { feet: 12 });
   springTo('water', 1.5, 4, 7);
   go('water', 18, { feet: 7 });
-  go('water', 24, { feet: 7 }); hop('water', 1, 34); go('water', 30.2, { feet: 19 });
+  go('water', 26.5, { feet: 7 }); go('water', 30.2, { feet: 19 });
   go('water', 29);
 },
 
@@ -488,8 +474,9 @@
 
 // 31. Hard Light
 () => {
-  go('fire', 6); // flip Fire lever M31 -> mirror turns '\' -> beam hits sensor BR31 -> bridge solid!
-  goBoth(27.5, 29.5); // cross bridge, grab gems & enter exits!
+  go('fire', 6); go('water', 17.95, { feet: 13 });
+  go('water', 29.5, { feet: 13 });
+  springTo('fire', 15.5, 12.5, 8); go('fire', 10, { feet: 8 });
 },
 
 // 32. Prism Conveyor
@@ -521,6 +508,7 @@
   go('water', 14.5); // flip lever SW33 -> mirror turns '\' -> beam bounces RIGHT -> Water's spring x=29 is ON!
   go('water', 22.5); // water blue gem
   springTo('water', 29.5, 26, 12); // bounce onto right ledge, grab upper blue gem!
+  go('fire', 7.3, { feet: 12 }); go('water', 25, { feet: 12 });
   springTo('fire', 8.5, 15, 8); // Fire bounces to summit!
   springTo('water', 23.5, 18, 8); // Water bounces to summit!
 },
@@ -589,6 +577,8 @@
   go('water', 18, { feet: 18 });
   go('water', 27.5, { feet: 18 }); portal('water', 0);
   go('water', 14, { feet: 10 }); hop('water', 1, 34); go('water', 29, { feet: 10 });
+  go('fire', 17.5, { feet: 10 }); hop('fire', -1, 38); go('fire', 12, { feet: 10 });
+  springTo('fire', 9.5, 6, 5); go('fire', 5, { feet: 5 });
 },
 
 // 38. Kaleidoscope
@@ -633,11 +623,9 @@
 
 // 40. Frost Bridge
 () => {
-  go('water', 4.5, { feet: 16 }); // Water holds button FR40 -> lake freezes solid!
-  go('fire', 27.5, { feet: 16 }); // Fire skates across frozen lake to Fire door!
-  go('water', 14, { feet: 19 }); // Water steps off button -> lake thaws -> dives for submerged blue gem!
-  springTo('water', 24.5, 28, 16); // bounces cleanly onto right ledge!
-  go('water', 29.5, { feet: 16 }); // Water door!
+  go('water', 4.5, { feet: 16 }); go('fire', 27.3, { feet: 16 });
+  go('water', 18.5, { feet: 19 }); springTo('water', 24.5, 28, 16);
+  go('water', 29.5, { feet: 16 }); springTo('fire', 28.5, 24.5, 10);
 },
 
 // 41. Cold Conveyor
@@ -663,11 +651,9 @@
 
 // 42. Cryo Prism
 () => {
-  go('water', 4.5, { feet: 13 }); // Water holds button CP42 -> beam hits sensor FR42 -> lake freezes!
-  go('fire', 27.5, { feet: 13 }); // Fire skates across frozen lake to Fire door!
-  go('water', 21, { feet: 16 }); // dives down, grabs both underwater blue gems!
-  springTo('water', 24.5, 28, 13);
-  go('water', 29.5, { feet: 13 });
+  go('water', 4.5); go('fire', 27.5, { feet: 13 });
+  go('water', 21, { feet: 16 }); springTo('water', 24.5, 28, 13); go('water', 30, { feet: 13 });
+  springTo('fire', 2.5, 5.5, 8);
 },
 
 // 43. Shatterfrost
@@ -733,10 +719,9 @@
 
 // 46. Starlight Guide
 () => {
-  fairy(0, 9.5, 6.5); fairyAt(0); // Ring A -> bridge 1 solid!
-  goBoth(14, 16); // both cross bridge 1 to middle island (grabs red gem!)
-  fairy(0, 21.5, 6.5); fairyAt(0); // Ring B -> bridge 2 solid!
-  goBoth(27.5, 29.5); // both cross bridge 2 (grabs blue gem!) to exits!
+  fairy(0, 9.5, 6.5); fairyAt(0); goBoth(15.5, 16);
+  fairy(0, 21.5, 6.5); fairyAt(0); go('water', 29.5); go('fire', 25.8);
+  fairy(0, 26.5, 4.5); fairyAt(0); springTo('fire', 27.5, 23, 7); go('fire', 22, { feet: 7 });
 },
 
 // 47. Geyser Wisp
@@ -791,13 +776,10 @@
 
 // 50. Shadow Span
 () => {
-  fairy(0, 15.5, 6.5); fairyAt(0); // Ring SH50 -> both elemental bridges materialize!
-  go('fire', 22.5); // cross orange fire veil, grab red gems, hold Fire button GW50!
-  until(() => plat(1).y / T < 10.5);
-  go('water', 26.5); // cross blue water veil, grab blue gems, flip Water lever GF50!
-  go('water', 29);
-  until(() => plat(0).y / T < 6.5);
-  go('fire', 29);
+  fairy(0, 15.5, 6.5); fairyAt(0); go('fire', 14);
+  fairy(0, 22.5, 8.5); fairyAt(0); go('fire', 22.5); go('water', 14);
+  fairy(0, 15.5, 6.5); fairyAt(0); until(() => plat(1).y / T < 10.5); go('water', 29);
+  until(() => plat(0).y / T < 6.5); go('fire', 29);
 },
 
 // 51. Eclipse Beams
@@ -884,13 +866,9 @@
 
 // 55. Shattered Prism
 () => {
-  fairy(0, 8.5, 5.5); fairyAt(0); // Fairy 1 ignites lantern -> beam freezes lake!
-  fairy(1, 22.5, 5.5); fairyAt(1); // Fairy 2 powers underwater escape spring!
-  go('fire', 27.5, { feet: 13 }); // Fire skates across frozen lake to Fire door!
-  fairy(0, 2, 2); fairyAt(0); // Fairy 1 leaves ring -> lantern turns OFF -> lake thaws!
-  go('water', 21, { feet: 16 }); // Water dives down, grabs both blue gems!
-  springTo('water', 24.5, 28, 13); // bounces cleanly onto right ledge!
-  go('water', 29.5, { feet: 13 }); // Water door!
+  fairy(0, 8.5, 5.5); fairy(1, 19.5, 9.5); fairyAt(0); fairyAt(1);
+  go('fire', 28, { feet: 13 }); fairy(0, 3.5, 4.5); fairy(1, 22.5, 5.5); fairyAt(0); fairyAt(1);
+  go('water', 22.5, { feet: 16 }); springTo('water', 7.5, 4.5, 9);
 },
 
 // 56. Gravity Well
@@ -932,7 +910,8 @@
   fairy(0, 25.5, 14.5); fairyAt(0); // Fairy powers Water's spring 25!
   springTo('water', 25.5, 22, 11);
   go('water', 22.5, { feet: 11 });
-  go('water', 23.5, { feet: 11 }); hop('water', 1, 44); go('water', 29, { feet: 11 }); // Water door!
+  go('water', 23.5, { feet: 11 }); hop('water', 1, 44); go('water', 29, { feet: 11 }); // Water opens the last latch from the east tower.
+  springTo('fire', 4.5, 6, 6); go('fire', 6, { feet: 6 });
 },
 
 // 58. Umbra Engine
@@ -946,6 +925,7 @@
   until(() => lit('S58')); // beam refracts off mirror crate -> freezes pool & solidifies upper bridge!
   go('fire', 4, { feet: 13 });
   springTo('fire', 2.5, 5, 9);
+  go('fire', 6.8, { feet: 9 }); fairy(0, 8.5, 3.5); fairyAt(0);
   springTo('fire', 9.5, 15, 5); // white crystal!
   go('fire', 29.5, { feet: 19 }); go('fire', 25.6);
   springTo('water', 1.5, 4, 13);
@@ -961,10 +941,12 @@
 
 // 59. Ascension
 () => {
-  // Fairy starts in ring F59 (15,7)!
+  fairy(0, 7.5, 15.5); fairyAt(0); // Open the lower boarding spring.
   go('fire', 7.5);
   springTo('fire', 1.5, 3.5, 13);
   go('fire', 5, { feet: 13 }); // flip Fire lever B59 -> belts go RIGHT!
+  // The belt switch keeps the lower spring live; move the wisp to power the upper ring.
+  fairy(0, 15.5, 7.5); fairyAt(0);
   pushBox('fire', 0, 9.5);
   go('fire', 12.5, { feet: 13 });
   pushBox('fire', 0, 17.8);
@@ -985,26 +967,19 @@
 
 // 60. Celestial Confluence (Season 2 Grand Finale!)
 () => {
-  fairy(0, 15.5, 15.5); fairyAt(0); // Ring F60B -> powers ground spring 1!
-  go('fire', 12); go('fire', 10); // lava red gem & flip Fire lever B60 -> belt goes RIGHT!
-  springTo('fire', 1.5, 3.5, 13);
-  springTo('water', 1.5, 4, 13); // bring Water up while F60B is active!
-  pushBox('fire', 0, 9.8); // mirror crate rides belt to x=24!
-  go('fire', 13, { feet: 13 }); // mid red gem
-  go('water', 18, { feet: 13 }); // mid blue gem
-  until(() => boxAt(0).x > 23.2);
-  fairy(0, 21.5, 7.5); fairyAt(0); // Ring F60A -> ignites sun lantern -> beam refracts off mirror crate -> lights S60!
-  until(() => lit('S60'));
-  go('fire', 22.8, { feet: 13 }); hop('fire', 1, 36); portal('fire', 0); // hop clean over mirror crate into portal!
-  go('fire', 7.5, { feet: 9 });
-  springTo('fire', 9.5, 15, 5);
-  go('fire', 29.5, { feet: 19 }); go('fire', 25.6);
-  go('water', 22.8, { feet: 13 }); hop('water', 1, 36); portal('water', 0);
-  go('water', 29.5, { feet: 19 });
-  until(() => plat(0).y / T < 11.5);
-  go('water', 22.5); // grabs final water blue gem!
-  go('water', 29); // enters Water door!
-  go('fire', 26.5); // enters Fire door!
+  fairy(0, 15.5, 15.5); fairyAt(0);
+  go('fire', 12); go('fire', 10); // Turn the cargo belt right.
+  go('water', 5.4); hop('water', 1, 46); go('water', 22.5); go('water', 9.5); hop('water', -1, 46);
+  springTo('fire', 1.5, 3.5, 13); springTo('water', 1.5, 4, 13);
+  pushBox('fire', 0, 9.8); go('fire', 13, { feet: 13 }); go('water', 18.5, { feet: 13 });
+  until(() => boxAt(0).x > 23.2); fairy(0, 21.5, 7.5); fairyAt(0); until(() => lit('S60'));
+  go('fire', 22.8, { feet: 13 }); hop('fire', 1, 36); portal('fire', 0); go('fire', 7.5, { feet: 9 });
+  go('water', 22.8, { feet: 13 }); hop('water', 1, 36); portal('water', 0); go('water', 27.5, { feet: 9 });
+  // Leave the water latch on: clear it with a hop instead of switching it off walking back.
+  hop('water', -1, 40); go('water', 11, { feet: 9 }); until(() => lit('K60A&K60B'));
+  springTo('fire', 9.5, 14.5, 5); springTo('water', 9.5, 17.5, 5);
+  fairy(0, 16.5, 2.5); fairyAt(0); until(() => plat(0).y / T > 4.8);
+  goBoth(3.2, 29.2, { ff: 5, fw: 5 });
 }
 ]
 

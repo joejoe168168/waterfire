@@ -1,8 +1,8 @@
 // Season 2 levels (schema: types/level-schema.d.ts; realms: realm-polish.js)
 const SEASON2_LEVELS = [
 // ==================== REALM I: THE SKY SANCTUM (1-15) ====================
-{ name: 'Skyward Steps', par: 40,
-  hint: 'Elemental switches! Fire Jay activates the ruby altar, Water Jac fills the sapphire basin.',
+{ name: 'Skyward Steps', par: 35,
+  hint: 'Fire: stand on the red pad to lift Water. Water: step right through the blue lever to bring Fire up. The floor is safe.',
   map: [
 '################################',
 '#..............................#',
@@ -16,13 +16,13 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#........................f..w..#',
+'#.......................rfb.w..#',
 '#.......................########',
 '#.......................########',
-'#..................b..r.########',
 '#.......................########',
-'#.......r....b.................#',
-'#.FW...LLL..~~~................#',
+'#..................b....########',
+'#............r.....W...........#',
+'#...........F..................#',
 '################################'],
   ents: [
     { t: 'button', x: 15, y: 18, id: 'FA', only: 'fire' },
@@ -61,7 +61,7 @@ const SEASON2_LEVELS = [
     { t: 'lever', x: 25, y: 18, id: 'L1' }
   ] },
 
-{ name: 'Steam Launch', par: 45,
+{ name: 'Steam Launch', par: 50,
   hint: 'Step onto a Steam Spring to launch high into the sky! Help each other open the summit gates.',
   map: [
 '################################',
@@ -93,8 +93,8 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'GR', x: 12, y: 6, w: 1, h: 3, to: { x: 12, y: 3 } }
   ] },
 
-{ name: 'Lightspan', par: 45,
-  hint: 'Hard-Light Bridges materialize while their switch is powered. Hold the bridge for your partner!',
+{ name: 'Lightspan', par: 35,
+  hint: 'Stand on the near pad. Your partner can cross the light bridge and push the far lever to keep it on for you.',
   map: [
 '################################',
 '#..............................#',
@@ -153,7 +153,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G5', x: 26, y: 13, w: 1, h: 4, to: { x: 26, y: 9 } }
   ] },
 
-{ name: 'Bouncing Cargo', par: 55,
+{ name: 'Bouncing Cargo', par: 60,
   hint: 'Push the crate onto the Steam Spring to launch it onto the high ledge for your partner!',
   map: [
 '################################',
@@ -183,7 +183,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G6', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Elemental Veil', par: 50,
+{ name: 'Elemental Veil', par: 40,
   hint: 'Orange bridges hold only Fire Jay; blue bridges hold only Water Jac! Hold Fire\'s button so Water can unlock Fire\'s gate.',
   map: [
 '################################',
@@ -215,8 +215,8 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'GW', x: 24, y: 14, w: 1, h: 3, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Sanctum Gate', par: 60,
-  hint: 'Combine springs, elemental locks and a hard-light bridge to reach the upper sky sanctum.',
+{ name: 'Sanctum Gate', par: 75,
+  hint: 'Find the white seal on the low west balcony. The two levers power the high spring and the bridge to the exits.',
   map: [
 '################################',
 '#..............................#',
@@ -232,7 +232,7 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#....r....................b....#',
+'#....r*...................b....#',
 '#..######..............######..#',
 '#..............................#',
 '#..........r........b..........#',
@@ -248,7 +248,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 7, y: 14 }
   ] },
 
-{ name: 'Spring Relay', par: 55,
+{ name: 'Spring Relay', par: 50,
   hint: 'Unpowered springs stay dormant until their partner holds the elemental switch!',
   map: [
 '################################',
@@ -280,7 +280,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 21, y: 11, power: 840, vx: -150 }
   ] },
 
-{ name: 'Reverse Cargo', par: 65,
+{ name: 'Reverse Cargo', par: 80,
   hint: 'Relay the crate across two opposing belts, then drop it onto the button to lift the exit gate.',
   map: [
 '################################',
@@ -312,8 +312,8 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G10', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 11 } }
   ] },
 
-{ name: 'Shatter Span', par: 60,
-  hint: 'Crumbling stone gives way fast! Keep the Hard-Light Bridge solid so neither hero has to stall.',
+{ name: 'Shatter Span', par: 35,
+  hint: 'Fire starts the first span. Water holds the blue pad on the middle stone; Fire crosses and latches the last bridge for Water.',
   map: [
 '################################',
 '#..............................#',
@@ -330,20 +330,21 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..........r....b..............#',
 '#..FW......................f.w.#',
-'######..xxx......xxx......######',
+'######..xxx......x#x......######',
 '######GGGGGGGGGGGGGGGGGGGG######',
 '################################',
 '################################',
 '################################'],
   ents: [
-    { t: 'button', x: 4, y: 14, id: 'H11' },
+    { t: 'lever', x: 4, y: 14, id: 'H11', only: 'fire' },
     { t: 'bridge', x: 6, y: 15, w: 2, id: 'H11' },
     { t: 'bridge', x: 11, y: 15, w: 6, id: 'H11' },
-    { t: 'bridge', x: 20, y: 15, w: 6, id: 'H11' },
-    { t: 'lever', x: 26, y: 14, id: 'H11' }
+    { t: 'bridge', x: 20, y: 15, w: 6, id: 'HR11' },
+    { t: 'lever', x: 26, y: 14, id: 'HR11', only: 'fire' },
+    { t: 'button', x: 18, y: 14, id: 'HR11', only: 'water' }
   ] },
 
-{ name: 'Weight of Gold', par: 65,
+{ name: 'Weight of Gold', par: 50,
   hint: 'Sink the counterweight so your partner can reach the crate, then launch the crate onto the plate!',
   map: [
 '################################',
@@ -357,7 +358,7 @@ const SEASON2_LEVELS = [
 '#.......................f...w..#',
 '#......................#########',
 '#..............................#',
-'#...........r..b...............#',
+'#...........r*.b...............#',
 '#...........#######............#',
 '#..............................#',
 '#..............................#',
@@ -376,7 +377,7 @@ const SEASON2_LEVELS = [
     { t: 'lever', x: 23, y: 8, id: 'B12' }
   ] },
 
-{ name: 'Curtain Leap', par: 65,
+{ name: 'Curtain Leap', par: 40,
   hint: 'Only Fire Jay passes the lava curtain; only Water Jac passes the water curtain. Unlock each other\'s bridge!',
   map: [
 '################################',
@@ -410,7 +411,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 20, y: 18, id: 'BRW', power: 940 }
   ] },
 
-{ name: 'Skyline Ferry', par: 75,
+{ name: 'Skyline Ferry', par: 125,
   hint: 'Ride the sky ferry, flip the conveyor belt, materialize the upper bridge, and unlock the Dual-Lock summit gate!',
   map: [
 '################################',
@@ -423,7 +424,7 @@ const SEASON2_LEVELS = [
 '#..........................f.w.#',
 '#.......................########',
 '#..............................#',
-'#.....r..............b.........#',
+'#...*.r..............b.........#',
 '#..######..........#####.......#',
 '#..............................#',
 '#..............................#',
@@ -447,7 +448,7 @@ const SEASON2_LEVELS = [
     { t: 'lever', x: 26, y: 7, id: 'G14' }
   ] },
 
-{ name: 'Cloudspire Arch', par: 85,
+{ name: 'Cloudspire Arch', par: 80,
   hint: 'Realm I Finale! Reverse the belt to deliver the crate, then combine elemental locks to power the summit spring!',
   map: [
 '################################',
@@ -460,7 +461,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#....r....................b....#',
+'#....r...................*b....#',
 '#..####..................####..#',
 '#..............................#',
 '#...........r....b.............#',
@@ -483,8 +484,8 @@ const SEASON2_LEVELS = [
   ] },
 
 // ==================== REALM II: THE CLOCKWORK FOUNDRY (16-30) ====================
-{ name: 'Assembly Line', par: 70,
-  hint: 'Two conveyor lines feed two Dual-Lock buttons. Reverse both belts to deliver both crates!',
+{ name: 'Assembly Line', par: 120,
+  hint: 'Fire delivers one crate on the lower belt. Water rides the upper line to the blue pressure pad; Fire can latch the far gate from below.',
   map: [
 '################################',
 '#..............................#',
@@ -510,17 +511,17 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 1, y: 18, power: 920 },
     { t: 'spring', x: 1, y: 11, power: 820 },
     { t: 'box', x: 5, y: 11 },
-    { t: 'box', x: 5, y: 6 },
     { t: 'belt', x: 9, y: 12, w: 13, dir: -1, speed: 105, id: 'C16A' },
     { t: 'belt', x: 9, y: 7, w: 16, dir: -1, speed: 105, id: 'C16B' },
     { t: 'lever', x: 11, y: 18, id: 'C16A', only: 'fire' },
     { t: 'lever', x: 15, y: 18, id: 'C16B', only: 'water' },
     { t: 'button', x: 22, y: 18, id: 'K16A' },
-    { t: 'button', x: 26, y: 6, id: 'K16B' },
-    { t: 'plat', id: 'K16A&K16B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
+    { t: 'button', x: 26, y: 6, id: 'K16B', only: 'water' },
+    { t: 'plat', id: 'K16A&K16B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } },
+    { t: 'lever', x: 26, y: 18, id: 'K16B', only: 'fire' }
   ] },
 
-{ name: 'Thermal Pistons', par: 65,
+{ name: 'Thermal Pistons', par: 75,
   hint: 'Timer runes hold power for only a few seconds! Strike the rune so your partner can dash across.',
   map: [
 '################################',
@@ -535,7 +536,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#..........r......b............#',
+'#..........r...*..b............#',
 '#..######..............######..#',
 '#..............................#',
 '#..............................#',
@@ -553,7 +554,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 24, y: 12, power: 860, vx: -180 }
   ] },
 
-{ name: 'Pressure Valve', par: 70,
+{ name: 'Pressure Valve', par: 80,
   hint: 'Launch the crate onto the upper shelf, roll it onto Valve A, and hold Water Basin B together!',
   map: [
 '################################',
@@ -568,7 +569,7 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#.............r...b............#',
+'#.............r..*b............#',
 '#............###########.......#',
 '#..............................#',
 '#..............................#',
@@ -585,8 +586,8 @@ const SEASON2_LEVELS = [
     { t: 'lever', x: 26, y: 18, id: 'VL', only: 'fire' }
   ] },
 
-{ name: 'Crossfire Belts', par: 70,
-  hint: 'Opposing belts run above twin pools. Flip the lever to switch direction for your partner!',
+{ name: 'Crossfire Belts', par: 50,
+  hint: 'The straight belt is no shortcut: there is a white seal on each lower island. Drop to each ledge, then use its spring to return to the opposite-moving belts.',
   map: [
 '################################',
 '#..............................#',
@@ -604,7 +605,7 @@ const SEASON2_LEVELS = [
 '######....................######',
 '#..............................#',
 '#..............................#',
-'#........r..........b..........#',
+'#........r*.........b*.........#',
 '#......#####......#####........#',
 '######LLLLLLGGGGGG~~~~~~########',
 '################################'],
@@ -617,7 +618,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 21, y: 16, power: 820 }
   ] },
 
-{ name: 'Piston Vault', par: 75,
+{ name: 'Piston Vault', par: 70,
   hint: 'Inverted bridges vanish when powered! Open the trapdoor to drop through or climb with springs.',
   map: [
 '################################',
@@ -628,7 +629,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#.....r.................*b.....#',
 '###########....###############.#',
 '#..............................#',
 '#..............................#',
@@ -653,7 +654,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 23, y: 8, power: 820 }
   ] },
 
-{ name: 'The Brass Seal', par: 80,
+{ name: 'The Brass Seal', par: 65,
   hint: 'The white crystal seals both doors! Reach the top vault together before descending to the exits.',
   map: [
 '################################',
@@ -688,7 +689,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 11, y: 8, power: 800 }
   ] },
 
-{ name: 'Foundry Floor', par: 75,
+{ name: 'Foundry Floor', par: 65,
   hint: 'Updraft fans lift heroes and crates! Power your partner\'s fan while belts carry cargo above.',
   map: [
 '################################',
@@ -701,7 +702,7 @@ const SEASON2_LEVELS = [
 '#.........................f.w..#',
 '#.......................########',
 '#..............................#',
-'#......r............b..........#',
+'#.....*r............b..........#',
 '#..######..........#####.......#',
 '#..............................#',
 '#..............................#',
@@ -719,7 +720,7 @@ const SEASON2_LEVELS = [
     { t: 'fan', x: 21, y: 10, w: 2, h: 8 }
   ] },
 
-{ name: 'Portal Express', par: 75,
+{ name: 'Portal Express', par: 55,
   hint: 'Crystal portals teleport heroes and crates! Send the crate on the belt through the portal to the upper deck.',
   map: [
 '################################',
@@ -731,7 +732,7 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#....r............b.......f.w..#',
+'#....r*...........b.......f.w..#',
 '################################',
 '#..............................#',
 '#..............................#',
@@ -751,7 +752,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G23', x: 24, y: 6, w: 1, h: 4, to: { x: 24, y: 2 } }
   ] },
 
-{ name: 'Spring Portal', par: 75,
+{ name: 'Spring Portal', par: 60,
   hint: 'Launch off the Steam Spring straight into the sky portal to unlock the sealed lower chambers!',
   map: [
 '################################',
@@ -784,8 +785,8 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G24A&G24B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Double Piston', par: 80,
-  hint: 'Use the counterweight pulley to hoist your partner, then materialize the upper Hard-Light Bridge!',
+{ name: 'Double Piston', par: 50,
+  hint: 'Fire holds the upper spring pad as Water crosses the piston line. Water latches it from the far balcony so Fire can launch too.',
   map: [
 '################################',
 '#..............................#',
@@ -799,7 +800,7 @@ const SEASON2_LEVELS = [
 '#....................###########',
 '#..............................#',
 '#..............................#',
-'#.........r.....b..............#',
+'#.........r*....b..............#',
 '#........#########.............#',
 '#..............................#',
 '#..............................#',
@@ -815,10 +816,10 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 25, y: 18, power: 920 },
     { t: 'bridge', x: 18, y: 9, w: 3, id: 'P25B' },
     { t: 'lever', x: 26, y: 8, id: 'P25B', only: 'water' },
-    { t: 'spring', x: 17, y: 12, power: 910, vx: 150 }
+    { t: 'spring', x: 17, y: 12, power: 910, vx: 150, id: 'P25A|P25B' }
   ] },
 
-{ name: 'Clockwork Cascade', par: 85,
+{ name: 'Clockwork Cascade', par: 100,
   hint: 'Chain the timer runes! Each rune powers the next bridge or updraft across the crumbling shafts.',
   map: [
 '################################',
@@ -831,7 +832,7 @@ const SEASON2_LEVELS = [
 '#......................#########',
 '#..............................#',
 '#..............................#',
-'#..........r......b............#',
+'#..........r.....*b............#',
 '#..####..xxx....xxx..####......#',
 '#..............................#',
 '#..............................#',
@@ -853,7 +854,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 21, y: 10, power: 860 }
   ] },
 
-{ name: 'Smelter Split', par: 85,
+{ name: 'Smelter Split', par: 40,
   hint: 'Two sealed wings! Pass crates through the portal so each hero can open the other\'s exit gate.',
   map: [
 '################################',
@@ -866,7 +867,7 @@ const SEASON2_LEVELS = [
 '#..............##..............#',
 '#..............##..............#',
 '#..............##..............#',
-'#...f....r.....##.....b.....w..#',
+'#...f....r*....##.....b*....w..#',
 '############...##...####...#####',
 '#..............##..............#',
 '#..............##..............#',
@@ -888,7 +889,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'GR27', x: 27, y: 7, w: 1, h: 4, to: { x: 27, y: 3 } }
   ] },
 
-{ name: 'Trapdoor Works', par: 80,
+{ name: 'Trapdoor Works', par: 55,
   hint: 'Push the crate onto the glowing trapdoor bridge, then flip the lever to drop it onto the sealed button below!',
   map: [
 '################################',
@@ -901,7 +902,7 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..........r....b..............#',
+'#..........r....b*.............#',
 '#..##########...#########......#',
 '#..........#.....#.............#',
 '#..........#.....#.............#',
@@ -920,7 +921,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G28', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Overclocked', par: 90,
+{ name: 'Overclocked', par: 85,
   hint: 'High-speed belts, elemental veils, crumbling stone, and a white crystal at the top of the clockwork tower!',
   map: [
 '################################',
@@ -931,7 +932,7 @@ const SEASON2_LEVELS = [
 '#............#######...........#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#.....r.................*b.....#',
 '#...#####..............#####...#',
 '#..............................#',
 '#..............................#',
@@ -956,7 +957,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 11, y: 8, power: 820 }
   ] },
 
-{ name: 'The Grand Forge', par: 105,
+{ name: 'The Grand Forge', par: 75,
   hint: 'Realm II Finale! Launch cargo, pass through portals, drop the trapdoor, claim the white crystal, and open the Dual-Lock forge!',
   map: [
 '################################',
@@ -967,7 +968,7 @@ const SEASON2_LEVELS = [
 '#........#############.........#',
 '#..............................#',
 '#..............................#',
-'#....r....................b....#',
+'#....r..................*.b....#',
 '#..######..............######..#',
 '#..............................#',
 '#..............................#',
@@ -994,8 +995,8 @@ const SEASON2_LEVELS = [
   ] },
 
 // ==================== REALM III: THE PRISM OBSERVATORY (31-45) ====================
-{ name: 'Hard Light', par: 70,
-  hint: 'Swing the mirror so the light beam strikes the crystal sensor — the sensor powers the Hard-Light Bridge!',
+{ name: 'Hard Light', par: 30,
+  hint: 'Fire turns the mirror. Send Water across the first light span to latch the second and power the central spring. Fire takes the high west exit.',
   map: [
 '################################',
 '#..............................#',
@@ -1004,13 +1005,13 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
-'#..............................#',
+'#........f..*..................#',
+'#.......######.................#',
 '#..............................#',
 '#..............................#',
 '#..........r......b............#',
-'#..FW......................f.w.#',
-'#######..................#######',
+'#..FW.................*......w.#',
+'#######.......####.......#######',
 '#######GGGGGGGGGGGGGGGGGG#######',
 '################################',
 '#..............................#',
@@ -1022,10 +1023,13 @@ const SEASON2_LEVELS = [
     { t: 'mirror', x: 15, y: 5, a: '/', id: 'M31' },
     { t: 'sensor', x: 15, y: 10, id: 'BR31' },
     { t: 'lever', x: 5, y: 12, id: 'M31', only: 'fire' },
-    { t: 'bridge', x: 7, y: 13, w: 18, id: 'BR31' }
+    { t: 'bridge', x: 7, y: 13, w: 7, id: 'BR31' },
+    { t: 'bridge', x: 18, y: 13, w: 7, id: 'BR31&P31' },
+    { t: 'lever', x: 17, y: 12, id: 'P31', only: 'water' },
+    { t: 'spring', x: 15, y: 12, id: 'P31', power: 850, vx: -115, only: 'fire' }
   ] },
 
-{ name: 'Prism Conveyor', par: 80,
+{ name: 'Prism Conveyor', par: 75,
   hint: 'Push the Mirror Crate onto the conveyor belt so it catches the beam and deflects light into the crystal!',
   map: [
 '################################',
@@ -1038,7 +1042,7 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..........r......b............#',
+'#..........r*.....b.....*......#',
 '#..######................#####.#',
 '#..............................#',
 '#..............................#',
@@ -1058,8 +1062,8 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G32', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Refraction Spring', par: 85,
-  hint: 'Swinging the prism mirror switches power between Fire\'s spring and Water\'s spring!',
+{ name: 'Refraction Spring', par: 40,
+  hint: 'Change the beam to launch one hero to each side balcony. Fire and Water must both push their own upper levers before the two summit springs will fire.',
   map: [
 '################################',
 '#..............................#',
@@ -1072,7 +1076,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#....*r..................b*....#',
 '#..######..............#####...#',
 '#..............................#',
 '#..............................#',
@@ -1089,11 +1093,13 @@ const SEASON2_LEVELS = [
     { t: 'lever', x: 13, y: 18, id: 'SW33' },
     { t: 'spring', x: 1, y: 18, id: 'SP33F', power: 920 },
     { t: 'spring', x: 29, y: 18, id: 'SP33W', power: 920 },
-    { t: 'spring', x: 8, y: 11, power: 840, vx: 150 },
-    { t: 'spring', x: 23, y: 11, power: 840, vx: -150 }
+    { t: 'spring', x: 8, y: 11, power: 840, vx: 150, id: 'A33&B33' },
+    { t: 'spring', x: 23, y: 11, power: 840, vx: -150, id: 'A33&B33' },
+    { t: 'lever', x: 6, y: 11, id: 'A33', only: 'fire' },
+    { t: 'lever', x: 26, y: 11, id: 'B33', only: 'water', flip: true }
   ] },
 
-{ name: 'Twin Beams', par: 90,
+{ name: 'Twin Beams', par: 55,
   hint: 'Route BOTH sunbeams into BOTH crystal sensors to unlock the Dual-Lock Prism Gate!',
   map: [
 '################################',
@@ -1108,7 +1114,7 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#.....r*................*b.....#',
 '#..######..............######..#',
 '#..............................#',
 '#..............................#',
@@ -1130,7 +1136,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'S34A&S34B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Solar Switchboard', par: 95,
+{ name: 'Solar Switchboard', par: 80,
   hint: 'Power the lantern with Fire\'s altar, then slide the Mirror Crate to materialize the sky bridge and claim the white crystal!',
   map: [
 '################################',
@@ -1141,7 +1147,7 @@ const SEASON2_LEVELS = [
 '#...........#########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#.....r.................*b.....#',
 '#...#####..............######..#',
 '#..............................#',
 '#..............................#',
@@ -1166,7 +1172,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 11, y: 8, power: 820 }
   ] },
 
-{ name: 'Mirror Drop', par: 95,
+{ name: 'Mirror Drop', par: 50,
   hint: 'Park the Mirror Crate on the trapdoor, vanish the bridge to drop it into the lower sunbeam, and bounce the beam into the gate sensor!',
   map: [
 '################################',
@@ -1179,7 +1185,7 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..........r......b............#',
+'#.........*r......b..*.........#',
 '#..##########...#########......#',
 '#..........#.....#.............#',
 '#..........#.....#.............#',
@@ -1199,19 +1205,19 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G36', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Prism Portal', par: 95,
-  hint: 'Push the Mirror Crate through the portal onto the upper balcony to bounce the lantern beam into the crystal!',
+{ name: 'Prism Portal', par: 60,
+  hint: 'Align the portal crate with the beam. Water latches the far exit; Fire then hops back over the mirror without moving it and takes the west spring to the high seal.',
   map: [
 '################################',
 '#..............................#',
 '#..............................#',
 '#..............................#',
+'#...f.*........................#',
+'#...####.......................#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
-'#..............................#',
-'#....r............b.......f.w..#',
+'#....r*...........b..*......w..#',
 '################################',
 '#..............................#',
 '#..............................#',
@@ -1229,10 +1235,12 @@ const SEASON2_LEVELS = [
     { t: 'portal', a: { x: 28, y: 17 }, b: { x: 3, y: 9 } },
     { t: 'emitter', x: 15, y: 4, dir: 'd' },
     { t: 'sensor', x: 22, y: 9, id: 'G37' },
-    { t: 'plat', id: 'G37', x: 24, y: 6, w: 1, h: 4, to: { x: 24, y: 2 } }
+    { t: 'plat', id: 'G37', x: 24, y: 6, w: 1, h: 4, to: { x: 24, y: 2 } },
+    { t: 'lever', x: 26, y: 9, id: 'W37', only: 'water' },
+    { t: 'spring', x: 9, y: 9, id: 'G37&W37', power: 880 }
   ] },
 
-{ name: 'Kaleidoscope', par: 105,
+{ name: 'Kaleidoscope', par: 80,
   hint: 'A three-mirror optical chamber! Swing the mirrors to light both sensors, power the summit spring, and claim the white crystal.',
   map: [
 '################################',
@@ -1243,7 +1251,7 @@ const SEASON2_LEVELS = [
 '#.........###########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r.................b......#',
+'#.....r................*b......#',
 '#...#####.............#####....#',
 '#..............................#',
 '#..............................#',
@@ -1273,7 +1281,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G38&G38F', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Glacier Launch', par: 90,
+{ name: 'Glacier Launch', par: 50,
   hint: 'Ice! Fire Jay skates fast and far across ice while Water Jac grips slowly. Combine ice momentum with Steam Springs!',
   map: [
 '################################',
@@ -1287,7 +1295,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#....*r.................*b.....#',
 '#..iiiiii..............iiiii...#',
 '#..............................#',
 '#..............................#',
@@ -1302,11 +1310,11 @@ const SEASON2_LEVELS = [
     { t: 'bridge', x: 9, y: 12, w: 14, id: 'IB39' },
     { t: 'lever', x: 5, y: 11, id: 'IB39', only: 'fire' },
     { t: 'lever', x: 26, y: 11, id: 'IS39', only: 'water', flip: true },
-    { t: 'spring', x: 9, y: 11, id: 'IS39', power: 860 }
+    { t: 'spring', x: 9, y: 11, id: 'IB39&IS39', power: 860 }
   ] },
 
-{ name: 'Frost Bridge', par: 95,
-  hint: 'Freezing pools turn solid ice while powered! Freeze the lake for Fire Jay, then thaw it so Water Jac can dive for the blue gem.',
+{ name: 'Frost Bridge', par: 30,
+  hint: 'Water freezes the lake for Fire. Fire switches on Water\'s escape spring at the far bank. Dive to the blue lever to unlock Fire\'s rooftop spring.',
   map: [
 '################################',
 '#..............................#',
@@ -1317,24 +1325,27 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
-'#..............................#',
+'#......................f*......#',
+'#.....................#####....#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
 '#...........r..................#',
-'#..FW......................f.w.#',
+'#..FW........................w.#',
 '######~~~~~~~~~~~~~~~~~~~~######',
-'######~~~~~~~b~~~~~~~~~~~~######',
+'######~~~~~~~b~~*~~~~~~~~~######',
 '######~~~~~~~~~~~~~~~~~~~~######',
 '################################'],
   ents: [
     { t: 'button', x: 4, y: 15, id: 'FR40' },
     { t: 'frost', x: 6, y: 16, w: 20, h: 1, id: 'FR40' },
-    { t: 'spring', x: 24, y: 18, power: 820 }
+    { t: 'spring', x: 24, y: 18, power: 820, id: 'D40F', only: 'water' },
+    { t: 'lever', x: 26, y: 15, id: 'D40F', only: 'fire' },
+    { t: 'lever', x: 17, y: 18, id: 'D40W', only: 'water' },
+    { t: 'spring', x: 28, y: 15, id: 'D40W&D40F', power: 930, vx: -85, only: 'fire' }
   ] },
 
-{ name: 'Cold Conveyor', par: 100,
+{ name: 'Cold Conveyor', par: 70,
   hint: 'Freeze the water basin so the conveyor belt slides the crate cleanly over the ice onto the button!',
   map: [
 '################################',
@@ -1347,7 +1358,7 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..........r......b............#',
+'#..........r*.....b....*.......#',
 '#..######................#####.#',
 '#..............................#',
 '#..............................#',
@@ -1368,8 +1379,8 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G41', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Cryo Prism', par: 100,
-  hint: 'Route the light beam into the crystal sensor to freeze the water lake solid for Fire Jay, then deflect it so Water Jac can swim!',
+{ name: 'Cryo Prism', par: 40,
+  hint: 'Water aims the prism to send Fire across. Fire starts the rescue spring; Water dives for the seal, then latches the ice from the far bank. Fire returns to the west balcony.',
   map: [
 '################################',
 '#..............................#',
@@ -1378,14 +1389,14 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
-'#..............................#',
+'#...f*.........................#',
+'#...####.......................#',
 '#..............................#',
 '#..............................#',
 '#..........r...................#',
-'#..FW......................f.w.#',
+'#..FW........................w.#',
 '######~~~~~~~~~~~~~~~~~~~~######',
-'######~~~~~~~~b~~~~b~~~~~~######',
+'######~~~~~~~~b~~*~b~~~~~~######',
 '######~~~~~~~~~~~~~~~~~~~~######',
 '################################',
 '#..............................#',
@@ -1397,10 +1408,13 @@ const SEASON2_LEVELS = [
     { t: 'sensor', x: 15, y: 9, id: 'FR42' },
     { t: 'button', x: 4, y: 12, id: 'CP42' },
     { t: 'frost', x: 6, y: 13, w: 20, h: 1, id: 'FR42' },
-    { t: 'spring', x: 24, y: 15, power: 820 }
+    { t: 'spring', x: 24, y: 15, power: 820, id: 'RES42' },
+    { t: 'lever', x: 26, y: 12, id: 'RES42', only: 'fire' },
+    { t: 'lever', x: 28, y: 12, id: 'CP42', only: 'water' },
+    { t: 'spring', x: 2, y: 12, id: 'CP42', power: 900 }
   ] },
 
-{ name: 'Shatterfrost', par: 105,
+{ name: 'Shatterfrost', par: 75,
   hint: 'Ice ledges, crumbling stone, elemental veils, and a timed sky bridge — keep moving cleanly and claim the white crystal!',
   map: [
 '################################',
@@ -1411,7 +1425,7 @@ const SEASON2_LEVELS = [
 '#...........#########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#.....r.................*b.....#',
 '#...iiiii..............iiiii...#',
 '#..............................#',
 '#..............................#',
@@ -1436,7 +1450,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 11, y: 8, power: 820 }
   ] },
 
-{ name: 'Permafrost Vault', par: 110,
+{ name: 'Permafrost Vault', par: 75,
   hint: 'Freeze the basin so Fire Jay reaches the portal, then carry the Mirror Crate to light the Dual-Lock frost vault!',
   map: [
 '################################',
@@ -1447,7 +1461,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#....r....................b....#',
+'#....r*...................b....#',
 '#..######..............######..#',
 '#..............................#',
 '#..............................#',
@@ -1472,7 +1486,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G44A&G44B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Observatory Crown', par: 125,
+{ name: 'Observatory Crown', par: 95,
   hint: 'Realm III Finale! Slide the Mirror Crate along the belt to refract light, freeze the frost lake, claim the white crystal, and open the Crown Gate!',
   map: [
 '################################',
@@ -1483,7 +1497,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r...................b....#',
+'#....*r..................*b....#',
 '#...#####................####..#',
 '#..............................#',
 '#..............................#',
@@ -1512,8 +1526,8 @@ const SEASON2_LEVELS = [
   ] },
 
 // ==================== REALM IV: THE ECLIPSE CITADEL (46-60) ====================
-{ name: 'Starlight Guide', par: 95,
-  hint: 'Steer the fairy (drag or I J K L) into a fairy ring to materialize each Hard-Light Bridge in turn!',
+{ name: 'Starlight Guide', par: 40,
+  hint: 'Guide the wisp to the first ring. Fire holds the central pad while Water uses the second ring to cross and latch the bridge. The high ring powers Fire\'s final jump.',
   map: [
 '################################',
 '#..............................#',
@@ -1521,12 +1535,12 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
-'#..............................#',
+'#....................f*........#',
+'#...................######.....#',
 '#..............................#',
 '#..............................#',
 '#........r............b........#',
-'#..FW......................f.w.#',
+'#..FW........*...............w.#',
 '######......######......########',
 '######GGGGGG######GGGGGG########',
 '################################',
@@ -1540,10 +1554,14 @@ const SEASON2_LEVELS = [
     { t: 'ring', x: 9, y: 6, id: 'R46A' },
     { t: 'ring', x: 21, y: 6, id: 'R46B' },
     { t: 'bridge', x: 6, y: 12, w: 6, id: 'R46A' },
-    { t: 'bridge', x: 18, y: 12, w: 6, id: 'R46B' }
+    { t: 'bridge', x: 18, y: 12, w: 6, id: 'R46B&F46|L46' },
+    { t: 'button', x: 15, y: 11, id: 'F46', only: 'fire' },
+    { t: 'lever', x: 25, y: 11, id: 'L46', only: 'water' },
+    { t: 'ring', x: 26, y: 4, id: 'R46C' },
+    { t: 'spring', x: 27, y: 11, id: 'L46&R46C', power: 910, vx: -120 }
   ] },
 
-{ name: 'Geyser Wisp', par: 100,
+{ name: 'Geyser Wisp', par: 55,
   hint: 'Guide the fairy between the rings to power each hero\'s Steam Spring and updraft fan on the twin towers!',
   map: [
 '################################',
@@ -1552,12 +1570,12 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#.............f..w.............#',
+'#.............f*.w.............#',
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#....*r..................b*....#',
 '#...#####..............#####...#',
 '#..............................#',
 '#..............................#',
@@ -1577,7 +1595,7 @@ const SEASON2_LEVELS = [
     { t: 'spring', x: 23, y: 11, id: 'F47C', power: 880, vx: -140 }
   ] },
 
-{ name: 'Belt Sprite', par: 105,
+{ name: 'Belt Sprite', par: 60,
   hint: 'Hover the fairy in Ring A to reverse the belt, then fly to Ring B to vanish the trapdoor and drop the crate onto the button!',
   map: [
 '################################',
@@ -1590,14 +1608,14 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..........r......b............#',
+'#.........*r......b..*.........#',
 '#..######.......#########......#',
 '#..........#....#..............#',
 '#..........#....#..............#',
 '#..........#....#..............#',
 '#..........#....#..............#',
 '#..........#....#..............#',
-'#.....r....#....#.....b........#',
+'#....*r....#....#.....b........#',
 '#.FW.LLL...#....#....~~~..f.w..#',
 '################################'],
   ents: [
@@ -1612,7 +1630,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G48', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Twin Wisps', par: 110,
+{ name: 'Twin Wisps', par: 75,
   hint: 'Two fairies! Press U (or drag each one) to hold BOTH rings together and unlock the Dual-Lock vault!',
   map: [
 '################################',
@@ -1623,7 +1641,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#....*r.................*b.....#',
 '#...#####..............#####...#',
 '#..............................#',
 '#..............................#',
@@ -1648,8 +1666,8 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'W49A&W49B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Shadow Span', par: 110, dark: 0.88,
-  hint: 'Darkness falls! Send the fairy ahead as a lantern to illuminate the elemental veils and Hard-Light Bridges.',
+{ name: 'Shadow Span', par: 35, dark: 0.88,
+  hint: 'The wisp alternates diagonal spans. Park Fire on the middle island. Switch rings so Fire holds the far red pad and Water reaches the middle. Switch back for Water\'s latch.',
   map: [
 '################################',
 '#..............................#',
@@ -1662,27 +1680,30 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#...........r......r...........#',
-'#...F.......................f..#',
-'######...............###########',
+'#...F........*..............f..#',
+'######......####.....###########',
 '#..............................#',
 '#...........b......b...........#',
-'#...W.......................w..#',
-'######...............###########',
+'#...W............*..........w..#',
+'######......####.....###########',
 '######GGGGGGGGGGGGGGG###########',
 '################################',
 '################################'],
   ents: [
     { t: 'fairy', x: 15, y: 8 },
     { t: 'ring', x: 15, y: 6, id: 'SH50' },
-    { t: 'bridge', x: 6, y: 12, w: 15, elem: 'fire', id: 'SH50' },
-    { t: 'bridge', x: 6, y: 16, w: 15, elem: 'water', id: 'SH50' },
+    { t: 'bridge', x: 6, y: 12, w: 6, elem: 'fire', id: 'SH50' },
+    { t: 'bridge', x: 6, y: 16, w: 6, elem: 'water', id: 'TW50' },
     { t: 'button', x: 22, y: 11, id: 'GW50', only: 'fire' },
     { t: 'lever', x: 25, y: 15, id: 'GF50', only: 'water' },
     { t: 'plat', id: 'GF50', x: 24, y: 9, w: 1, h: 3, to: { x: 24, y: 6 } },
-    { t: 'plat', id: 'GW50', x: 24, y: 13, w: 1, h: 3, to: { x: 24, y: 10 } }
+    { t: 'plat', id: 'GW50', x: 24, y: 13, w: 1, h: 3, to: { x: 24, y: 10 } },
+    { t: 'ring', x: 22, y: 8, id: 'TW50' },
+    { t: 'bridge', x: 16, y: 12, w: 5, id: 'TW50', elem: 'fire' },
+    { t: 'bridge', x: 16, y: 16, w: 5, id: 'SH50', elem: 'water' }
   ] },
 
-{ name: 'Eclipse Beams', par: 115, dark: 0.88,
+{ name: 'Eclipse Beams', par: 65, dark: 0.88,
   hint: 'In the dark, park the fairy in the ring to ignite the sun lantern, then slide the Mirror Crate so the beam lights your way!',
   map: [
 '################################',
@@ -1695,14 +1716,14 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..........r......b............#',
+'#.........*r......b.....*......#',
 '#..######................####..#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#......r..............b........#',
+'#......r.............*b........#',
 '#.FW..LLL............~~~..f.w..#',
 '################################'],
   ents: [
@@ -1717,7 +1738,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G51', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Nocturne Relay', par: 120, dark: 0.86,
+{ name: 'Nocturne Relay', par: 60, dark: 0.86,
   hint: 'Use the fairy to light the dark ledges and power the spring-portal relay to claim the white crystal!',
   map: [
 '################################',
@@ -1732,7 +1753,7 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#....r....................b....#',
+'#...*r..................*.b....#',
 '#..######..............######..#',
 '#..............................#',
 '#..............................#',
@@ -1753,7 +1774,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'G52A&G52B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Polarized', par: 120,
+{ name: 'Polarized', par: 70,
   hint: 'Master elemental bridges, opposing belts, and Dual-Lock switches across three mirrored tiers!',
   map: [
 '################################',
@@ -1764,11 +1785,11 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r.........b........b.....#',
+'#....*r.........b........b.....#',
 '#...#####..............#####...#',
 '#..............................#',
 '#..............................#',
-'#...........r..................#',
+'#...........r.............*....#',
 '#..######..............######..#',
 '#..............................#',
 '#..............................#',
@@ -1787,7 +1808,7 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'P53A&P53B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Chrono Forge', par: 125,
+{ name: 'Chrono Forge', par: 70,
   hint: 'Race the timer runes! Power the spring, drop the crate through the trapdoor, and unlock the Dual-Lock forge!',
   map: [
 '################################',
@@ -1800,14 +1821,14 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..........r......b............#',
+'#.........*r......b..*.........#',
 '#..##########...#########......#',
 '#..........#.....#.............#',
 '#..........#.....#.............#',
 '#..........#.....#.............#',
 '#..........#.....#.............#',
 '#..........#.....#.............#',
-'#.....r....#.....#....b........#',
+'#.....r.*..#.....#....b........#',
 '#.FW.LLL...#.....#...~~~..f.w..#',
 '################################'],
   ents: [
@@ -1821,8 +1842,8 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'K54A&K54B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'Shattered Prism', par: 130, dark: 0.88,
-  hint: 'Two fairies in the dark! One powers the sun lantern to freeze the lake; the other lights the way and powers the escape bridge!',
+{ name: 'Shattered Prism', par: 35, dark: 0.88,
+  hint: 'Light each half of the lake with a different wisp. Fire unlocks the west rescue spring from the far bank. Thaw the lake, dive for both seals, then send Water up the west shaft.',
   map: [
 '################################',
 '#..............................#',
@@ -1832,13 +1853,13 @@ const SEASON2_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
-'#..............................#',
+'#..w*..........................#',
+'#.#####........................#',
 '#..............................#',
 '#..........r...................#',
-'#..FW......................f.w.#',
+'#..FW......................f...#',
 '######~~~~~~~~~~~~~~~~~~~~######',
-'######~~~~~~~~b~~~~b~~~~~~######',
+'######~~~~*~~~b~~~~b~~*~~~######',
 '######~~~~~~~~~~~~~~~~~~~~######',
 '################################',
 '#..............................#',
@@ -1852,11 +1873,14 @@ const SEASON2_LEVELS = [
     { t: 'emitter', x: 2, y: 5, dir: 'r', id: 'EM55' },
     { t: 'mirror', x: 15, y: 5, a: '\\' },
     { t: 'sensor', x: 15, y: 9, id: 'FR55' },
-    { t: 'frost', x: 6, y: 13, w: 20, h: 1, id: 'FR55' },
-    { t: 'spring', x: 24, y: 15, id: 'SP55', power: 840 }
+    { t: 'frost', x: 6, y: 13, w: 10, h: 1, id: 'FR55' },
+    { t: 'spring', x: 7, y: 15, id: 'D55&SP55', power: 1070 },
+    { t: 'frost', x: 16, y: 13, w: 10, h: 1, id: 'E55' },
+    { t: 'ring', x: 19, y: 9, id: 'E55' },
+    { t: 'lever', x: 26, y: 12, id: 'D55', only: 'fire' }
   ] },
 
-{ name: 'Gravity Well', par: 135,
+{ name: 'Gravity Well', par: 70,
   hint: 'Ride updraft fans, Steam Springs, and crystal portals in a vertical loop to unseal the Dual-Lock summit!',
   map: [
 '################################',
@@ -1867,7 +1891,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#.....r*................*b.....#',
 '#...#####..............#####...#',
 '#..............................#',
 '#..............................#',
@@ -1892,20 +1916,20 @@ const SEASON2_LEVELS = [
     { t: 'plat', id: 'B56&G56', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
   ] },
 
-{ name: 'The Twin Citadel', par: 140,
-  hint: 'Two isolated citadel towers! Portal the crate across, steer the fairy to power each partner\'s tower spring, and claim both exits.',
+{ name: 'The Twin Citadel', par: 40,
+  hint: 'Send the crate through the portal, then relay the wisp between the two towers. Water opens the east latch so Fire can launch again for the seal above the west tower.',
   map: [
 '################################',
 '#..............##..............#',
 '#..............##..............#',
 '#..............##..............#',
 '#..............##..............#',
+'#....f*........##..............#',
+'#.....######...##..............#',
 '#..............##..............#',
 '#..............##..............#',
-'#..............##..............#',
-'#..............##..............#',
-'#..............##..............#',
-'#...f....r.....##.....b.....w..#',
+'#..............##.....*........#',
+'#........r*....##.....b.....w..#',
 '############...##...####...#####',
 '#..............##..............#',
 '#..............##..............#',
@@ -1927,11 +1951,13 @@ const SEASON2_LEVELS = [
     { t: 'button', x: 19, y: 18, id: 'GL57' },
     { t: 'plat', id: 'GL57', x: 7, y: 7, w: 1, h: 4, to: { x: 7, y: 3 } },
     { t: 'lever', x: 11, y: 10, id: 'GR57', only: 'fire', flip: true },
-    { t: 'plat', id: 'GR57', x: 27, y: 7, w: 1, h: 4, to: { x: 27, y: 3 } }
+    { t: 'plat', id: 'GR57', x: 27, y: 7, w: 1, h: 4, to: { x: 27, y: 3 } },
+    { t: 'lever', x: 27, y: 10, id: 'W57', only: 'water' },
+    { t: 'spring', x: 4, y: 10, id: 'W57&GL57', power: 900, vx: 100 }
   ] },
 
-{ name: 'Umbra Engine', par: 145, dark: 0.88,
-  hint: 'Dark clockwork vault! Use the fairy to ignite the lantern, deliver the Mirror Crate via belt to freeze the pool, and open the Crown Vault!',
+{ name: 'Umbra Engine', par: 95, dark: 0.88,
+  hint: 'Align the mirror crate while the wisp lights the beam. Once Fire pushes the west altar, it keeps the light on: move the wisp to the crown ring to reach the high seal.',
   map: [
 '################################',
 '#..............................#',
@@ -1941,7 +1967,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r...................b....#',
+'#.....r*.................*b....#',
 '#...#####................####..#',
 '#..............................#',
 '#..............................#',
@@ -1960,19 +1986,20 @@ const SEASON2_LEVELS = [
     { t: 'box', x: 5, y: 12, mirror: '\\' },
     { t: 'belt', x: 9, y: 13, w: 14, dir: -1, speed: 100, id: 'B58' },
     { t: 'lever', x: 11, y: 18, id: 'B58', only: 'fire', flip: true },
-    { t: 'emitter', x: 24, y: 7, dir: 'd', id: 'EM58' },
+    { t: 'emitter', x: 24, y: 7, dir: 'd', id: 'EM58|K58A' },
     { t: 'sensor', x: 27, y: 12, id: 'S58' },
     { t: 'frost', x: 13, y: 18, w: 4, h: 1, id: 'S58' },
     { t: 'bridge', x: 9, y: 9, w: 16, id: 'S58' },
     { t: 'spring', x: 2, y: 12, power: 840 },
-    { t: 'spring', x: 9, y: 8, power: 860 },
+    { t: 'spring', x: 9, y: 8, power: 860, id: 'C58' },
     { t: 'lever', x: 5, y: 8, id: 'K58A', only: 'fire' },
     { t: 'lever', x: 26, y: 8, id: 'K58B', only: 'water' },
-    { t: 'plat', id: 'K58A&K58B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
+    { t: 'plat', id: 'K58A&K58B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } },
+    { t: 'ring', x: 8, y: 3, id: 'C58' }
   ] },
 
-{ name: 'Ascension', par: 155,
-  hint: 'Penultimate trial! Four tiers combining fairy rings, conveyors, portals, elemental switches, white crystal, and Dual-Lock gates!',
+{ name: 'Ascension', par: 65,
+  hint: 'Start at the low wisp ring. Fire\'s belt lever keeps the boarding spring on so you can move the wisp to the upper ring. Deliver the crate, route both heroes through the portal, and claim all three seals.',
   map: [
 '################################',
 '#..............................#',
@@ -1982,7 +2009,7 @@ const SEASON2_LEVELS = [
 '#..........##########..........#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#....*r.................*b.....#',
 '#...#####..............#####...#',
 '#..............................#',
 '#..............................#',
@@ -1995,9 +2022,9 @@ const SEASON2_LEVELS = [
 '#.FW..LLL............~~~..f.w..#',
 '################################'],
   ents: [
-    { t: 'fairy', x: 15, y: 7 },
+    { t: 'fairy', x: 6, y: 14 },
     { t: 'ring', x: 15, y: 7, id: 'F59' },
-    { t: 'spring', x: 1, y: 18, power: 920 },
+    { t: 'spring', x: 1, y: 18, power: 920, id: 'C59|B59' },
     { t: 'box', x: 6, y: 12 },
     { t: 'belt', x: 9, y: 13, w: 4, dir: -1, speed: 100, id: 'B59' },
     { t: 'belt', x: 17, y: 13, w: 6, dir: -1, speed: 100, id: 'B59' },
@@ -2007,31 +2034,32 @@ const SEASON2_LEVELS = [
     { t: 'bridge', x: 9, y: 9, w: 14, id: 'K59A&F59' },
     { t: 'spring', x: 9, y: 8, id: 'F59', power: 860 },
     { t: 'lever', x: 26, y: 8, id: 'K59B', only: 'water' },
-    { t: 'plat', id: 'K59A&K59B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
+    { t: 'plat', id: 'K59A&K59B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } },
+    { t: 'ring', x: 7, y: 15, id: 'C59' }
   ] },
 
-{ name: 'Celestial Confluence', par: 180,
-  hint: 'Grand Finale! Unite all four Season 2 realms — springs, belts, mirrors, frost, portals & fairy — in perfect teamwork!',
+{ name: 'Celestial Confluence', par: 85,
+  hint: 'Launch both heroes from the low ring, then aim the beam through the mirror crate. Open both upper altars before springing to the summit. From the central rock, move the wisp to the crown ring to open the last crossing.',
   map: [
 '################################',
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#...............*..............#',
-'#..........##########..........#',
+'#.f*............*...........w*.#',
+'#####......##########.......####',
 '#..............................#',
 '#..............................#',
 '#.....r...................b....#',
 '#...#####................####..#',
 '#..............................#',
 '#..............................#',
-'#...........r....b.............#',
+'#...........r....b*............#',
 '#..######..............######..#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
 '#......r..............b........#',
-'#.FW..LLL....~~~~....~~~..f.w..#',
+'#.FW..LLL....~~~~....~~~.......#',
 '################################'],
   ents: [
     { t: 'fairy', x: 15, y: 6 },
@@ -2046,10 +2074,13 @@ const SEASON2_LEVELS = [
     { t: 'frost', x: 13, y: 18, w: 4, h: 1, id: 'S60' },
     { t: 'bridge', x: 9, y: 9, w: 16, id: 'S60' },
     { t: 'portal', a: { x: 26, y: 12 }, b: { x: 4, y: 8 } },
-    { t: 'spring', x: 9, y: 8, id: 'S60', power: 860 },
+    { t: 'spring', x: 9, y: 8, id: 'S60&K60A&K60B', power: 860 },
     { t: 'lever', x: 6, y: 8, id: 'K60A', only: 'fire' },
     { t: 'lever', x: 26, y: 8, id: 'K60B', only: 'water' },
-    { t: 'plat', id: 'K60A&K60B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } }
+    { t: 'plat', id: 'K60A&K60B&F60C', x: 26, y: 1, w: 1, h: 4, to: { x: 26, y: 5 } },
+    { t: 'ring', x: 16, y: 2, id: 'F60C' },
+    { t: 'bridge', x: 5, y: 5, w: 6, id: 'K60A&K60B' },
+    { t: 'bridge', x: 21, y: 5, w: 7, id: 'K60A&K60B&F60C' }
   ] }
 ];
 

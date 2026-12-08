@@ -3774,8 +3774,13 @@ class Level {
       if (g.got) continue;
       const r = { x: g.x - 12, y: g.y - 14, w: 24, h: 28 };
       for (const p of this.players) if ((p.kind === g.kind || g.kind === 'white') && overlap(p, r) && !g.got) {
-        if (g.kind === 'white') UI.toast('The white crystal unseals the doors!', 2200);
         g.got = true; Audio.gem(p.kind === 'fire'); this.burst(g.x, g.y, p.kind === 'fire' ? '#ffb36b' : '#9fe6ff', 14, 120, true);
+        if (g.kind === 'white') {
+          const [found, total] = this.gemCount('white');
+          UI.toast(total === 1 ? 'The white crystal unseals the doors!' : found === total
+            ? 'All ' + total + ' white seals collected! Exit seals released.'
+            : 'White seal ' + found + ' of ' + total + ' · Both doors need every seal.', 2200);
+        }
       }
     }
     // 7. hazards

@@ -279,9 +279,39 @@ function plat(i) { return level.plats[i]; }
 function lit(id) { return level.trigger(id); }
 
 const routes = eval(routesSrc);
+if (!Array.isArray(routes) || routes.length !== SEASON2_LEVELS.length ||
+    !Array.from(routes).every(route => typeof route === 'function')) {
+  throw new Error('Every defined Season 2 level needs exactly one playable route.');
+}
+// Difficulty is not only a shrinking par: the median number of mandatory branch
+// seals must step up across the four published realms. Both colored gems stay optional.
+const sealsIn = def => def.map.join('').split('*').length - 1;
+const bandMedians = [0, 1, 2, 3].map(realm => {
+  const band = SEASON2_LEVELS.slice(realm * 15, (realm + 1) * 15).map(sealsIn).sort((a, b) => a - b);
+  if (band.length !== 15) throw new Error('Missing an authored realm stage');
+  return band[7];
+});
+if (bandMedians[0] !== 0 || bandMedians.some((m, i) => m < i))
+  throw new Error('Mandatory seals do not follow the teaching-to-mastery curve: ' + bandMedians.join(','));
+
+// Isolate the door rule: both heroes start at their own open-floor exit. The first
+// seal of a two-seal puzzle must NOT finish the stage, but the final seal must.
+{
+  const map = Array.from({ length: 20 }, (_, i) => i === 0 || i === 19 ? '#'.repeat(32) : '#' + '.'.repeat(30) + '#');
+  const row = map[18].split(''); row[9] = 'f'; row[10] = 'F'; row[21] = 'w'; row[22] = 'W'; map[18] = row.join('');
+  const crystals = map[17].split(''); crystals[2] = '*'; crystals[5] = '*'; map[17] = crystals.join('');
+  const probe = new Level({ name: 'Two-seal door fixture', map, ents: [], hint: '', par: 60 }, 0);
+  Game.level = probe; Input.down = {}; Input.flush();
+  probe.gems[0].got = true;
+  for (let t = 0; t < 60; t++) { probe.update(1 / 120); Input.flush(); }
+  if (probe.done || probe.doors.some(door => door.occupied)) throw new Error('The first seal unlocked a multi-seal door');
+  probe.gems[1].got = true;
+  for (let t = 0; t < 6 && !probe.done; t++) { probe.update(1 / 120); Input.flush(); }
+  if (!probe.done) throw new Error('The last seal did not unlock the waiting exits');
+}
+
 let passed = 0, failed = 0;
 for (let i = minL - 1; i < Math.min(maxL, SEASON2_LEVELS.length, routes.length); i++) {
-  if (!routes[i]) continue;
   const d = SEASON2_LEVELS[i];
   level = new Level(d, i); Game.level = level; Game.solo = false; Game.active = 'fire';
   try {
@@ -298,6 +328,25 @@ for (let i = minL - 1; i < Math.min(maxL, SEASON2_LEVELS.length, routes.length);
     console.error(`FAIL S2-${i + 1} ${d.name}: ${err.message}`);
     failed++;
   }
+}
+if (!process.argv[2] && !failed) {
+  // Counterfactual replays, not shortcuts used by the positive solution: each
+  // named control is removed from a fresh test-only level; the same known-good
+  // route must then stop instead of walking through a nominal puzzle gate.
+  const locks = [[31, 'lever', 'M31'], [37, 'lever', 'W37'], [50, 'ring', 'TW50'],
+    [55, 'lever', 'D55'], [59, 'ring', 'C59'], [60, 'ring', 'F60C']];
+  for (const [n, t, id] of locks) {
+    const d = SEASON2_LEVELS[n - 1];
+    const ents = d.ents.filter(e => e.t !== t || e.id !== id);
+    if (ents.length !== d.ents.length - 1) throw new Error('Lost negative-control fixture: ' + id);
+    level = new Level({ ...d, ents }, n - 1); Game.level = level; Game.solo = false; Game.active = 'fire';
+    try { wait(4); routes[n - 1](); wait(8); }
+    catch (err) {
+      if (!/DEATH|timed out|cannot reach|never launched|failed|never went/.test(err.message)) throw err;
+    }
+    if (level.done) throw new Error('S2-' + n + ' still clears the verified path without ' + id);
+  }
+  console.log('Progression checks: seals ' + bandMedians.join('/') + '; 6/6 disabled puzzle controls block their reference route.');
 }
 console.log(`\nSummary: ${passed} passed, ${failed} failed (of ${SEASON2_LEVELS.length} levels defined).`);
 if (failed > 0) process.exitCode = 1;
