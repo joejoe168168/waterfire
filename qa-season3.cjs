@@ -6,6 +6,8 @@
 //   node qa-season3.cjs          verify all defined levels & routes
 //   node qa-season3.cjs 5        verify just level 5
 //   node qa-season3.cjs 1-15     verify range 1..15
+//   node qa-season3.cjs --solo  swap one hero at a time with Shift (can combine with --delayed)
+//   node qa-season3.cjs --delayed  wait six seconds before moving in each room
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,11 +24,16 @@ const mPhys = html.indexOf('/* ------------------------- physics constants');
 const mRender = html.indexOf('/* ------------------------- rendering');
 if (mConst < 0 || mPhys < 0 || mRender < 0) throw new Error('Could not locate engine sections in ember-tide.html');
 
+const keysStart = html.indexOf('  onKey(code) {', html.indexOf('const Game = {'));
+const keysEnd = html.indexOf('  loop(now) {', keysStart);
+if (keysStart < 0 || keysEnd < 0) throw Error('Could not locate Game.onKey in ember-tide.html');
+
 const engineCode = [
   html.slice(mConst, mConstEnd),
   'const Audio = { init(){}, resume(){}, jump(){}, land(){}, gem(){}, lever(){}, button(){}, door(){}, die(){}, win(){}, swap(){}, spring(){}, bridge(){}, grav(){}, cannon(){}, phase(){}, click(){} };',
   'const UI = { toast(){}, hud(){}, show(){}, hideAll(){} };',
   'const Game = { solo: false, active: "fire", season: 3, level: null, state: "play", fairySel: 0, fairyDrag: null, startLevel(){}, levelComplete(){} };',
+  'Object.assign(Game, {' + html.slice(keysStart, keysEnd) + '});',
   'const Input = { down: {}, pressed: {}, flush(){ this.pressed = {}; } };',
   html.slice(mPhys, html.indexOf('/* ------------------------- input')),
   html.slice(html.indexOf('/* ------------------------- level runtime'), mRender),
@@ -66,7 +73,15 @@ for (let i = 0; i < SEASON3_LEVELS.length; i++) {
   // Safe idle spawn check (180 substeps = 1.5s)
   const lv = new Level(d, i);
   Game.level = lv; Input.down = {}; Input.flush();
-  for (let k = 0; k < 180; k++) { lv.update(1 / 120); Input.flush(); }
+  // Waiting to read a hint should not launch an unattended teammate.
+  const spawn = lv.players.map(p => [p.x, p.y]);
+  for (let k = 0; k < 180; k++) {
+    lv.update(1 / 120); Input.flush();
+    lv.players.forEach((p, i) => {
+      if (Math.abs(p.x - spawn[i][0]) > T/4 || Math.abs(p.y - spawn[i][1]) > T/4)
+        throw Error(tag+': moved '+p.kind+' without input');
+    });
+  }
   const inWall = p => {
     for (let y = Math.floor((p.y + 0.1) / T); y <= Math.floor((p.y + p.h - 0.1) / T); y++)
       for (let x = Math.floor((p.x + 0.1) / T); x <= Math.floor((p.x + p.w - 0.1) / T); x++)
@@ -119,11 +134,92 @@ function testRelayInterlocks() {
       delete lv.states['Launch'+n];lv.states['Land'+n]=true;
       ok(lv.trigger(cn.id),'return cannon handoff never arms');
     }
-    if(n===60) {
-      const bridge=d.ents.find(e=>e.t==='phase' && e.id.includes('Crest60')), inputs=bridge.id.split('&');
-      lv.states=Object.fromEntries(inputs.map(k=>[k,true]));
-      ok(lv.trigger(bridge.id),'final crest never opens');
-      for(const key of inputs) {lv.states[key]=false;ok(!lv.trigger(bridge.id),'final crest bypasses '+key);lv.states[key]=true;}
+    // Independently specify the intended controls, rather than deriving
+    // them from the signal string under test. Missing a plate, a ring or
+    // an earlier latch must block the first crossing.
+    const checkGate = (type, x, y, required, latch) => {
+      const e = d.ents.find(o => o.t===type && o.x===x && o.y===y);
+      const tag = type+' at '+x+','+y;
+      if (!e || !e.id || (type==='barrier' && !e.flip) || (type==='phase' && e.state!==1))
+        throw Error('S3-'+n+' missing interlock on '+tag);
+      lv.states = Object.fromEntries(required.map(key=>[key,true]));
+      ok(lv.trigger(e.id),tag+' never opens');
+      for (const key of required) {
+        lv.states[key]=false;
+        ok(!lv.trigger(e.id),tag+' bypasses '+key);
+        lv.states[key]=true;
+      }
+      if (latch) {
+        lv.states = { [latch]: true };
+        ok(lv.trigger(e.id),tag+' cannot stay open on the return trip');
+      }
+    };
+    if (n===14) checkGate('current',19,11,['L14A','Anchor14'],'L14B');
+    if (n===18) checkGate('phase',16,16,['TM18','Catch18'],'G18');
+    if (n===21 || n===51) {
+      checkGate('barrier',8,16,n===21?['BL21','Ready21']:['CC51','Drive51']);
+      // A slow solo player must not lose the crate off a moving belt.
+      step(600);
+      const box=lv.boxes[0], x=(box.x+box.w/2)/T;
+      ok(x>7 && x<8 && !lv.trigger('BR'+n),'unattended crate leaked past its stop or rolled away');
+    }
+    if (n===23) checkGate('cannon',8,18,['PL23F','Relay23']);
+    if (n===26) checkGate('spring',29,18,['BR26','Spring26']);
+    if (n===30) checkGate('cannon',25,8,['CN30','Anchor30']);
+    if (n===37) {
+      checkGate('barrier',11,7,['North37'],'TC37A');
+      checkGate('barrier',11,13,['TC37A']);
+      checkGate('barrier',21,7,['South37'],'West37');
+      checkGate('barrier',22,13,['West37']);
+    }
+    if (n===38 || n===43) {
+      const ferry=lv.plats.find(p=>p.id===(n===38?'Astral38':'Ferry43'));
+      step(45);
+      ok(ferry && ferry.x===ferry.ax,'ferry leaves without a pilot');
+      if (n===43) {
+        const place=(p,x)=>{ p.x=(x+0.5)*T-p.w/2; p.y=5*T-p.h; p.vx=p.vy=0; };
+        place(lv.fire,24); step(35);
+        ok(ferry.x===ferry.ax,'wrong pilot can drive the outbound ferry');
+        place(lv.fire,26); place(lv.water,24); step(35);
+        ok(ferry.x<ferry.ax,'Water cannot send the ferry');
+        place(lv.water,26); step(60);
+        ok(ferry.x===ferry.ax,'empty ferry cannot return');
+        place(lv.fire,4); step(35);
+        ok(ferry.x<ferry.ax,'Fire cannot recover the second rider');
+      }
+    }
+    if (n===41) checkGate('bridge',17,15,['PF41','Prism41'],'Shine41');
+    if ([42,48,53,56].includes(n)) {
+      const controls=[];
+      if(n!==48) controls.push('Release'+n);
+      if(n!==42) controls.push('Arc'+n);
+      checkGate('barrier',18,1,controls);
+    }
+    if (n===46 || n===54) {
+      // The floor gate must stay down under a teammate parked near its
+      // edge even after the fairy leaves the ring to change the top span.
+      checkGate('plat',25,15,[n===46?'SC46B':'FR54'],'Dock'+n);
+    }
+    if (n===47) checkGate('phase',16,17,['NP47','Peak47']);
+    if (n===50) checkGate('bridge',22,15,['Dive50','Low50','G50']);
+    if (n===52) {
+      checkGate('phase',8,5,['Guide52','West52']);
+      checkGate('phase',18,5,['Lead52','West52','East52']);
+    }
+    if (n===57) {
+      checkGate('cannon',12,18,['PN57F','Start57','GL57']);
+      checkGate('cannon',25,18,['PN57W','Lift57','GR57']);
+      checkGate('spring',5,10,['Pass57']);
+      checkGate('spring',23,10,['Peak57']);
+      checkGate('phase',4,5,['Roof57','Land57']);
+    }
+    if (n===58) {
+      checkGate('phase',3,4,['Arch58','G58B']);
+      checkGate('phase',20,4,['Rest58','Step58','G58A','G58B']);
+    }
+    if (n===60) {
+      checkGate('phase',3,4,['K60F','K60W','Catch60','Crest60']);
+      checkGate('phase',20,4,['K60F','K60W','Bow60','East60']);
     }
   }
   console.log('Season 3 native relay interlock assertions: '+checks+' passed.');
@@ -132,17 +228,23 @@ testRelayInterlocks();
 
 // Parse filter arg
 let minL = 1, maxL = SEASON3_LEVELS.length;
-if (process.argv[2]) {
-  if (process.argv[2].includes('-')) { const [a, b] = process.argv[2].split('-').map(Number); minL = a; maxL = b; }
-  else { minL = maxL = Number(process.argv[2]); }
+const delayed = process.argv.includes('--delayed');
+const solo = process.argv.includes('--solo');
+const range = process.argv.slice(2).find(arg => arg !== '--delayed' && arg !== '--solo');
+if (range) {
+  [minL, maxL = minL] = range.split('-').map(Number);
+  if (!/^\d+(-\d+)?$/.test(range) || minL < 1 || maxL < minL || maxL > SEASON3_LEVELS.length)
+    throw Error('Expected a level or range within 1-60');
 }
+if (delayed) console.log('Waiting six simulated seconds before each route.');
 
+if (solo) console.log('Solo input: one hero per turn, using Shift to switch.');
 const KEYS = { fire: ['ArrowLeft', 'ArrowRight', 'ArrowUp'], water: ['KeyA', 'KeyD', 'KeyW'] };
 
 function runRoute(idx, routeFn) {
   const d = SEASON3_LEVELS[idx];
   const level = new Level(d, idx);
-  Game.level = level; Game.state = 'play'; Game.solo = false; Game.active = 'fire';
+  Game.level = level; Game.state = 'play'; Game.solo = solo; Game.active = 'fire'; Game.fairySel = 0; Game.fairyDrag = null;
 
   const pos = () => level.players.map(p => `${p.kind}(${((p.x + p.w / 2) / T).toFixed(2)},${((p.y + p.h) / T).toFixed(2)},g=${p.gravDir || 1})`).join(' ') + (level.boxes.length ? ' box(' + level.boxes.map(b => `${((b.x + b.w / 2) / T).toFixed(1)},${((b.y + b.h) / T).toFixed(1)}`).join(';') + ')' : '') + ` t=${level.time.toFixed(1)}`;
   const feet = k => (level[k].y + level[k].h) / T;
@@ -155,9 +257,19 @@ function runRoute(idx, routeFn) {
 
   function tick(actions) {
     Input.down = {}; Input.pressed = {};
+    if (solo && actions) {
+      const moving = ['fire','water'].filter(k => actions[k] && (actions[k].dir || actions[k].jump));
+      if (moving.length > 1) throw Error('simultaneous solo input');
+      if (moving.length && moving[0] !== Game.active) {
+        Game.onKey('ShiftLeft');
+        if (Game.active !== moving[0]) throw Error('hero swap failed');
+        wait(15); // a quarter-second to lift the previous input and switch
+        if (level.done) return;
+      }
+    }
     for (const kind of ['fire', 'water']) {
       const c = actions && actions[kind]; if (!c) continue;
-      const k = KEYS[kind];
+      const k = KEYS[solo ? 'fire' : kind]; // one set of arrows in Solo
       if (c.dir > 0) Input.down[k[1]] = true; else if (c.dir < 0) Input.down[k[0]] = true;
       if (c.jump) { Input.down[k[2]] = true; if (level[kind].onGround) Input.pressed[k[2]] = true; }
     }
@@ -186,6 +298,11 @@ function runRoute(idx, routeFn) {
   }
   function goBoth(xf, xw, o = {}) {
     const { jump = false, jumpF, jumpW, ff, fw, limit = 1800 } = o;
+    if (solo) {
+      if (xf != null) go('fire', xf, { jump: jumpF ?? jump, feet: ff, limit });
+      if (xw != null) go('water', xw, { jump: jumpW ?? jump, feet: fw, limit });
+      return;
+    }
     for (let i = 0; i < limit; i++) {
       if (level.done) return;
       const a = {}; let done = true;
@@ -279,7 +396,16 @@ function runRoute(idx, routeFn) {
     until(() => !p.cannon && p.onGround, limit, dir ? { [kind]: { dir } } : null);
     wait(4);
   }
-  function fairy(i, x, y) { const f = level.fairies[i]; f.tx = x * T; f.ty = y * T; }
+  function fairy(i, x, y) {
+    if (solo) {
+      // One drag at a time through the same target path as the canvas.
+      Game.fairyDrag = { i, x: x * T, y: y * T };
+      wait(3);
+      Game.fairyDrag = null;
+    } else {
+      const f = level.fairies[i]; f.tx = x * T; f.ty = y * T;
+    }
+  }
   function fairyAt(i, limit = 1800) { const f = level.fairies[i]; until(() => Math.hypot(f.x - f.tx, f.y - f.ty) < 2, limit); }
   function ride(kind, x, f, o = {}) {
     const p = level[kind];
@@ -293,7 +419,7 @@ function runRoute(idx, routeFn) {
     until(() => Math.abs((p.y + p.h) / T - f) < 0.2 && p.onGround, o.limit || 2400);
   }
 
-  wait(4);
+  wait(delayed ? 364 : 4);
   routeFn({ level, T, cx, feet, top, grav, plat, box, lit, wait, until, go, goBoth, hop, springTo, walkTo, enterCannon, pushBox, portal, land, fairy, fairyAt, ride, tick });
   wait(8);
   if (!level.done) throw new Error('doors not both occupied; ' + pos());

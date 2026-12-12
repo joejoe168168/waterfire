@@ -72,6 +72,51 @@
     return button;
   }
 
+  // Preview the actual chamber, not a stock image. Stay out of the game loop:
+  // constructing a Level here would also generate particles and random phases.
+  function paintSurvey(canvas, def, palette) {
+    const g = canvas.getContext('2d');
+    const floor = { '#': palette.accent, x: '#a59589', L: '#ff6842', '~': '#49c5ff', G: '#b4e257' };
+    const fire = '#ff9653', water = '#65e5ff';
+    g.setTransform(10, 0, 0, 10, 0, 0);
+    g.clearRect(0, 0, COLS, ROWS);
+    for (const entity of def.ents) {
+      if (!['plat', 'bridge', 'belt', 'phase'].includes(entity.t)) continue;
+      g.fillStyle = entity.t === 'phase' ? '#d3abff' : '#efcd83';
+      g.fillRect(entity.x, entity.y, entity.w || 2, entity.h || .55);
+    }
+    def.map.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const cell = row[x];
+        if (floor[cell] || cell === ICE) {
+          g.fillStyle = cell === ICE ? '#e2fcff' : floor[cell];
+          g.globalAlpha = cell === '#' ? .7 : 1;
+          g.fillRect(x, y, 1, 1);
+          g.globalAlpha = 1;
+        } else if (cell === 'f' || cell === 'w') {
+          g.strokeStyle = cell === 'f' ? fire : water;
+          g.lineWidth = .45;
+          g.beginPath();
+          g.roundRect(x + .1, y - 1.2, 1.8, 2.1, [.8, .8, 0, 0]);
+          g.stroke();
+        } else if ('FW*rb'.includes(cell)) {
+          const hero = cell === 'F' || cell === 'W';
+          g.fillStyle = cell === '*' ? '#fff' : 'Fr'.includes(cell) ? fire : water;
+          g.beginPath();
+          if (hero) g.arc(x + .5, y + .2, .8, 0, 2 * Math.PI);
+          else {
+            const size = cell === '*' ? .95 : .55;
+            g.moveTo(x + .5, y + .5 - size);
+            g.lineTo(x + .5 + size, y + .5);
+            g.lineTo(x + .5, y + .5 + size);
+            g.lineTo(x + .5 - size, y + .5);
+          }
+          g.fill();
+        }
+      }
+    });
+  }
+
   const mobileBar = element('div', 'celestial-mobile-bar');
   mobileBar.hidden = true;
   $('app').append(mobileBar);
@@ -137,7 +182,11 @@
     detailText.append(status, name, awards, medals);
     const note = element('div', 'celestial-note');
     note.append(peek, clue);
-    details.append(detailText, play, note);
+    const survey = element('canvas', 'celestial-survey');
+    survey.width = COLS * 10;
+    survey.height = ROWS * 10;
+    survey.setAttribute('role', 'img');
+    details.append(detailText, survey, play, note);
     const chamber = element('div', 'celestial-chamber');
     const route = element('div', 'celestial-route');
     const chapter = element('span', 'celestial-route-title');
@@ -197,6 +246,10 @@
       peek.setAttribute('aria-expanded', 'false');
       peek.textContent = 'Show level hint';
       name.textContent = levels[index].name;
+      const palette = realms[realmOf(index)];
+      survey.setAttribute('aria-label', 'Chamber preview: ' + levels[index].name);
+      survey.style.setProperty('--survey-art', 'url("assets/' + palette.image + '")');
+      paintSurvey(survey, levels[index], palette);
       awards.textContent = locked ? 'Clear level ' + index + ' to unlock this level.'
         : [rank ? 'Rank ' + rank : '', best ? 'Best ' + fmtTime(best) : '', 'Par ' + fmtTime(levels[index].par)].filter(Boolean).join(' · ');
       medals.hidden = locked || !rank;
@@ -260,6 +313,53 @@
   const pauseFairy = element('small', 'celestial-pause-fairy');
   gameplayHelp.append(pauseLabel, pauseClue, pauseFairy);
   $('pauseMode').after(gameplayHelp);
+  // A live objective in the spare portrait space, not on the playfield.
+  const course = element('div', 'celestial-course');
+  const courseTitle = element('div', 'celestial-course-title');
+  const courseGoal = element('strong', 'celestial-course-goal');
+  course.append(courseTitle, courseGoal);
+  const fieldNote = element('p', 'celestial-course-note');
+  const partner = element('span', 'celestial-partner');
+  partner.hidden = true;
+  $('timer').parentElement.append(partner);
+  stage.append(course, fieldNote);
+  let courseLevel, courseState;
+  // A long first hint can cover a high platform. Dismiss it when play starts;
+  // the full note is always available from Pause. Keep collectible feedback.
+  function startMoving() {
+    if (Game.state !== 'play' || Game.paused || !campaigns[Game.season]) return;
+    const hint = Game.level?.def.hint;
+    if (hint && toast.textContent.startsWith(hint)) toast.classList.remove('show');
+  }
+  $('touch').addEventListener('pointerdown', event => {
+    if (event.target.closest('.tb')) startMoving();
+  });
+  window.addEventListener('keydown', event => {
+    if (!event.repeat && /^(Arrow(Up|Left|Right)|Key[WAD])$/.test(event.code)) startMoving();
+  });
+  function updateCourse(level, found, total) {
+    if (!campaigns[level.season]) return;
+    if (courseLevel !== level) {
+      courseLevel = level;
+      const realm = realmOf(level.index);
+      const palette = campaigns[level.season].realms[realm];
+      courseTitle.replaceChildren(emblem(level.season, realm), palette.name);
+      fieldNote.textContent = level.def.hint || '';
+      stage.style.setProperty('--course-art', 'url("assets/' + palette.image + '")');
+      stage.style.setProperty('--course-accent', palette.accent);
+    }
+    const waiting = level.doors.find(d => d.occupied && !level.done);
+    const missing = total - found;
+    const objective = missing ? 'Collect ' + missing + (missing === 1 ? ' white seal' : ' white seals') + ' to open both exits.'
+      : waiting ? (waiting.kind === 'fire' ? 'Jay is home. Guide Jac to the blue door.' : 'Jac is home. Guide Jay to the orange door.')
+      : 'Jay to the orange door. Jac to the blue.';
+    if (objective !== courseState) {
+      courseGoal.textContent = courseState = objective;
+      partner.hidden = !waiting;
+      partner.textContent = waiting ? (waiting.kind === 'fire' ? 'Waiting for Jac' : 'Waiting for Jay') : '';
+    }
+  }
+
   const sealCount = element('span', 'celestial-seal-count');
   sealCount.hidden = true;
   $('timer').parentElement.append(sealCount);
@@ -268,6 +368,7 @@
   UI.hud = function (level) {
     updateHud.call(this, level);
     const [found, total] = campaigns[level.season] ? level.gemCount('white') : [0, 0];
+    updateCourse(level, found, total);
     const key = found + '/' + total;
     if (key === sealState) return;
     sealState = key;
@@ -312,7 +413,13 @@
   const fit = Game.fit;
   Game.fit = function () {
     fit.call(this);
-    const compact = !!campaigns[this.season] && portrait.matches && this.state === 'play' && !this.paused;
+    const playing = !!campaigns[this.season] && this.state === 'play' && !this.paused;
+    // A narrow desktop window is not a phone. Keep circles round and aim
+    // points true rather than stretching the field to the window's shape.
+    if (playing && innerWidth <= 960 && matchMedia('(pointer:fine)').matches && !window.NetCoop?.active) {
+      stage.style.transform = 'scale(' + Math.min(innerWidth / W, innerHeight / H) + ')';
+    }
+    const compact = playing && portrait.matches;
     mobileBar.hidden = !compact;
     const parent = compact ? mobileBar : stage;
     if (hud.parentElement === parent) return;
@@ -340,6 +447,9 @@
       const touch = matchMedia('(pointer: coarse)').matches;
       $('pauseMode').textContent = 'Season ' + Game.season + ' · ' + (Game.solo
         ? 'Solo · ' + (touch ? 'Tap ⇄ to swap heroes' : 'Shift swaps heroes') : 'Co-op mode');
+      if (!Game.solo && !window.NetCoop?.active) {
+        $('pauseMode').textContent += touch ? '  |  Jay: left pad  /  Jac: right pad' : '  |  Jay: arrow keys  /  Jac: A W D';
+      }
       pauseLabel.textContent = 'Level ' + (level.index + 1) + ' · Field note';
       pauseClue.textContent = level.def.hint || 'Bring both heroes to their matching exits.';
       pauseFairy.hidden = !level.fairies?.length;
@@ -384,6 +494,196 @@
     ctx.restore();
   };
 
+  // Stamp the costly facets, light blooms and stone arches once. Animation just
+  // moves the little sprites. None of these canvases participate in collision.
+  const stamps = new Map();
+  function stamp(key, size, draw) {
+    if (!stamps.has(key)) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size * 2;
+      const g = canvas.getContext('2d');
+      g.setTransform(2, 0, 0, 2, size, size);
+      g.lineJoin = g.lineCap = 'round';
+      draw(g);
+      stamps.set(key, canvas);
+    }
+    return stamps.get(key);
+  }
+  function stroke(g, path, colour, width) {
+    g.strokeStyle = colour;
+    g.lineWidth = width;
+    g.stroke(new Path2D(path));
+  }
+  function facet(g, path, colour) {
+    g.fillStyle = colour;
+    g.fill(new Path2D(path));
+  }
+  function halo(g, colour, radius) {
+    const paint = g.createRadialGradient(0, 0, 2, 0, 0, radius);
+    paint.addColorStop(0, colour + 'b8');
+    paint.addColorStop(.48, colour + '49');
+    paint.addColorStop(1, colour + '00');
+    g.fillStyle = paint;
+    g.fillRect(-radius, -radius, radius * 2, radius * 2);
+  }
+  const crystalColours = {
+    fire: ['#ff8440', '#ffdf77', '#f9621e', '#b22220', '#8f1d35'],
+    water: ['#46bfff', '#bffbff', '#219bea', '#1354c5', '#3539a6'],
+    white: ['#cbe5ff', '#ffffff', '#c9e8ff', '#74a4ff', '#826ae4']
+  };
+  function carveCrystal(g, kind) {
+    const [glow, light, mid, dark, shade] = crystalColours[kind];
+    const white = kind === 'white';
+    halo(g, glow, white ? 39 : 30);
+    if (white) {
+      // The broken gold halo and tall six-sided cut distinguish seals without colour.
+      stroke(g, 'M-11 -16 A19 19 0 0 0 -11 16 M11 -16 A19 19 0 0 1 11 16', '#1b2c4e', 4.5);
+      stroke(g, 'M-11 -16 A19 19 0 0 0 -11 16 M11 -16 A19 19 0 0 1 11 16', '#ffe4a4', 2.3);
+      g.scale(1, 1.27);
+    }
+    const outline = 'M0 -13 L11 -5 10 3 0 13 -10 3 -11 -5 Z';
+    stroke(g, outline, '#101729', 4);
+    facet(g, outline, shade);
+    facet(g, 'M0 -13 L11 -5 -11 -5Z', light);
+    facet(g, 'M0 -13 L6 -5 0 -1 -5 -5Z', '#fffde5');
+    facet(g, 'M-11 -5 L-5 -5 0 13 -10 3Z', mid);
+    facet(g, 'M11 -5 L5 -5 0 13 10 3Z', dark);
+    facet(g, 'M-5 -5 L5 -5 0 13Z', light);
+    facet(g, 'M-11 -5 L-5 -5 -10 2Z', '#ffffffba');
+    facet(g, 'M0 -13 L5 -5 11 -5Z', mid);
+    stroke(g, outline, light, 1.1);
+  }
+  const oldGems = Render.gems;
+  Render.gems = function (level) {
+    if (!campaigns[level.season]) return oldGems.call(this, level);
+    for (const gem of level.gems) {
+      if (gem.got) continue;
+      const x = gem.x, y = gem.y + Math.sin(this.t * 3 + gem.ph) * 2.5;
+      const sprite = stamp(gem.kind, 80, g => carveCrystal(g, gem.kind));
+      ctx.drawImage(sprite, x - 40, y - 40, 80, 80);
+    }
+  };
+
+  // A matching flame or drop on the keystone identifies each exit even
+  // when a hero is in front of it. Only white seals lock the doors.
+  function carveArch(g, kind, locked) {
+    const fire = kind === 'fire';
+    const [glow, light, mid, dark] = crystalColours[kind];
+    const metal = fire ? '#f1c489' : '#a3e2ef';
+    const arch = 'M-32 37 L-32 -7 Q-32 -30 0 -45 Q32 -30 32 -7 L32 37Z';
+    const vault = 'M-24 35 L-24 -6 Q-24 -27 0 -36 Q24 -27 24 -6 L24 35Z';
+    halo(g, glow, 64);
+    facet(g, arch, '#0a1426');
+    stroke(g, arch, metal, 2.2);
+    const pool = g.createLinearGradient(0, -28, 0, 40);
+    pool.addColorStop(0, '#08142b');
+    pool.addColorStop(.64, locked ? '#1d2d40' : dark);
+    pool.addColorStop(1, locked ? '#455063' : glow);
+    facet(g, vault, pool);
+    stroke(g, vault, locked ? '#8590a7' : light, 2);
+    for (const sign of [-1, 1]) {
+      g.save();
+      g.scale(sign, 1);
+      facet(g, 'M24 -8 L32 -8 32 28 24 28Z', '#364255');
+      stroke(g, 'M26 -8 L26 26 M23 -10 L33 -10 M24 -6 L32 -6', metal, 1.65);
+      facet(g, 'M21 35 L24 26 32 26 35 35Z', '#25304a');
+      stroke(g, 'M22 33 L24 26 33 26 35 33 M25 31 L32 31', metal, 1.6);
+      stroke(g, 'M-2 -40 Q22 -30 28 -15', glow, 2);
+      facet(g, 'M28 -21 L32 -13 28 -8 24 -13Z', metal);
+      g.restore();
+    }
+    stroke(g, 'M-34 35 H34', light, 2);
+    // Element medallion, raised above the lock.
+    facet(g, 'M0 -54 L17 -38 0 -21 -17 -38Z', '#14223a');
+    stroke(g, 'M0 -54 L17 -38 0 -21 -17 -38Z', metal, 2);
+    facet(g, fire ? 'M0 -48 Q11 -37 4 -32 Q0 -29 -5 -32 Q-10 -36 -5 -42 L-4 -37 Q0 -42 0 -48Z'
+      : 'M0 -48 Q13 -33 0 -31 Q-13 -33 0 -48Z', glow);
+    stroke(g, 'M-3 -37 Q-3 -34 0 -34', '#fffde1', 1.7);
+    if (locked) {
+      stroke(g, 'M-21 -7 L21 16 M21 -7 L-21 16', '#90a3bc', 2.5);
+      stroke(g, 'M-7 3 V-3 A7 7 0 0 1 7 -3 V3', '#fff', 3);
+      const lock = 'M-11 1 H11 V18 H-11Z';
+      facet(g, lock, '#0f1d36');
+      stroke(g, lock, '#f3f6ff', 2.5);
+      facet(g, 'M0 3 L5 9 0 15 -5 9Z', '#f1f8ff');
+    } else {
+      stroke(g, 'M-11 5 L0 -6 11 5 M-11 16 L0 5 11 16', light, 2.8);
+    }
+  }
+  const oldDoors = Render.doors;
+  Render.doors = function (level) {
+    if (!campaigns[level.season]) return oldDoors.call(this, level);
+    const locked = level.gems.some(gem => gem.kind === 'white' && !gem.got);
+    ctx.save();
+    for (const door of level.doors) {
+      const x = door.x + door.w / 2, y = door.y + door.h / 2;
+      const sprite = stamp(door.kind + (locked ? '-sealed' : '-open'), 128, g => carveArch(g, door.kind, locked));
+      ctx.drawImage(sprite, x - 64, y - 64, 128, 128);
+      if (locked) continue;
+      const complete = level.gems.every(gem => gem.kind !== door.kind || gem.got);
+      if (!complete && !door.occupied && !door.open) continue;
+      ctx.strokeStyle = door.occupied ? '#ddffe2' : crystalColours[door.kind][1];
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 3; i++) {
+        const phase = (this.t * .55 + i / 3) % 1;
+        ctx.globalAlpha = (.4 + door.open * .5) * (1 - phase);
+        ctx.beginPath();
+        ctx.ellipse(x, y + 32 - phase * 46, 18, 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      if (door.occupied) {
+        ctx.save();
+        ctx.translate(x, y - 38);
+        ctx.fillStyle = '#184439';
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fill();
+        stroke(ctx, 'M-7 -1 L-2 5 7 -5', '#bcffdf', 3);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  };
+
+  const oldVignette = Render.vignette;
+  Render.vignette = function (level) {
+    // The original heavy corner shade hides the two spawns and the exits.
+    // Do not weaken authored darkness challenges or death/win transitions.
+    if (!campaigns[level.season] || level.dark || level.dying || level.done) return oldVignette.call(this, level);
+    ctx.save();
+    ctx.globalAlpha = .45;
+    oldVignette.call(this, level);
+    ctx.restore();
+  };
+
+  // Carved coping and small brackets stay entirely within solid cells.
+  function ledge(g, palette, px, py, left, right) {
+    g.save();
+    g.translate(px, py);
+    g.fillStyle = palette.seam;
+    g.fillRect(0, 0, T, 7);
+    g.fillStyle = palette.accent;
+    g.fillRect(0, 0, T, 2.5);
+    g.fillStyle = palette.accent + '63';
+    g.fillRect(0, 4, T, 1);
+    if (left || right) {
+      for (const side of [-1, 1]) {
+        if (side === -1 ? !left : !right) continue;
+        g.save();
+        if (side === 1) { g.translate(T, 0); g.scale(-1, 1); }
+        facet(g, 'M0 2 H16 L7 13 0 26Z', palette.seam);
+        stroke(g, 'M2 21 V4 H14 M2 16 L11 5', palette.accent, 1.5);
+        facet(g, 'M2 6 H6 L2 11Z', '#fff0c4');
+        g.restore();
+      }
+    } else {
+      stroke(g, 'M2 7 Q9 11 18 11 Q27 11 34 7', palette.accent + '6a', 1);
+      facet(g, 'M15 8 L18 6 21 8 18 11Z', palette.accent + 'ad');
+    }
+    g.restore();
+  }
+
   function paintTerrain(level) {
     const realm = realmOf(level.index);
     const palette = campaigns[level.season].realms[realm];
@@ -399,7 +699,7 @@
     g.scale(scale, scale);
     // Ice and crumbling blocks draw on their own passes and can change during play.
     const isMasonry = (x, y) => level.grid[y]?.[x] === SOLID;
-    const etching = level.season === 2 ? new Path2D(realmMarks[2][realm]) : null;
+    const etching = new Path2D(realmMarks[level.season][realm]);
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       if (!isMasonry(x, y)) continue;
       const px = x * T, py = y * T;
@@ -414,7 +714,7 @@
       g.fillStyle = top ? '#070e2119' : '#070e2155';
       g.fillRect(px, py, T, T);
       // Shallow carved relief in solid walls only: no new markers over traversable space.
-      if (etching && (x + y * 3 + realm) % 7 === 0 && (y === 0 || isMasonry(x, y - 1))) {
+      if ((x + y * 3 + realm) % 7 === 0 && (y === 0 || isMasonry(x, y - 1))) {
         g.save();
         g.translate(px + (T - 22) / 2, py + (T - 22) / 2);
         g.scale(22 / 24, 22 / 24);
@@ -437,15 +737,7 @@
           g.fillRect(px, py + T - 2, T, 2);
         }
       }
-      if (top) {
-        g.fillStyle = palette.seam;
-        g.fillRect(px, py, T, 6);
-        g.fillStyle = palette.accent;
-        g.fillRect(px, py, T, 2);
-        g.globalAlpha = .55;
-        g.fillRect(px + 3, py + 4, T - 6, 1);
-        g.globalAlpha = 1;
-      }
+      if (top) ledge(g, palette, px, py, !isMasonry(x - 1, y), !isMasonry(x + 1, y));
     }
     terrainLevel = level;
   }

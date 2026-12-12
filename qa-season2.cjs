@@ -1,5 +1,5 @@
 // Fast pure-Node.js real-physics verifier for all 60 Season 2 levels.
-// Extracts the exact physics engine from ember-tide.html and replays full cooperative routes
+// Extracts the exact physics engine from ember-tide.html and replays full co-op and solo routes
 // from qa-season2-routes.js — verifying every level collects all crystals (including white),
 // reaches both doors simultaneously with 0 deaths, and finishes under par.
 // Usage:
@@ -94,6 +94,14 @@ function pos() {
   return level.players.map(p => `${p.kind}(${((p.x + p.w / 2) / T).toFixed(2)},${((p.y + p.h) / T).toFixed(2)})`).join(' ') + ` t=${level.time.toFixed(1)}`;
 }
 function tick(actions) {
+  if (Game.solo && actions) {
+    if (actions.fire && actions.water) throw new Error('Simultaneous movement in solo route');
+    const next = actions.fire ? 'fire' : actions.water ? 'water' : Game.active;
+    if (Game.active !== next) {
+      Game.active = next;
+      wait(12); // Allow 200 ms with no inputs for a solo handoff.
+    }
+  }
   Input.down = {}; Input.pressed = {};
   for (const kind of ['fire', 'water']) {
     const c = actions && actions[kind]; if (!c) continue;
@@ -291,7 +299,7 @@ const bandMedians = [0, 1, 2, 3].map(realm => {
   if (band.length !== 15) throw new Error('Missing an authored realm stage');
   return band[7];
 });
-if (bandMedians[0] !== 0 || bandMedians.some((m, i) => m < i))
+if (bandMedians[0] !== 0 || bandMedians.some((m, i) => m < [0, 2, 3, 4][i]))
   throw new Error('Mandatory seals do not follow the teaching-to-mastery curve: ' + bandMedians.join(','));
 
 // Isolate the door rule: both heroes start at their own open-floor exit. The first
@@ -310,31 +318,64 @@ if (bandMedians[0] !== 0 || bandMedians.some((m, i) => m < i))
   if (!probe.done) throw new Error('The last seal did not unlock the waiting exits');
 }
 
+const clearTimes = [];
 let passed = 0, failed = 0;
 for (let i = minL - 1; i < Math.min(maxL, SEASON2_LEVELS.length, routes.length); i++) {
   const d = SEASON2_LEVELS[i];
-  level = new Level(d, i); Game.level = level; Game.solo = false; Game.active = 'fire';
-  try {
-    wait(4);
-    routes[i]();
-    wait(8);
-    if (!level.done) throw new Error('doors not both occupied; ' + pos());
-    const missed = level.gems.filter(g => !g.got);
-    if (missed.length) throw new Error(`missed ${missed.length} crystal(s): ` + missed.map(g => `${g.kind}(${(g.x/T).toFixed(1)},${(g.y/T).toFixed(1)})`).join(', '));
-    if (!(level.time <= d.par)) throw new Error(`over par: ${level.time.toFixed(1)}s / ${d.par}s`);
-    console.log(`PASS S2-${i + 1} ${d.name}: all ${level.gems.length} crystals, both exits, 0 deaths, ${level.time.toFixed(1)}s / par ${d.par}s`);
-    passed++;
-  } catch (err) {
-    console.error(`FAIL S2-${i + 1} ${d.name}: ${err.message}`);
-    failed++;
+  const times = [];
+  for (const solo of [false, true]) {
+    level = new Level(d, i); Game.level = level; Game.solo = solo; Game.active = 'fire';
+    try {
+      wait(4);
+      routes[i]();
+      wait(8);
+      if (!level.done) throw new Error('doors not both occupied; ' + pos());
+      const missed = level.gems.filter(g => !g.got);
+      if (missed.length) throw new Error(`missed ${missed.length} crystal(s): ` + missed.map(g => `${g.kind}(${(g.x/T).toFixed(1)},${(g.y/T).toFixed(1)})`).join(', '));
+      if (!(level.time <= d.par)) throw new Error(`over par: ${level.time.toFixed(1)}s / ${d.par}s`);
+      times.push(level.time);
+    } catch (err) {
+      console.error(`FAIL S2-${i + 1} ${d.name} (${solo ? 'solo' : 'co-op'}): ${err.message}`);
+    }
   }
+  if (times.length !== 2) { failed++; continue; }
+  clearTimes.push(times[0]);
+  console.log(`PASS S2-${i + 1} ${d.name}: all ${level.gems.length} crystals, both exits, 0 deaths, co-op ${times[0].toFixed(1)}s / solo ${times[1].toFixed(1)}s / par ${d.par}s`);
+  passed++;
 }
 if (!process.argv[2] && !failed) {
+  // Circuit count is a structural proxy, not a claim that every switch is
+  // mandatory or that every child takes longer than on the preceding level.
+  const controls = [], medians = [];
+  for (let start = 0; start < 60; start += 10) {
+    const band = SEASON2_LEVELS.slice(start, start + 10);
+    const counts = band.map(d => new Set(d.ents.filter(e => /^(button|lever|timer|ring|sensor)$/.test(e.t)).map(e => e.id)).size);
+    controls.push(counts.reduce((a, b) => a + b, 0) / band.length);
+    const times = clearTimes.slice(start, start + 10).sort((a, b) => a - b);
+    medians.push((times[4] + times[5]) / 2);
+  }
+  if (controls.some((n, i) => i > 0 && n <= controls[i - 1])) throw new Error('Flat circuit progression: ' + controls.join('/'));
+  if (medians[5] < medians[0] * 1.75) throw new Error('Final ten routes are too short relative to the opening ten.');
+  console.log('Per ten levels: mean control IDs ' + controls.join('/') + '; median co-op clear (s) ' + medians.map(t => t.toFixed(1)).join('/'));
   // Counterfactual replays, not shortcuts used by the positive solution: each
   // named control is removed from a fresh test-only level; the same known-good
   // route must then stop instead of walking through a nominal puzzle gate.
-  const locks = [[31, 'lever', 'M31'], [37, 'lever', 'W37'], [50, 'ring', 'TW50'],
-    [55, 'lever', 'D55'], [59, 'ring', 'C59'], [60, 'ring', 'F60C']];
+  const locks = [
+    [11, 'lever', 'H11'], [18, 'lever', 'P18'], [19, 'lever', 'A19'],
+    [20, 'lever', 'MB20'], [25, 'lever', 'F25'], [27, 'lever', 'F27'],
+    [30, 'lever', 'K30B'], [31, 'lever', 'M31'], [31, 'lever', 'W31'],
+    [33, 'button', 'C33'], [35, 'lever', 'W35'], [36, 'lever', 'W36'],
+    [37, 'lever', 'W37'], [39, 'lever', 'F39'], [40, 'lever', 'R40'],
+    [41, 'button', 'W41'], [42, 'lever', 'F42'], [43, 'lever', 'W43'],
+    [44, 'lever', 'G44B'], [45, 'lever', 'C45'], [46, 'lever', 'F46'],
+    [47, 'lever', 'S47'], [48, 'ring', 'U48'], [49, 'ring', 'C49'],
+    [50, 'ring', 'TW50'], [51, 'ring', 'C51'], [52, 'ring', 'P52'],
+    [53, 'lever', 'C53'], [54, 'timer', 'V54'], [55, 'lever', 'D55'],
+    [55, 'ring', 'E55'], [56, 'lever', 'G56'], [57, 'ring', 'U57W'],
+    [57, 'lever', 'C57'], [58, 'ring', 'L58'], [59, 'ring', 'C59'],
+    [59, 'ring', 'D59'], [60, 'ring', 'F60C'], [60, 'button', 'P60'],
+    [60, 'button', 'W60'], [60, 'ring', 'W60R']
+  ];
   for (const [n, t, id] of locks) {
     const d = SEASON2_LEVELS[n - 1];
     const ents = d.ents.filter(e => e.t !== t || e.id !== id);
@@ -346,7 +387,7 @@ if (!process.argv[2] && !failed) {
     }
     if (level.done) throw new Error('S2-' + n + ' still clears the verified path without ' + id);
   }
-  console.log('Progression checks: seals ' + bandMedians.join('/') + '; 6/6 disabled puzzle controls block their reference route.');
+  console.log('Progression checks: seals ' + bandMedians.join('/') + '; ' + locks.length + '/' + locks.length + ' disabled puzzle controls block their reference route.');
 }
 console.log(`\nSummary: ${passed} passed, ${failed} failed (of ${SEASON2_LEVELS.length} levels defined).`);
 if (failed > 0) process.exitCode = 1;

@@ -226,7 +226,7 @@ function createPhoneInstance(bus, search = '') {
     };`,
     qrSrc,
     netSrc,
-    'globalThis.__api = { Game, NetCoop, Input, T, els: null };'
+    'globalThis.__api = { Game, NetCoop, Input, Save, T, els: null };'
   ].join('\n');
 
   const ctx = vm.createContext(sandbox);
@@ -251,11 +251,16 @@ function assert(cond, msg) {
   assert(phone1.getEl('netQrBox').innerHTML.includes('<svg'), 'Host generated inline SVG QR code');
 
   // 2. Phone 2 joins room 48291 over 35ms simulated link
+  phone2.Save.data.unlocked = 1;
   phone2.NetCoop.joinRoom('48291', false);
   bus.advance(120);
   assert(phone1.NetCoop.peers.size === 1, 'Host registered Phone 2');
   assert(phone2.NetCoop.myHero === 'water', 'Phone 2 assigned Water Jac');
   assert(phone1.NetCoop.myHero === 'fire', 'Phone 1 assigned Fire Jay');
+
+  assert(phone2.Save.data.unlocked === 1, 'A guest does not import the host campaign unlocks');
+  assert(phone2.getEl('netJoinForm').classList.contains('hidden'), 'A connected guest cannot double-join from the form');
+  assert(!phone1.getEl('btnNetGoMap').disabled, 'Host can choose a level after joining');
 
   // 3. Test Hero Swap (Fire <-> Water) and swap back
   phone1.NetCoop.swapHeroes();
@@ -264,11 +269,6 @@ function assert(cond, msg) {
   phone1.NetCoop.swapHeroes();
   bus.advance(80);
   assert(phone1.NetCoop.myHero === 'fire' && phone2.NetCoop.myHero === 'water', 'Hero swapped back cleanly');
-
-  // 4. Test Co-op Tap-to-Ping beacon sync
-  phone2.NetCoop.sendCallout('⚡ Switch!', { x: 420, y: 300 });
-  bus.advance(80);
-  assert(phone1.NetCoop.pings.length === 1 && phone1.NetCoop.pings[0].text === '⚡ Switch!', 'Co-op ping arrived on Phone 1');
 
   // Helper to advance both phones simultaneously at 60fps over the 35ms network
   function stepFrames(n, ctrlFn) {
@@ -303,6 +303,11 @@ function assert(cond, msg) {
   phone1.Game.startLevel(0);
   bus.advance(80);
   assert(phone2.Game.state === 'play' && phone2.Game.current === 0, 'Phone 2 launched Season 1 Level 1 automatically');
+  // 4. Test Co-op Tap-to-Ping beacon sync
+  phone2.NetCoop.sendCallout('⚡ Switch!', { x: 420, y: 300 });
+  bus.advance(80);
+  assert(phone1.NetCoop.pings.length === 1 && phone1.NetCoop.pings[0].text === '⚡ Switch!', 'Co-op ping arrived on Phone 1');
+
   const priorAssignment = phone1.NetCoop.assignment;
   const guest = [...phone1.NetCoop.peers.values()][0];
   phone1.NetCoop.swapHeroes();
@@ -432,12 +437,95 @@ function assert(cond, msg) {
   assert(tvScreen.NetCoop.consumeRemoteFor('water').jp && !tvScreen.NetCoop.consumeRemoteFor('water').jp,
     'A keyboard jump in gamepad view arrives exactly once');
 
+  const prePause = tvScreen.NetCoop.pauseEpoch;
+  const oldRole = tvScreen.NetCoop.assignment;
+  const pauseMsg = { t: 'req', k: 'pause', paused: true, round: tvScreen.NetCoop.round, pauseEpoch: prePause };
+  tvScreen.NetCoop.onHostReceive(water, pauseMsg);
+  tvScreen.NetCoop.onHostReceive(water, pauseMsg);
+  bus.advance(80);
+  assert(tvScreen.Game.paused && padWater.Game.paused && padFire.Game.paused,
+    'Two pause requests at once must not cancel each other');
+  assert(padWater.getEl('gpPauseBtn').textContent === 'Resume', 'Controller offers resume while paused');
+  padWater.getEl('gpDpad')._l.pointerdown({ pointerId: 4, clientX: 170, preventDefault() {} });
+  assert(!padWater.NetCoop.vPad.r, 'Control pad ignores gestures while paused');
+  padWater.getEl('gpPauseBtn').click();
+  bus.advance(100);
+  assert(!tvScreen.Game.paused && !padWater.Game.paused, 'Controller resumed all clients');
+  tvScreen.NetCoop.onHostReceive(water, {
+    t: 'in', round: tvScreen.NetCoop.round, assignment: oldRole, pauseEpoch: prePause, serial: 999999, r: 1, jSeq: 999
+  });
+  assert(!tvScreen.NetCoop.remoteInputs.water.r && !tvScreen.NetCoop.consumeRemoteFor('water').jp,
+    'Fast data delayed from before pause cannot move or jump on resume');
+  tvScreen.NetCoop.onHostReceive(water, pauseMsg);
+  assert(!tvScreen.Game.paused && tvScreen.NetCoop.assignment === oldRole &&
+    padWater.NetCoop.pauseEpoch === tvScreen.NetCoop.pauseEpoch,
+    'Late requests cannot re-pause a game or change the hero assignment');
+  const rock = padWater.getEl('gpDpad')._l;
+  rock.pointerdown({ pointerId: 7, clientX: 165, preventDefault() {} });
+  assert(padWater.NetCoop.vPad.r, 'Pad takes right input after resume');
+  rock.pointerdown({ pointerId: 9, clientX: 1, preventDefault() {} });
+  rock.pointerup({ pointerId: 9 });
+  assert(padWater.NetCoop.vPad.r, 'An extra finger cannot take over or release a held rocker');
+  padWater.NetCoop.releaseLocalInput();
+  rock.pointermove({ pointerId: 7, clientX: 165 });
+  assert(!padWater.NetCoop.vPad.r, 'A stale touch move cannot start a new movement after focus loss');
+  const tvLevel = tvScreen.Game.level;
+  tvLevel.water.x += 65;
+  const seal = { kind: 'white', x: 425, y: 195, got: false };
+  tvLevel.gems.push({ ...seal });
+  padWater.Game.level.gems.push({ ...seal });
+  tvScreen.NetCoop.broadcastFast(tvScreen.NetCoop.buildWorldSnapshot(tvLevel));
+  bus.advance(70);
+  assert(Math.abs(padWater.Game.level.water.x - tvLevel.water.x) < 0.1,
+    'Controller uses the live hero position');
+  assert(padWater.getEl('gpStats').textContent.includes('Seals 0/1'), 'The pad includes mandatory white seals');
+  padWater.getEl('gpGoal').click();
+  bus.advance(70);
+  assert(tvScreen.NetCoop.pings.at(-1)?.x === 425 && tvScreen.NetCoop.pings.at(-1)?.y === 195,
+    'Goal ping points to remaining white seal');
+  bus.advance(300);
+  tvLevel.gems.at(-1).got = true;
+  tvScreen.NetCoop.broadcastFast(tvScreen.NetCoop.buildWorldSnapshot(tvLevel));
+  bus.advance(70);
+  padWater.NetCoop.markObjective();
+  bus.advance(70);
+  const waterDoor = tvLevel.doors.find(door => door.kind === 'water');
+  assert(tvScreen.NetCoop.pings.at(-1)?.x === Math.round(waterDoor.x + waterDoor.w / 2),
+    'Once seals are claimed, the goal ping marks the assigned hero door');
+  tvLevel.gems.pop();
+  padWater.Game.level.gems.pop();
+  console.log('PASS paused-packet isolation, gesture cancellation, live controller status and team beacons');
+
   bus.advance(12500);
   tvScreen.NetCoop.tickNetwork(bus.now, 0);
   assert(tvScreen.NetCoop.peers.size === 0, 'Silent disconnects free room slots');
+  assert(tvScreen.Game.paused, 'An unexpected disconnect protects the remaining player by pausing');
   const returning = createPhoneInstance(bus, '?room=77777&pad=1');
   bus.advance(100);
   assert(returning.NetCoop.hostLink?.ready && returning.Game.state === 'play', 'A new pad can join the ongoing level');
+
+  assert(returning.Game.paused && !returning.NetCoop.awaitingWorld &&
+    returning.NetCoop.pauseEpoch === tvScreen.NetCoop.pauseEpoch, 'A returning pad joins the correct paused world');
+
+  const lateHost = createPhoneInstance(bus);
+  lateHost.NetCoop.createRoom('58312');
+  lateHost.Game.setSeason(2);
+  lateHost.Game.startLevel(0);
+  lateHost.Game.level.water.x += 125;
+  lateHost.Game.level.fire.x += 97;
+  const lateGuest = createPhoneInstance(bus);
+  lateGuest.Save.data.s2.unlocked = 1;
+  lateGuest.NetCoop.joinRoom('58312');
+  bus.advance(110);
+  assert(lateGuest.Game.season === 2 && lateGuest.Save.data.s2.unlocked === 1,
+    'Joining mid-level does not overwrite seasonal progression');
+  for (const hero of ['fire', 'water']) {
+    assert(Math.abs(lateHost.Game.level[hero].x - lateGuest.Game.level[hero].x) < 0.1,
+      'First snapshot places ' + hero + ' at the live position, not spawn');
+  }
+  lateGuest.NetCoop.onGuestReceive({t:'callout', round: lateGuest.NetCoop.round - 1, x: 40, y: 40, text: 'Old beacon'});
+  assert(!lateGuest.NetCoop.pings.length, 'Previous round beacons are ignored');
+  console.log('PASS S2 live rejoin restores the actual world, not old input or unlocks');
 
   const lonelyA = createPhoneInstance(bus, '?room=86342&pad=1');
   const lonelyB = createPhoneInstance(bus, '?room=86342&pad=1');

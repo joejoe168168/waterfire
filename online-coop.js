@@ -48,8 +48,11 @@
     generation: 0,
     round: 0,
     assignment: 0,
+    pauseEpoch: 0,
     inputSerial: 0,
     snapshotSerial: 0,
+    awaitingWorld: false,
+    padResets: [],
 
     otherHero(h) { return h === 'fire' ? 'water' : 'fire'; },
 
@@ -121,12 +124,13 @@
       this.hostLink = null;
       this.active = false;
       this.role = null;
-      this.round = this.assignment = this.inputSerial = this.snapshotSerial = this.rtt = 0;
+      this.round = this.assignment = this.pauseEpoch = this.inputSerial = this.snapshotSerial = this.rtt = 0;
       this._lastSnapAt = this._lastInputAt = this._lastPingAt = 0;
       this.padView = false;
       this.pingArmed = false;
       this.peerTarget = null;
       this.pings.length = 0;
+      this.awaitingWorld = false;
       this.resetInputs();
       try { bc?.close(); } catch (_) {}
       try { peer?.destroy(); } catch (_) {}
@@ -140,10 +144,15 @@
       this.releaseLocalInput();
       this.vPad.jSeq = this.vPad.lastProcessedSeq = 0;
       this.fairyLease = { i: -1, owner: null, until: 0 };
+      this.pings.length = 0;
+      this.pingArmed = false;
+      $('netPingPop')?.classList.add('hidden');
       for (const k of ['fire', 'water']) this.remoteInputs[k] = newRemoteInput();
     },
 
     releaseLocalInput() {
+      // A lost/rotated touch must not resume movement when its old finger moves again.
+      for (const cancel of this.padResets) cancel();
       this.vPad.l = this.vPad.r = this.vPad.j = false;
       this.vPad.lastProcessedSeq = this.vPad.jSeq;
       Input.down = {};
@@ -160,7 +169,9 @@
     },
 
     request(k) {
-      this.sendHostCtrl({ t: 'req', k, round: this.round });
+      const req = { t: 'req', k, round: this.round };
+      if (k === 'pause') { req.paused = !Game.paused; req.pauseEpoch = this.pauseEpoch; }
+      this.sendHostCtrl(req);
     },
 
     /* ---------------- Host Room Creation ---------------- */
@@ -286,15 +297,20 @@
       if (this.fairyLease.owner === cid) this.fairyLease = { i: -1, owner: null, until: 0 };
       try { rec.ctrl?.close(); } catch (_) {}
       try { rec.fast?.close(); } catch (_) {}
-      UI.toast('Partner phone disconnected — waiting to reconnect #' + this.code, 2600);
+      const pauseForPartner = Game.state === 'play' && !Game.paused && Game.level && !Game.level.done;
+      if (pauseForPartner) Game.togglePause();
+      UI.toast((pauseForPartner ? 'Paused for your partner. ' : 'Partner left. ') +
+        'Rejoin room ' + this.code, 3200);
+      this.setStatus(this.peers.size ? 'One controller connected. Scan to add the other.' :
+        'Partner left. Rejoin with code ' + this.code + '.', 'warn');
       this.updateLobbyUI();
       this.updateHudPill();
     },
 
     /* ---------------- Guest Room Join ---------------- */
     async joinRoom(rawCode, wantPad = false) {
-      const code = String(rawCode || '').replace(/\D/g, '').slice(0, 5);
-      if (code.length !== 5) {
+      const code = String(rawCode || '').trim();
+      if (!/^\d{5}$/.test(code)) {
         this.setStatus('Enter the 5-digit Room Code shown on Phone 1', 'warn');
         return;
       }
@@ -303,6 +319,7 @@
       this.active = true;
       this.role = 'guest';
       this.code = code;
+      $('netRoomInput').value = code;
       this.padView = !!wantPad;
       Game.solo = false;
 
@@ -378,6 +395,7 @@
       this.resetInputs();
       Game.state = 'online';
       UI.show('ovOnline');
+      this.updateLobbyUI();
       this.setStatus('Connection lost — retrying #' + code + '…', 'warn');
       this.updateHudPill();
       setTimeout(() => {
@@ -466,7 +484,6 @@
 
     /* ---------------- Protocol Handlers ---------------- */
     buildWelcome(rec) {
-      const sd = Save.seasonData(Game.season);
       return {
         t: 'welcome',
         mode: this.mode,
@@ -475,12 +492,12 @@
         hostHero: this.hostHero,
         pad: this.mode === 'tv' ? true : rec.pad,
         season: Game.season,
-        unlocked: sd.unlocked || 1,
         state: Game.state,
         current: Game.current,
         paused: Game.paused,
         round: this.round,
-        assignment: this.assignment
+        assignment: this.assignment,
+        pauseEpoch: this.pauseEpoch
       };
     },
 
@@ -496,7 +513,9 @@
           }
           if (Game.level.done) this.sendToGuest(rec, this.winPacket(Game.level), false);
         }
-        this.setStatus('Connected! Ready to play together.', 'ready');
+        this.setStatus(this.mode === 'tv' && this.peers.size < 2
+          ? 'One pad ready. Add another or use the keyboard.'
+          : 'Team ready. Choose a level together.', 'ready');
         this.updateLobbyUI();
         return;
       }
@@ -514,6 +533,7 @@
       }
       if (msg.t === 'in') {
         if (Game.state !== 'play' || Game.paused || msg.round !== this.round || msg.assignment !== this.assignment ||
+            (msg.pauseEpoch !== undefined && msg.pauseEpoch !== this.pauseEpoch) ||
             !Number.isSafeInteger(msg.serial) || msg.serial <= (rec.lastInputSerial || 0)) return;
         rec.lastInputSerial = msg.serial;
         rec.lastInputAt = performance.now();
@@ -537,11 +557,13 @@
         return;
       }
       if (msg.t === 'callout') {
+        if (Game.state !== 'play' || Game.paused ||
+            (msg.round !== undefined && msg.round !== this.round)) return;
         const now = performance.now();
         if (rec.lastCalloutAt !== undefined && now - rec.lastCalloutAt < 250) return;
         if (!Number.isFinite(msg.x) || !Number.isFinite(msg.y) || typeof msg.text !== 'string') return;
         rec.lastCalloutAt = now;
-        const ping = { t: 'callout', x: clamp(msg.x, 28, W - 28), y: clamp(msg.y, 28, H - 28),
+        const ping = { t: 'callout', round: this.round, x: clamp(msg.x, 28, W - 28), y: clamp(msg.y, 28, H - 28),
           hero: rec.hero, text: msg.text.slice(0, 60) };
         this.spawnPing(ping.x, ping.y, ping.hero, ping.text, false);
         for (const other of this.peers.values()) {
@@ -552,7 +574,9 @@
       if (msg.t === 'req') {
         if (msg.round !== this.round) return;
         if (msg.k === 'restart' && Game.state === 'play' && Game.level) Game.startLevel(Game.current, true, Game.level.deaths);
-        else if (msg.k === 'pause' && Game.state === 'play') Game.togglePause();
+        else if (msg.k === 'pause' && Game.state === 'play' &&
+            (msg.pauseEpoch === undefined || msg.pauseEpoch === this.pauseEpoch) &&
+            (typeof msg.paused !== 'boolean' || msg.paused !== Game.paused)) Game.togglePause();
         else if (msg.k === 'next' && Game.state === 'win') $('btnWinNext').click();
         else if (msg.k === 'retry' && Game.state === 'win') Game.startLevel(Game.current);
       }
@@ -587,6 +611,7 @@
         if (msg.t === 'welcome') {
           link.ready = true;
           this.round = msg.round;
+          this.pauseEpoch = msg.pauseEpoch || 0;
         }
         if (this.assignment !== msg.assignment || msg.t === 'welcome') this.resetInputs();
         this.assignment = msg.assignment;
@@ -601,17 +626,17 @@
         this.updateLobbyUI();
         this.updateHudPill();
 
+        // A partner can play the host's choice without importing the host's unlocks.
         if (typeof msg.season === 'number' && Game.season !== msg.season) {
           this._applyingHost = true;
           Game.setSeason(msg.season);
           this._applyingHost = false;
         }
-        if (typeof msg.unlocked === 'number') {
-          const sd = Save.seasonData(Game.season);
-          if ((sd.unlocked || 1) < msg.unlocked) { sd.unlocked = msg.unlocked; Save.save(); }
-        }
         if ((msg.state === 'play' || msg.state === 'win') && typeof msg.current === 'number') {
           this._applyingHost = true;
+          // Joining in progress starts at the local spawn. Do not feed that spawn
+          // back to the host before receiving the actual position and puzzle state.
+          this.awaitingWorld = true;
           Game.startLevel(msg.current, false, 0);
           if (msg.paused && !Game.paused) Game.togglePause();
           this._applyingHost = false;
@@ -626,21 +651,19 @@
       if (msg.t === 'nav') {
         if (msg.k === 'start') {
           this.round = msg.round;
+          this.awaitingWorld = false;
           this.peerTarget = null;
           this.resetInputs();
         } else if (msg.round !== this.round) return;
         this._applyingHost = true;
         if (typeof msg.season === 'number' && Game.season !== msg.season) Game.setSeason(msg.season);
-        if (typeof msg.unlocked === 'number') {
-          const sd = Save.seasonData(Game.season);
-          if ((sd.unlocked || 1) < msg.unlocked) { sd.unlocked = msg.unlocked; Save.save(); }
-        }
         if (msg.k === 'start') {
           this.peerTarget = null;
           Game.startLevel(msg.i, !!msg.restart, msg.deaths || 0);
         } else if (msg.k === 'map') {
           Game.toMap();
         } else if (msg.k === 'pause') {
+          if (Number.isSafeInteger(msg.pauseEpoch)) this.pauseEpoch = msg.pauseEpoch;
           if (Game.state === 'play' && Game.paused !== !!msg.paused) Game.togglePause();
         } else if (msg.k === 'season') {
           if (Game.state === 'map') UI.buildMap();
@@ -677,11 +700,14 @@
         return;
       }
       if (msg.t === 'callout') {
+        if (Game.state !== 'play' || Game.paused ||
+            (msg.round !== undefined && msg.round !== this.round)) return;
         this.spawnPing(msg.x, msg.y, msg.hero, msg.text, false);
         return;
       }
       if (msg.t === 'st') {
         if (msg.round !== this.round || msg.assignment !== this.assignment ||
+            (msg.pauseEpoch !== undefined && msg.pauseEpoch !== this.pauseEpoch) ||
             !Number.isSafeInteger(msg.serial) || msg.serial <= this.snapshotSerial) return;
         this.snapshotSerial = msg.serial;
         this.applyWorldSnapshot(msg);
@@ -787,7 +813,7 @@
       }
       return {
         t: 'st',
-        round: this.round, assignment: this.assignment, serial: ++this.snapshotSerial,
+        round: this.round, assignment: this.assignment, pauseEpoch: this.pauseEpoch, serial: ++this.snapshotSerial,
         i: lv.index,
         s: lv.season,
         tm: +lv.time.toFixed(2),
@@ -812,11 +838,21 @@
 
     applyWorldSnapshot(st) {
       const lv = Game.level;
-      if (!lv || Game.state !== 'play' || st.i !== lv.index || st.s !== lv.season) return;
+      if (!lv || lv.done || Game.state !== 'play' || st.i !== lv.index || st.s !== lv.season) return;
       lv.time = st.tm;
       lv.deaths = st.d;
 
-      // Update gamepad stats even in pure pad view
+      // Pad callouts need the live location, not the local start position.
+      // On reconnect, snap both heroes once instead of lerping back from spawn.
+      if (this.awaitingWorld || this.padView) {
+        for (const [hero, state] of [[lv.fire, st.f], [lv.water, st.w]]) {
+          if (!hero || !state) continue;
+          [hero.x, hero.y, hero.vx, hero.vy, hero.face] = state;
+          hero.onGround = !!state[5];
+          hero.gravDir = state[6];
+        }
+        this.awaitingWorld = false;
+      }
       if (this.padView) {
         for (let i = 0; i < lv.gems.length && i < st.gm.length; i++) lv.gems[i].got = st.gm[i] === '1';
         this.updateGamepadHUD();
@@ -942,7 +978,10 @@
       if (st.gm) {
         for (let i = 0; i < lv.gems.length && i < st.gm.length; i++) {
           const g = lv.gems[i], got = st.gm[i] === '1';
-          if (got && !g.got) {
+          if (!got) {
+            // The host may have rejected our predicted pickup (e.g. a sealed exit).
+            g.got = false;
+          } else if (!g.got) {
             g.got = true;
             Audio.gem(g.kind === 'fire');
             lv.burst(g.x, g.y, g.kind === 'fire' ? '#ffb36b' : '#9fe6ff', 12, 110, true);
@@ -996,7 +1035,8 @@
           }
         }
         // Send local input + hero state at ~45 Hz
-        if (this.padView && (Input.pressed.ArrowUp || Input.pressed.KeyW || Input.pressed.Space)) {
+        if (this.padView && Game.state === 'play' && !Game.paused &&
+            (Input.pressed.ArrowUp || Input.pressed.KeyW || Input.pressed.Space)) {
           this.vPad.jSeq++;
           delete Input.pressed.ArrowUp;
           delete Input.pressed.KeyW;
@@ -1030,9 +1070,9 @@
       const r = (this.vPad.r || Input.down.ArrowRight || Input.down.KeyD) ? 1 : 0;
       const j = (this.vPad.j || Input.down.ArrowUp || Input.down.KeyW || Input.down.Space) ? 1 : 0;
       const pkt = { t: 'in', l, r, j, jSeq: this.vPad.jSeq, round: this.round,
-        assignment: this.assignment, serial: ++this.inputSerial };
+        assignment: this.assignment, pauseEpoch: this.pauseEpoch, serial: ++this.inputSerial };
       const lv = Game.level;
-      if (lv && Game.state === 'play' && !this.padView) {
+      if (lv && Game.state === 'play' && !this.padView && !this.awaitingWorld) {
         const me = this.myHero === 'fire' ? lv.fire : lv.water;
         if (me) {
           pkt.x = +me.x.toFixed(1); pkt.y = +me.y.toFixed(1);
@@ -1055,6 +1095,18 @@
     },
 
     /* ---------------- Co-op Beacons / Tap-to-Ping ---------------- */
+    markObjective() {
+      const lv = Game.level;
+      if (!lv || Game.state !== 'play' || Game.paused) return;
+      const me = this.myHero === 'water' ? lv.water : lv.fire;
+      const x = me.x + me.w / 2, y = me.y + me.h / 2;
+      const distance = g => Math.hypot(g.x - x, g.y - y);
+      const seal = lv.gems.filter(g => g.kind === 'white' && !g.got)
+        .sort((a, b) => distance(a) - distance(b))[0];
+      if (seal) this.sendCallout('Seal!', seal);
+      else this.sendCallout('🚪 Door!');
+    },
+
     sendCallout(kindOrLabel, customXY = null) {
       const lv = Game.level;
       let x = W / 2, y = H / 2, text = kindOrLabel;
@@ -1072,8 +1124,8 @@
       x = Math.round(clamp(x, 28, W - 28));
       y = Math.round(clamp(y, 28, H - 28));
       this.spawnPing(x, y, this.myHero, text, true);
-      if (this.role === 'host') this.broadcastCtrl({ t: 'callout', x, y, hero: this.myHero, text });
-      else if (this.role === 'guest') this.sendHostCtrl({ t: 'callout', x, y, text });
+      if (this.role === 'host') this.broadcastCtrl({ t: 'callout', round: this.round, x, y, hero: this.myHero, text });
+      else if (this.role === 'guest') this.sendHostCtrl({ t: 'callout', round: this.round, x, y, text });
     },
 
     spawnPing(x, y, hero, text, local) {
@@ -1162,17 +1214,26 @@
       const lv = Game.level;
       if (Game.state === 'play' && lv) {
         const [gf, tf] = lv.gemCount('fire'), [gw, tw] = lv.gemCount('water');
-        $('gpStats').textContent = `${$('lvlName').textContent || 'Playing'} · ${fmtTime(lv.time)} · 💎 ${gf + gw}/${tf + tw}${this.rtt ? ' · ' + this.rtt + 'ms' : ''}`;
+        const [seals, need] = lv.gemCount('white');
+        const sealLine = need ? ' | Seals ' + seals + '/' + need : '';
+        const clock = Game.paused ? 'Paused' : fmtTime(lv.time);
+        $('gpStats').textContent = ($('lvlName').textContent || 'Playing') + ' | ' + clock +
+          ' | Gems ' + (gf + gw) + '/' + (tf + tw) + sealLine;
         $('gpFairyPad').classList.toggle('hidden', !lv.fairies || lv.fairies.length === 0);
       } else if (Game.state === 'win') {
-        $('gpStats').textContent = '🏆 Level Cleared! Tap Next ▶';
+        $('gpStats').textContent = Game.current + 1 < Game.seasonLevels().length ?
+          'Level cleared! Tap Next.' : 'Season cleared!';
         $('gpFairyPad').classList.add('hidden');
       } else {
         $('gpStats').textContent = '🗺️ Waiting for Host to start a level…' + (this.rtt ? ' · ' + this.rtt + 'ms' : '');
         $('gpFairyPad').classList.add('hidden');
       }
-      $('gpNextBtn').style.display = Game.state === 'win' ? '' : 'none';
-      $('gpViewBtn').style.display = this.mode === 'tv' && this.role === 'guest' ? '' : '';
+      const playing = Game.state === 'play';
+      const next = Game.state === 'win' && Game.current + 1 < Game.seasonLevels().length;
+      $('gpNextBtn').style.display = next ? '' : 'none';
+      $('gpRestartBtn').style.display = $('gpPauseBtn').style.display = playing ? '' : 'none';
+      $('gpPauseBtn').textContent = Game.paused ? 'Resume' : 'Pause';
+      gp.classList.toggle('idle', !playing || Game.paused);
     },
 
     lobbyTab: 'host',    // 'host' | 'join' | 'tv'
@@ -1206,7 +1267,7 @@
       if (!pill) return;
       pill.classList.toggle('hidden', !this.active);
       const pausePadBtn = $('btnPausePad');
-      if (pausePadBtn) pausePadBtn.style.display = this.active ? '' : 'none';
+      if (pausePadBtn) pausePadBtn.style.display = this.active && !(this.role === 'host' && this.mode === 'tv') ? '' : 'none';
       if (!this.active) {
         $('netMapBanner')?.classList.add('hidden');
         return;
@@ -1239,10 +1300,24 @@
       else if (this.mode === 'tv' && this.role === 'host') this.lobbyTab = 'tv';
 
       document.querySelectorAll('.net-role-tab').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === this.lobbyTab);
+        const chosen = b.dataset.tab === this.lobbyTab;
+        b.classList.toggle('active', chosen);
+        b.setAttribute('aria-pressed', String(chosen));
+        b.disabled = !chosen && (this.peers.size > 0 || !!this.hostLink?.ready);
       });
 
       const showJoin = this.lobbyTab === 'join';
+      const joined = this.role === 'guest' && !!this.hostLink?.ready;
+      $('netJoinForm').classList.toggle('hidden', joined);
+      $('netJoined').classList.toggle('hidden', !joined);
+      if (joined) $('netJoined').textContent =
+        'Room ' + this.code + ' | ' + (this.myHero === 'fire' ? 'Fire Jay' : 'Water Jac') +
+        (this.padView ? ' controller' : '');
+      $('netTitleHeading').textContent = this.lobbyTab === 'tv' ? 'Play on the big screen' :
+        showJoin ? (joined ? 'Team connected' : 'Join a room') : 'Two-phone co-op';
+      $('netSteps').textContent = showJoin ? (joined ? 'Your host picks the level.' : 'Enter the code or paste an invite link.') :
+        this.lobbyTab === 'tv' ? 'Scan once per controller. Play on this screen.' :
+        'Share this code. Your partner chooses Join.';
       $('netHostPane')?.classList.toggle('hidden', showJoin);
       $('netJoinPane')?.classList.toggle('hidden', !showJoin);
 
@@ -1269,7 +1344,7 @@
           const p2On = isHost ? this.peers.size > 0 : !!this.hostLink?.ready;
           roster.innerHTML = `
             <div class="net-slot fire ${(fireMine || p2On) ? 'online' : ''}"><span class="dot"></span><span class="txt">🔥 ${fireMine ? 'You' : (p2On ? 'Partner' : 'Waiting…')}</span></div>
-            <button type="button" class="net-mini-btn" id="btnNetSwapInline" title="Swap Fire & Water">⇄</button>
+            <button type="button" class="net-mini-btn" id="btnNetSwapInline" aria-label="Swap Fire and Water" title="Swap Fire & Water">⇄</button>
             <div class="net-slot water ${(!fireMine || p2On) ? 'online' : ''}"><span class="dot"></span><span class="txt">💧 ${!fireMine ? 'You' : (p2On ? 'Partner' : 'Waiting…')}</span></div>`;
           const sw = $('btnNetSwapInline');
           if (sw) sw.onclick = () => {
@@ -1280,10 +1355,11 @@
         }
       }
 
-      $('btnNetGoMap').style.display = showJoin && !this.hostLink?.ready ? 'none' : '';
-      $('btnNetGoMap').disabled = !isHost;
-      $('btnNetGoMap').textContent = this.role === 'guest' ? 'Waiting for Host…' : '▶ Choose Level & Play';
-      $('btnNetLeave').style.display = this.active ? '' : 'none';
+      $('btnNetGoMap').style.display = isHost ? '' : 'none';
+      $('btnNetGoMap').disabled = !isHost || !this.peers.size;
+      $('btnNetGoMap').textContent = this.peers.size ? 'Choose level' : 'Waiting for player';
+      $('btnNetLeave').style.display = joined || this.peers.size ? '' : 'none';
+      $('btnNetNewCode').disabled = !!this.peers.size;
     },
 
     buildUI() {
@@ -1343,6 +1419,7 @@
         padBtn.onclick = () => {
           Audio.click();
           if (Game.paused) Game.togglePause();
+          this.releaseLocalInput();
           this.padView = true;
           this.syncBodyClasses();
         };
@@ -1357,30 +1434,23 @@
       ov.innerHTML = `
         <div class="card net-card">
           <h2 id="netTitleHeading" tabindex="-1" style="margin:0">📱 Two-Phone Co-op</h2>
-          <div class="net-visual-steps" aria-hidden="true">
-            <span class="net-step-pill">📱1 Host Code</span>
-            <span class="net-step-arrow">➔</span>
-            <span class="net-step-pill">📷 Scan / Type</span>
-            <span class="net-step-arrow">➔</span>
-            <span class="net-step-pill">🔥💧 Sync Play!</span>
-          </div>
-
-          <div class="net-role-tabs" role="tablist" aria-label="Choose Role">
-            <button type="button" class="net-role-tab active" data-tab="host">📡 Host · P1</button>
-            <button type="button" class="net-role-tab" data-tab="join">📲 Join · P2</button>
-            <button type="button" class="net-role-tab" data-tab="tv">🖥️ TV Pads</button>
+          <div class="net-visual-steps" id="netSteps">Share this code. Your partner chooses Join.</div>
+          <div class="net-role-tabs" role="group" aria-label="Room type">
+            <button type="button" class="net-role-tab active" data-tab="host">Host</button>
+            <button type="button" class="net-role-tab" data-tab="join">Join</button>
+            <button type="button" class="net-role-tab" data-tab="tv">TV + pads</button>
           </div>
 
           <div class="net-pane" id="netHostPane">
             <div class="net-code-row">
-              <div class="net-qr" id="netQrBox" aria-label="Room QR Code"></div>
+              <div class="net-qr" id="netQrBox" role="img" aria-label="Scan to join this room"></div>
               <div class="net-code-box">
                 <div class="net-code-label">Room Code</div>
                 <div class="net-code-val" id="netCodeVal">-----</div>
                 <div class="net-mini-btns">
                   <button type="button" class="net-mini-btn" id="btnNetShare">📤 Share</button>
-                  <button type="button" class="net-mini-btn" id="btnNetCopy">📋 Copy</button>
-                  <button type="button" class="net-mini-btn" id="btnNetNewCode" title="Generate new code">↻</button>
+                  <button type="button" class="net-mini-btn" id="btnNetCopy">Copy link</button>
+                  <button type="button" class="net-mini-btn" id="btnNetNewCode" aria-label="Generate new room code" title="Generate new code">↻</button>
                 </div>
               </div>
             </div>
@@ -1388,11 +1458,14 @@
           </div>
 
           <div class="net-pane hidden" id="netJoinPane">
-            <div class="net-join-visual" aria-hidden="true">📱1 <span>➔</span> 🔢 <span>➔</span> 📱2</div>
-            <input id="netRoomInput" class="net-join-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="12345" aria-label="5-digit room code" />
-            <div class="row" style="margin-top:2px;flex-wrap:nowrap">
-              <button type="button" class="btn small" id="btnNetJoin" style="flex:1;white-space:nowrap">🔗 Join Game</button>
-              <button type="button" class="btn ghost small" id="btnNetJoinPad" style="white-space:nowrap" title="Join as full-screen controller pad">🎮 Pad Only</button>
+            <div id="netJoined" class="hidden"></div>
+            <div id="netJoinForm">
+              <label class="net-code-label" for="netRoomInput">5-digit room code</label>
+              <input id="netRoomInput" class="net-join-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" enterkeyhint="go" placeholder="12345" aria-describedby="netStatus" />
+              <div class="row">
+                <button type="button" class="btn small" id="btnNetJoin">Join game</button>
+                <button type="button" class="btn ghost small" id="btnNetJoinPad" title="Use this phone as a controller">Pad only</button>
+              </div>
             </div>
           </div>
 
@@ -1424,11 +1497,12 @@
         pill.innerHTML = `
           <span class="net-hud-dot" id="netHudDot"></span>
           <span id="netHudText">#-----</span>
-          <button type="button" class="net-hud-btn" id="netHudPingBtn" title="Ping partner">📍</button>
+          <button type="button" class="net-hud-btn" id="netHudPingBtn" aria-label="Ping partner" title="Ping partner">📍</button>
           <div class="net-ping-pop hidden" id="netPingPop">
-            <button type="button" class="net-hud-btn" id="popPingHere">👋</button>
-            <button type="button" class="net-hud-btn" id="popPingSwitch">⚡</button>
-            <button type="button" class="net-hud-btn" id="popPingPoint">📍Map</button>
+            <button type="button" class="net-hud-btn" id="popPingGoal" title="Mark a remaining seal or your door">Goal</button>
+            <button type="button" class="net-hud-btn" id="popPingHere" aria-label="I am here" title="I am here">👋</button>
+            <button type="button" class="net-hud-btn" id="popPingSwitch" aria-label="Use the switch" title="Use the switch">⚡</button>
+            <button type="button" class="net-hud-btn" id="popPingPoint" aria-label="Point to the map" title="Point to the map">📍Map</button>
           </div>`;
         soloBadge.before(pill);
 
@@ -1450,6 +1524,10 @@
         <div class="nt-rocker" id="ntRocker">
           <div class="nt-btn" id="ntLeft">◀</div>
           <div class="nt-btn" id="ntRight">▶</div>
+        </div>
+        <div class="nt-actions">
+          <button type="button" class="net-mini-btn" id="ntPause" aria-label="Pause game">Pause</button>
+          <button type="button" class="net-mini-btn" id="ntGoal" title="Mark a remaining seal or your door">Ping goal</button>
         </div>
         <div class="nt-jump-wrap">
           <div class="nt-jump" id="ntJump">▲</div>
@@ -1481,7 +1559,7 @@
             <div class="gp-pings">
               <button type="button" class="net-mini-btn" data-callout="👋 Here!">👋 Here!</button>
               <button type="button" class="net-mini-btn" data-callout="⚡ Switch!">⚡ Switch!</button>
-              <button type="button" class="net-mini-btn" data-callout="🚪 Door!">🚪 Door!</button>
+              <button type="button" class="net-mini-btn" id="gpGoal" title="Mark a remaining seal or your door">Ping goal</button>
             </div>
           </div>
           <div class="gp-jump" id="gpJump">▲<span>JUMP</span></div>
@@ -1506,8 +1584,9 @@
           if (this.role === 'guest') this.flushGuestInput();
         }
       };
+      this.padResets.push(() => { activeId = null; });
       const release = e => {
-        if (activeId !== null && e && e.pointerId !== activeId) return;
+        if (activeId === null || e.pointerId !== activeId) return;
         activeId = null;
         this.vPad.l = false;
         this.vPad.r = false;
@@ -1517,6 +1596,7 @@
       };
       rockerEl.addEventListener('pointerdown', e => {
         e.preventDefault();
+        if (activeId !== null || !this.active || Game.state !== 'play' || Game.paused) return;
         Audio.init(); Audio.resume();
         activeId = e.pointerId;
         try { rockerEl.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1534,6 +1614,7 @@
       let activeId = null;
       btnEl.addEventListener('pointerdown', e => {
         e.preventDefault();
+        if (activeId !== null || !this.active || Game.state !== 'play' || Game.paused) return;
         Audio.init(); Audio.resume();
         activeId = e.pointerId;
         try { btnEl.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1545,8 +1626,9 @@
         }
         btnEl.classList.add('pressed');
       });
+      this.padResets.push(() => { activeId = null; });
       const release = e => {
-        if (activeId !== null && e && e.pointerId !== activeId) return;
+        if (activeId === null || e.pointerId !== activeId) return;
         activeId = null;
         this.vPad.j = false;
         btnEl.classList.remove('pressed');
@@ -1565,7 +1647,9 @@
           Audio.click();
           this.lobbyTab = t;
           if (t === 'join') {
+            if (this.hostLink?.ready) return;
             if (this.role === 'host' && this.peers.size === 0) this.disconnectAll(true);
+            this.mode = 'coop';
             this.setStatus('Enter the 5-digit Room Code from Phone 1', '');
             this.updateLobbyUI();
             setTimeout(() => $('netRoomInput')?.focus(), 40);
@@ -1608,8 +1692,23 @@
 
       $('btnNetJoin').onclick = () => { Audio.click(); this.joinRoom($('netRoomInput').value, false); };
       $('btnNetJoinPad').onclick = () => { Audio.click(); this.joinRoom($('netRoomInput').value, true); };
-      $('netRoomInput').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); this.joinRoom($('netRoomInput').value, this.mode === 'tv'); }
+      const input = $('netRoomInput');
+      input.addEventListener('paste', e => {
+        const raw = e.clipboardData?.getData('text')?.trim();
+        if (!raw) return;
+        // Extract the code only, never navigate to a pasted URL.
+        let value = raw.replace(/[\s-]/g, '');
+        try { value = new URL(raw).searchParams.get('room') || ''; } catch (_) {}
+        e.preventDefault();
+        input.value = /^\d{5}$/.test(value) ? value : '';
+        this.setStatus(input.value ? 'Code ready. Join the game or use this phone as a pad.' :
+          'Paste a five-digit room code or a game invite link.', input.value ? '' : 'warn');
+      });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing && !e.repeat) {
+          e.preventDefault();
+          this.joinRoom(input.value, false);
+        }
       });
 
       $('btnNetBack').onclick = () => {
@@ -1622,10 +1721,21 @@
           return;
         }
         this._returnFromOnline = null;
+        if (!this.peers.size && !this.hostLink?.ready) this.disconnectAll(true);
         this.showTitle();
       };
-      $('btnNetLeave').onclick = () => { Audio.click(); this.disconnectAll(false); };
-      $('btnNetGoMap').onclick = () => { Audio.click(); Game.toMap(); };
+      $('btnNetLeave').onclick = () => {
+        Audio.click();
+        this.lobbyTab = 'join';
+        this.disconnectAll(false);
+        this.setStatus('You left the room. Enter a code or choose Host.', '');
+      };
+      $('btnNetGoMap').onclick = () => {
+        if (this.role !== 'host' || !this.peers.size) return;
+        this._returnFromOnline = null;
+        Audio.click();
+        Game.toMap();
+      };
 
       // Compact Top-Right Ping Popover (never blocks playfield!)
       const closePop = () => {
@@ -1650,11 +1760,15 @@
         if (this.pingArmed) UI.toast('Tap anywhere on map to ping!', 1500);
       };
 
-      const setPadMode = on => {
-        this.padView = on;
+      $('gpViewBtn').onclick = () => {
+        this.releaseLocalInput();
+        if (this.role === 'guest') {
+          this.flushGuestInput();
+          this.awaitingWorld = true;
+        }
+        this.padView = false;
         this.syncBodyClasses();
       };
-      $('gpViewBtn').onclick = () => setPadMode(false);
 
       const reqPause = () => {
         if (this.role === 'guest') this.request('pause');
@@ -1665,6 +1779,9 @@
         else if (Game.level) Game.startLevel(Game.current, true, Game.level.deaths);
       };
       $('gpPauseBtn').onclick = reqPause;
+      $('ntPause').onclick = reqPause;
+      $('ntGoal').onclick = $('gpGoal').onclick = () => this.markObjective();
+      $('popPingGoal').onclick = () => { closePop(); this.markObjective(); };
       $('gpRestartBtn').onclick = reqRestart;
       $('gpNextBtn').onclick = () => {
         if (this.role === 'guest') this.request('next');
@@ -1692,14 +1809,22 @@
         if (this.role === 'guest') this.flushGuestInput();
       };
       fp.addEventListener('pointerdown', e => {
-        e.preventDefault(); fpId = e.pointerId;
+        e.preventDefault();
+        if (fpId !== null || Game.state !== 'play' || Game.paused) return;
+        fpId = e.pointerId;
         try { fp.setPointerCapture(e.pointerId); } catch (_) {}
         steerFairy(e);
       });
       fp.addEventListener('pointermove', e => { if (e.pointerId === fpId) steerFairy(e); });
-      const endFp = () => { fpId = null; Game.fairyDrag = null; };
+      this.padResets.push(() => { fpId = null; });
+      const endFp = e => {
+        if (fpId !== e.pointerId) return;
+        fpId = null;
+        Game.fairyDrag = null;
+      };
       fp.addEventListener('pointerup', endFp);
       fp.addEventListener('pointercancel', endFp);
+      fp.addEventListener('lostpointercapture', endFp);
 
       // Canvas tap-to-ping (capture phase when armed, or double-click/Alt+click on desktop)
       const gameCanvas = $('game');
@@ -1728,7 +1853,28 @@
         }
       };
       window.addEventListener('blur', release);
+      window.addEventListener('pagehide', release);
+      window.addEventListener('orientationchange', release);
+      window.screen?.orientation?.addEventListener?.('change', release);
       document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
+
+      const fit = Game.fit;
+      Game.fit = function () {
+        fit.call(this);
+        if (!NetCoop.active || NetCoop.padView || (NetCoop.role === 'host' && NetCoop.mode === 'tv') ||
+            this.state !== 'play' || this.paused || !(window.innerWidth > window.innerHeight) ||
+            (window.innerWidth > 960 && !matchMedia('(pointer:coarse)').matches)) return;
+        // Keep the whole floor and both exit doors above the two touch targets.
+        const buttons = document.querySelector('#netTouch.playing .nt-jump');
+        if (!buttons) return;
+        const bottom = Math.min(buttons.getBoundingClientRect().top,
+          $('ntRocker').getBoundingClientRect().top) - 4;
+        const visible = Math.max(1, Math.min(window.innerHeight, bottom));
+        const sx = Math.min(window.innerWidth / W, visible / H * 1.4);
+        const sy = Math.min(visible / H, sx);
+        $('stage').style.transform = 'translateY(' + (visible - window.innerHeight) / 2 +
+          'px) scale(' + sx + ',' + sy + ')';
+      };
 
       // 2. Player.prototype.controls
       const origControls = Player.prototype.controls;
@@ -1801,9 +1947,8 @@
           NetCoop.toggleFullscreen(true);
         }
         if (NetCoop.active && NetCoop.role === 'host') {
-          const sd = Save.seasonData(this.season);
           NetCoop.broadcastCtrl({
-            t: 'nav', k: 'start', season: this.season, unlocked: sd.unlocked || 1,
+            t: 'nav', k: 'start', season: this.season,
             i, restart: !!isRestart, deaths: deaths || 0, round: NetCoop.round
           });
         }
@@ -1819,8 +1964,7 @@
         }
         origToMap.call(this);
         if (NetCoop.active && NetCoop.role === 'host') {
-          const sd = Save.seasonData(this.season);
-          NetCoop.broadcastCtrl({ t: 'nav', k: 'map', season: this.season, unlocked: sd.unlocked || 1, round: NetCoop.round });
+          NetCoop.broadcastCtrl({ t: 'nav', k: 'map', season: this.season, round: NetCoop.round });
         }
         NetCoop.syncBodyClasses();
         NetCoop.updateHudPill();
@@ -1834,25 +1978,26 @@
         }
         origSetSeason.call(this, s);
         if (NetCoop.active && NetCoop.role === 'host') {
-          const sd = Save.seasonData(this.season);
-          NetCoop.broadcastCtrl({ t: 'nav', k: 'season', season: this.season, unlocked: sd.unlocked || 1, round: NetCoop.round });
+          NetCoop.broadcastCtrl({ t: 'nav', k: 'season', season: this.season, round: NetCoop.round });
         }
       };
 
       const origTogglePause = Game.togglePause;
       Game.togglePause = function () {
+        if (this.state !== 'play') return;
         if (NetCoop.active && NetCoop.role === 'guest' && !NetCoop._applyingHost) {
           NetCoop.request('pause');
           return;
         }
         origTogglePause.call(this);
-        if (NetCoop.active && this.paused) NetCoop.releaseLocalInput();
-        if (NetCoop.active && NetCoop.role === 'host') {
-          for (const input of Object.values(NetCoop.remoteInputs)) {
-            input.l = input.r = input.j = 0;
-            input.lastSeq = input.jSeq;
-          }
-          NetCoop.broadcastCtrl({ t: 'nav', k: 'pause', paused: this.paused, round: NetCoop.round });
+        if (NetCoop.active) NetCoop.resetInputs();
+        if (NetCoop.role === 'host') {
+          // A fast channel packet from before a pause can arrive after resume.
+          // Keep this separate from hero assignments: older clients only
+          // understand assignment changes when the players swap heroes.
+          NetCoop.pauseEpoch++;
+          NetCoop.broadcastCtrl({ t: 'nav', k: 'pause', paused: this.paused,
+            round: NetCoop.round, pauseEpoch: NetCoop.pauseEpoch });
         }
         NetCoop.syncBodyClasses();
       };
@@ -1898,6 +2043,16 @@
         const dt = Math.min(0.1, (now - (this._netLast || now)) / 1000);
         this._netLast = now;
         NetCoop.tickNetwork(now, dt);
+        if (NetCoop.role === 'guest' && NetCoop.padView && Game.state === 'play' &&
+            typeof window.requestAnimationFrame === 'function') {
+          // A controller already has authoritative HUD updates and no visible world.
+          // Don't simulate or paint a second, unseen game behind its buttons.
+          this.last = now;
+          this.acc = 0;
+          Input.flush();
+          window.requestAnimationFrame(t => this.loop(t));
+          return;
+        }
         origLoop.call(this, now);
       };
 

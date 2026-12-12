@@ -156,7 +156,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Cargo Current', par: 55,
-  hint: 'Push the crate into the coral stream so it rides across and drops onto the reef button, raising the bridge over the lagoon!',
+  hint: 'Fire Jay walks left through the red switch. Let the current carry the crate onto the plate, then use the spring for the two high gems.',
   map: [
 '################################',
 '#..............................#',
@@ -176,13 +176,13 @@ const SEASON3_LEVELS = [
 '#......##############..........#',
 '#..............................#',
 '#..............................#',
-'#.F.W......~~~~~~.........f.w..#',
+'#.F..W.....~~~~~~.........f.w..#',
 '################################'],
   ents: [
     { t: 'box', x: 8, y: 14 },
     { t: 'spring', x: 4, y: 18, power: 780 },
-    { t: 'current', x: 7, y: 11, w: 14, h: 4, fx: 165, fy: 0, id: 'RV6', rev: true },
-    { t: 'lever', x: 1, y: 18, id: 'RV6' },
+    { t: 'current', x: 7, y: 11, w: 14, h: 4, fx: 165, fy: 0, id: 'RV6' },
+    { t: 'lever', x: 1, y: 18, id: 'RV6', only: 'fire', flip: true },
     { t: 'button', x: 21, y: 18, id: 'G6' },
     { t: 'plat', id: 'G6', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 11 } },
     { t: 'bridge', x: 11, y: 17, w: 6, id: 'G6' }
@@ -254,7 +254,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Phase Ladder', par: 60,
-  hint: 'Flip the Sun/Moon switches so Fire climbs the left shaft and Water climbs the right shaft to unlock the twin-orb sanctum gate!',
+  hint: 'Fire climbs to the left rest. Water walks through the blue lever and climbs to the right rest. Fire goes left through the high switch to the red door, giving Water a final blue step.',
   map: [
 '################################',
 '#..............................#',
@@ -265,30 +265,30 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#.....r..................b.....#',
+'#..f..r..................b.....#',
 '#..####.................#####..#',
 '#..............................#',
 '#..............................#',
 '#.........##......##...........#',
 '#..............................#',
+'#....................b.........#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
-'#.F.W..r...............b..f.w..#',
+'#.F.W..r....................w..#',
 '################################'],
   ents: [
-    { t: 'lever', x: 15, y: 18, id: 'P9' },
+    { t: 'lever', x: 15, y: 18, id: 'P9', only: 'water' },
     { t: 'phase', x: 6, y: 16, w: 4, h: 1, id: 'P9', state: 0 },
     { t: 'phase', x: 20, y: 16, w: 4, h: 1, id: 'P9', state: 1 },
     { t: 'phase', x: 7, y: 12, w: 3, h: 1, id: 'P9', state: 1 },
-    { t: 'phase', x: 21, y: 12, w: 3, h: 1, id: 'P9', state: 0 },
-    { t: 'lever', x: 4, y: 9, id: 'G9A', only: 'fire' },
+    { t: 'phase', x: 22, y: 12, w: 2, h: 1, id: 'G9A', state: 1 },
+    { t: 'lever', x: 5, y: 9, id: 'G9A', only: 'fire', flip: true },
     { t: 'lever', x: 27, y: 9, id: 'G9B', only: 'water' },
     { t: 'plat', id: 'G9A&G9B', x: 24, y: 15, w: 1, h: 4, to: { x: 24, y: 19 } }
   ] },
 
 { name: 'Ceiling Delivery', par: 60,
-  hint: 'Gravity pads work on crates too! Push the crate onto the Gravity Pad so it falls UP onto the ceiling pressure plate, opening the vault!',
+  hint: 'Water holds the blue plate. Fire pushes the crate onto the gravity pad. Once it sticks to the ceiling switch, both heroes can use the updraft.',
   map: [
 '################################',
 '#..............................#',
@@ -311,8 +311,9 @@ const SEASON3_LEVELS = [
 '#.F.W...r.............b...f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 6, y: 18, id: 'Lift10', only: 'water' },
     { t: 'box', x: 9, y: 18 },
-    { t: 'gpad', x: 14, y: 18, dir: -1 },
+    { t: 'gpad', x: 14, y: 18, dir: -1, id: 'Lift10|CD10' },
     { t: 'gpad', x: 21, y: 12, dir: 1, ceil: true },
     { t: 'button', x: 14, y: 12, id: 'CD10', ceil: true },
     { t: 'current', x: 11, y: 13, w: 7, h: 6, fx: 0, fy: -260, id: 'CD10' },
@@ -420,7 +421,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Sunken Sluice', par: 70,
-  hint: 'Ride the side currents up to both sanctum balconies and flip both elemental levers to open the twin-orb reef gate!',
+  hint: 'Fire takes the left updraft, lights the balcony lever and waits on the red plate in the middle. Water can now ride the far updraft to the second lever.',
   map: [
 '################################',
 '#..............................#',
@@ -440,13 +441,14 @@ const SEASON3_LEVELS = [
 '#...........r......b...........#',
 '#.........###########..........#',
 '#..............................#',
-'#.F.W...LLL..........~~~..f.w..#',
+'#...F.W.LLL..........~~~..f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 13, y: 15, id: 'Anchor14', only: 'fire' },
     { t: 'barrier', x: 7, y: 16, w: 1, h: 3, elem: 'fire' },
     { t: 'barrier', x: 19, y: 16, w: 1, h: 3, elem: 'water' },
     { t: 'current', x: 1, y: 11, w: 3, h: 7, fx: 0, fy: -310 },
-    { t: 'current', x: 19, y: 11, w: 3, h: 8, fx: 0, fy: -310 },
+    { t: 'current', x: 19, y: 11, w: 3, h: 8, fx: 0, fy: -310, id: 'L14A&Anchor14|L14B' },
     { t: 'lever', x: 7, y: 11, id: 'L14A', only: 'fire' },
     { t: 'lever', x: 25, y: 11, id: 'L14B', only: 'water' },
     { t: 'plat', id: 'L14A&L14B', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } },
@@ -454,7 +456,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Abyssal Arch', par: 85,
-  hint: 'Coral Abyss Finale! Ride the reef updraft, walk the upper ceiling to arm the coral cannon, blast to the White Crystal, and unseal both doors!',
+  hint: 'Take the white seals on the reef and the middle ledge. Fire holds the ceiling switch while Water springs to the right balcony and launches to the crown.',
   map: [
 '################################',
 '#..............................#',
@@ -464,17 +466,17 @@ const SEASON3_LEVELS = [
 '#.......############...........#',
 '#..............................#',
 '#..............................#',
-'#......r................b......#',
+'#......r*...............b......#',
 '#...######............######...#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#...........r......b...........#',
+'#...........r......b*..........#',
 '#.........###########..........#',
 '#..............................#',
 '#..............................#',
-'#.F.W...LLL...~~~~...~~~..f.w..#',
+'#...F.W.LLL...~~~~...~~~..f.w..#',
 '################################'],
   ents: [
     { t: 'current', x: 1, y: 8, w: 3, h: 11, fx: 0, fy: -310 },
@@ -489,7 +491,7 @@ const SEASON3_LEVELS = [
 
 // ======================= REALM II: THE MAGMA CALDERA (16-30) =======================
 { name: 'Thermal Draft', par: 50,
-  hint: 'Fire Jay wades through the magma lake to trigger the thermal vents, lifting Water Jac across the caldera on a glowing air stream!',
+  hint: 'Fire holds the plate in the lava. Water walks into the updraft and rides the jet to the blue lever to let Fire out.',
   map: [
 '################################',
 '#..............................#',
@@ -512,13 +514,15 @@ const SEASON3_LEVELS = [
 '#.F.W..LLLLLLLLLLLLLLLL...f.w..#',
 '################################'],
   ents: [
-    { t: 'lever', x: 15, y: 18, id: 'TH16', only: 'fire' },
+    { t: 'lever', x: 27, y: 18, id: 'Escape16', only: 'water' },
+    { t: 'barrier', x: 25, y: 14, w: 1, h: 5, id: 'Escape16', elem: 'water', flip: true },
+    { t: 'button', x: 15, y: 18, id: 'TH16', only: 'fire' },
     { t: 'current', x: 5, y: 12, w: 3, h: 7, fx: 0, fy: -310, id: 'TH16' },
     { t: 'current', x: 7, y: 11, w: 18, h: 4, fx: 220, fy: -40, id: 'TH16' }
   ] },
 
 { name: 'Obsidian Cannon', par: 55,
-  hint: 'Mid-air cannon chain! Water Jac flips the lower valve to arm the floating mid-air cannon, blasting Fire Jay cleanly across the whole cavern!',
+  hint: 'Water swims to the blue plate under the far ledge. Hold it until Fire has taken both launchers and opened the exit from above.',
   map: [
 '################################',
 '#..............................#',
@@ -541,15 +545,15 @@ const SEASON3_LEVELS = [
 '#.F.W..~~~~~~~~~~~~~~~~...f.w..#',
 '################################'],
   ents: [
-    { t: 'lever', x: 21, y: 18, id: 'C17B', only: 'water' },
-    { t: 'cannon', x: 5, y: 18, vx: 380, vy: -880, only: 'fire' },
+    { t: 'button', x: 21, y: 18, id: 'C17B', only: 'water' },
+    { t: 'cannon', x: 5, y: 18, id: 'C17B', vx: 380, vy: -880, only: 'fire' },
     { t: 'cannon', x: 14, y: 11, vx: 450, vy: -640, id: 'C17B', only: 'fire' },
     { t: 'lever', x: 25, y: 11, id: 'G17', only: 'fire' },
     { t: 'plat', id: 'G17', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
 { name: 'Basalt Phase', par: 60,
-  hint: 'Hit the timer rune to solidify the Indigo Moon basalt spans over magma — race across before the rune drains!',
+  hint: 'Fire touches the rune then waits on the magma plate. Water jumps across both blue spans. If the rune fades, Fire can lock the second span with the lever in the lake.',
   map: [
 '################################',
 '#..............................#',
@@ -572,15 +576,16 @@ const SEASON3_LEVELS = [
 '#.F.W....LLLLLLLLLLLLLL...f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 11, y: 18, id: 'Catch18', only: 'fire' },
     { t: 'timer', x: 7, y: 18, id: 'TM18', dur: 6, only: 'fire' },
     { t: 'phase', x: 9, y: 16, w: 6, h: 1, id: 'TM18', state: 1 },
-    { t: 'phase', x: 16, y: 16, w: 7, h: 1, id: 'TM18', state: 1 },
+    { t: 'phase', x: 16, y: 16, w: 7, h: 1, id: 'TM18&Catch18|G18', state: 1 },
     { t: 'lever', x: 15, y: 18, id: 'G18', only: 'fire' },
     { t: 'plat', id: 'G18', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
 { name: 'Magma Shield', par: 65,
-  hint: 'Pass your matching forcefield, push the crate through the Amber Cargo Barrier, and unlock the twin basalt vault!',
+  hint: 'Push the crate through the gold field to form the bridge. Use the left spring and cross above the lava. Fire and Water must each unlock a balcony.',
   map: [
 '################################',
 '#..............................#',
@@ -595,7 +600,7 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#........r............b........#',
+'#........r............b*.......#',
 '#.....#####..........#####.....#',
 '#..............................#',
 '#..............................#',
@@ -616,7 +621,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Volcanic Inversion', par: 60,
-  hint: 'Water Jac flips onto the cool obsidian ceiling above the magma lake to pull the roof switch and lower the caldera gate!',
+  hint: 'Water flips the ceiling switch over the lava.',
   map: [
 '################################',
 '#..............................#',
@@ -646,7 +651,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Ash Conveyor', par: 65,
-  hint: 'Reverse the volcanic conveyor belt to feed the crate through the Amber Barrier into the obsidian cannon, launching it onto the high switch!',
+  hint: 'Fire holds the red plate by the belt. Water walks left through the blue lever. Wait until the crate lands on the far switch before crossing.',
   map: [
 '################################',
 '#..............................#',
@@ -669,10 +674,12 @@ const SEASON3_LEVELS = [
 '#.F.W.....GGGGGGGGGG......f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 3, y: 18, id: 'Ready21', only: 'fire' },
     { t: 'box', x: 6, y: 18 },
-    { t: 'belt', x: 5, y: 19, w: 4, dir: -1, speed: 70, id: 'BL21' },
+    { t: 'belt', x: 5, y: 19, w: 4, dir: 1, speed: 70 },
     { t: 'lever', x: 1, y: 18, id: 'BL21', only: 'water', flip: true },
     { t: 'barrier', x: 7, y: 16, w: 1, h: 3, elem: 'box' },
+    { t: 'barrier', x: 8, y: 16, w: 1, h: 3, elem: 'solid', id: 'BL21&Ready21', flip: true },
     { t: 'cannon', x: 9, y: 18, vx: 520, vy: -930, id: 'BL21' },
     { t: 'button', x: 21, y: 11, id: 'BR21' },
     { t: 'bridge', x: 10, y: 18, w: 10, id: 'BR21' },
@@ -703,7 +710,7 @@ const SEASON3_LEVELS = [
 '#.F.W...LLLLLLLLLLLLLLLL..f.w..#',
 '################################'],
   ents: [
-    { t: 'current', x: 1, y: 11, w: 3, h: 8, fx: 0, fy: -310 },
+    { t: 'current', x: 1, y: 11, w: 3, h: 8, fx: 0, fy: -310, id: 'CF22|G22' },
     { t: 'current', x: 7, y: 8, w: 17, h: 4, fx: -220, fy: -40, id: 'CF22', rev: true },
     { t: 'lever', x: 14, y: 18, id: 'CF22', only: 'fire' },
     { t: 'lever', x: 26, y: 11, id: 'G22', only: 'water' },
@@ -711,7 +718,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Pyro Launch', par: 70,
-  hint: 'Fire and Water each fire from their own elemental cannon onto opposite upper towers to unlock the dual-lock caldera vault!',
+  hint: 'Fire launches onto the right tower and holds its plate. Water takes the other launcher, then walks right through the blue lever to build a high return bridge. Drop beyond the lava.',
   map: [
 '################################',
 '#..............................#',
@@ -722,7 +729,7 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#...b....................r.....#',
+'#...b......*.............r.....#',
 '#.####.................######..#',
 '#..............................#',
 '#..............................#',
@@ -734,15 +741,17 @@ const SEASON3_LEVELS = [
 '#.F.W....LLL......~~~.....f.w..#',
 '################################'],
   ents: [
+    { t: 'bridge', x: 6, y: 10, w: 8, id: 'PL23F&PL23W' },
+    { t: 'button', x: 27, y: 9, id: 'Relay23', only: 'fire' },
     { t: 'cannon', x: 14, y: 18, vx: 460, vy: -1020, only: 'fire' },
-    { t: 'cannon', x: 8, y: 18, vx: -170, vy: -1160, only: 'water' },
-    { t: 'lever', x: 4, y: 9, id: 'PL23W', only: 'water', flip: true },
+    { t: 'cannon', x: 8, y: 18, id: 'PL23F&Relay23', vx: -170, vy: -1160, only: 'water' },
+    { t: 'lever', x: 4, y: 9, id: 'PL23W', only: 'water' },
     { t: 'lever', x: 26, y: 9, id: 'PL23F', only: 'fire' },
     { t: 'plat', id: 'PL23F&PL23W', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
 { name: 'Upside-Down Crate', par: 70,
-  hint: 'Invert the crate on the Gravity Pad so it floats into the CEILING jet stream, gliding right onto the overhead vault switch!',
+  hint: 'Send the crate up into the ceiling wind.',
   map: [
 '################################',
 '#..............................#',
@@ -806,7 +815,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Thermal Vault', par: 75,
-  hint: 'Push the crate into the thermal updraft so it rises straight into the floating obsidian cannon and blasts onto the vault button!',
+  hint: 'Water powers the updraft while Fire feeds the crate. Turn the draft off to cross the bridge. Fire holds the plate at the red door so Water can spring left to the high exit.',
   map: [
 '################################',
 '#..............................#',
@@ -818,7 +827,7 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#......................#.......#',
-'#......................#.......#',
+'#......................#w.*....#',
 '#...................#######....#',
 '#..............................#',
 '#..............................#',
@@ -826,9 +835,11 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#...........r....b.............#',
-'#.F.W.....GGGGGGGGGG......f.w..#',
+'#.F.W.....GGGGGGGGGG......f....#',
 '################################'],
   ents: [
+    { t: 'button', x: 27, y: 18, id: 'Spring26', only: 'fire' },
+    { t: 'spring', x: 29, y: 18, power: 1010, only: 'water', id: 'BR26&Spring26' },
     { t: 'box', x: 6, y: 18 },
     { t: 'current', x: 7, y: 11, w: 2, h: 8, fx: 0, fy: -300, id: 'TV26' },
     { t: 'lever', x: 1, y: 18, id: 'TV26', only: 'water', flip: true },
@@ -839,7 +850,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Obsidian Lock', par: 75,
-  hint: 'Stand on the ceiling switch directly ABOVE your partner on the floor switch! Hold both together to unseal the twin-orb gate.',
+  hint: 'Fire waits on the first ceiling plate to lift the red field. Water passes both fields and lights the blue lever. Now Fire can work the red lever and finish the crossing.',
   map: [
 '################################',
 '#..............................#',
@@ -853,7 +864,7 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#.....#####################....#',
-'#...........r....b.............#',
+'#...........r....b...*.........#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
@@ -862,6 +873,9 @@ const SEASON3_LEVELS = [
 '#.F.W...LLL.......~~~.....f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 9, y: 12, id: 'Belay27', only: 'fire', ceil: true },
+    { t: 'barrier', x: 11, y: 12, w: 1, h: 5, elem: 'fire', id: 'Belay27|OL27B', flip: true },
+    { t: 'barrier', x: 16, y: 12, w: 1, h: 5, elem: 'water', id: 'OL27B', flip: true },
     { t: 'gpad', x: 6, y: 18, dir: -1 },
     { t: 'gpad', x: 23, y: 12, dir: 1, ceil: true },
     { t: 'lever', x: 14, y: 12, id: 'OL27A', ceil: true, only: 'fire' },
@@ -870,7 +884,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Ember Slingshot', par: 75,
-  hint: 'Bounce off the steam spring straight into the floating volcanic cannon to launch onto the high caldera perch!',
+  hint: 'Fire arms the cannon. Water springs into it and takes the high lever.',
   map: [
 '################################',
 '#..............................#',
@@ -901,7 +915,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Lava Labyrinth', par: 85,
-  hint: 'Portal between caldera tiers, slip through elemental forcefields, and reverse the jet stream to reunite at the doors!',
+  hint: 'Fire rides the portal and activates the jet. Water rides it too, then goes left from the far lever to light the lower blue switch. Jump over it on the way out.',
   map: [
 '################################',
 '#..............................#',
@@ -924,16 +938,17 @@ const SEASON3_LEVELS = [
 '#.F.W...LLL..........~~~..f.w..#',
 '################################'],
   ents: [
+    { t: 'lever', x: 15, y: 14, id: 'Meet29', only: 'water', flip: true },
     { t: 'portal', a: { x: 6, y: 18 }, b: { x: 5, y: 7 } },
     { t: 'barrier', x: 7, y: 16, w: 1, h: 3, elem: 'fire' },
-    { t: 'lever', x: 8, y: 7, id: 'LL29A', only: 'fire' },
+    { t: 'lever', x: 8, y: 8, id: 'LL29A', only: 'fire' },
     { t: 'current', x: 10, y: 5, w: 13, h: 3, fx: 250, fy: -40, id: 'LL29A' },
-    { t: 'lever', x: 24, y: 9, id: 'LL29B', only: 'water', flip: true },
-    { t: 'plat', id: 'LL29A&LL29B', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
+    { t: 'lever', x: 24, y: 10, id: 'LL29B', only: 'water', flip: true },
+    { t: 'plat', id: 'LL29A&LL29B&Meet29', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
 { name: 'Caldera Crown', par: 105,
-  hint: 'Magma Caldera Finale! Ride the thermal draft, flip onto the obsidian ceiling, fire the crown cannon to the White Crystal, and unlock the dual vault!',
+  hint: 'Water takes the ceiling key, then holds the blue plate on the central ledge. Fire can now use the right launcher to collect the crown before the pair meets at the doors.',
   map: [
 '################################',
 '#..............................#',
@@ -953,15 +968,16 @@ const SEASON3_LEVELS = [
 '#.........###########..........#',
 '#..............................#',
 '#..............................#',
-'#.F.W...LLL...~~~~...LLL..f.w..#',
+'#...F.W.LLL...~~~~...LLL..f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 19, y: 14, id: 'Anchor30', only: 'water' },
     { t: 'current', x: 1, y: 8, w: 2, h: 11, fx: 0, fy: -310 },
     { t: 'gpad', x: 8, y: 8, dir: -1, only: 'water' },
     { t: 'gpad', x: 18, y: 5, dir: 1, ceil: true },
     { t: 'lever', x: 15, y: 5, id: 'CN30', ceil: true, only: 'water' },
     { t: 'cannon', x: 9, y: 8, vx: 820, vy: -470, id: 'CN30', only: 'fire' },
-    { t: 'cannon', x: 25, y: 8, vx: -420, vy: -860, id: 'CN30' },
+    { t: 'cannon', x: 25, y: 8, vx: -420, vy: -860, id: 'CN30&Anchor30' },
     { t: 'lever', x: 23, y: 8, id: 'G30A', only: 'fire' },
     { t: 'lever', x: 18, y: 14, id: 'G30B', only: 'water' },
     { t: 'plat', id: 'G30A&G30B', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
@@ -969,7 +985,7 @@ const SEASON3_LEVELS = [
 
 // ======================= REALM III: THE GRAVITY SPIRE (31-45) =======================
 { name: 'Zero-G Atrium', par: 65,
-  hint: 'Welcome to the Gravity Spire! Both heroes invert to the ceiling, pass matching elemental barriers overhead, and drop down to the exits.',
+  hint: 'Turn both ceiling levers. Fire leads, then Water.',
   map: [
 '################################',
 '#..............................#',
@@ -1002,7 +1018,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Inverted Portal', par: 70,
-  hint: 'Walk upside-down along the spire ceiling straight into the amethyst portal, then flip gravity upright on the high balcony!',
+  hint: 'Take the inverted portal. Water runs through the blue lever and holds the balcony plate. Fire jumps left over the portal and crosses the bridge through the red lever. Water drops to the low exit.',
   map: [
 '################################',
 '#..............................#',
@@ -1010,8 +1026,8 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#....................r....b....#',
-'#..................#########...#',
+'#..f...*.............r....b....#',
+'#.#######..........#########...#',
 '#..............................#',
 '#..............................#',
 '#..............................#',
@@ -1022,19 +1038,22 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#.F.W....GGGGGGGGGGGGGG...f.w..#',
+'#.F.W....GGGGGGGGGGGGGG.....w..#',
 '################################'],
   ents: [
+    { t: 'barrier', x: 6, y: 1, w: 1, h: 6, elem: 'solid', id: 'IP32A&IP32B', flip: true },
+    { t: 'button', x: 26, y: 6, id: 'Post32', only: 'water' },
+    { t: 'bridge', x: 9, y: 7, w: 10, id: 'Post32' },
     { t: 'gpad', x: 6, y: 18, dir: -1 },
     { t: 'portal', a: { x: 17, y: 13 }, b: { x: 20, y: 6 } },
     { t: 'gpad', x: 22, y: 1, dir: 1, ceil: true },
-    { t: 'lever', x: 22, y: 6, id: 'IP32A', only: 'fire' },
+    { t: 'lever', x: 8, y: 6, id: 'IP32A', only: 'fire', flip: true },
     { t: 'lever', x: 25, y: 6, id: 'IP32B', only: 'water' },
     { t: 'plat', id: 'IP32A&IP32B', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
 { name: 'Gravity Bridge', par: 70,
-  hint: 'Hard-light bridges work as CEILING walkways too! Water holds the floor switch so Fire can walk upside-down under the glowing span.',
+  hint: 'Water holds the floor switch. Fire crosses under the bridge.',
   map: [
 '################################',
 '#..............................#',
@@ -1066,7 +1085,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Ceiling Mirror', par: 75,
-  hint: 'Invert the Mirror Crate so it floats UP to the ceiling, bouncing the overhead sunbeam straight into the spire sensor!',
+  hint: 'Raise the mirror crate to turn the beam. Jump over the pad.',
   map: [
 '################################',
 '#..............................#',
@@ -1099,7 +1118,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Phase Gravity', par: 75,
-  hint: 'Sun & Moon blocks serve as BOTH floors and ceilings! Water walks upside-down beneath them while Fire crosses above!',
+  hint: 'Water waits beneath the central stone as Fire changes phase from the lava. Once Water flips the ceiling key, Fire returns left to the spring. Water stands at the blue door to restore the Moon span.',
   map: [
 '################################',
 '#..............................#',
@@ -1122,18 +1141,19 @@ const SEASON3_LEVELS = [
 '#.F.W..LLLLLLLLLLLLLLLL...f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 28, y: 18, id: 'Moon35', only: 'water' },
     { t: 'gpad', x: 5, y: 18, dir: -1, only: 'water' },
     { t: 'gpad', x: 26, y: 13, dir: 1, ceil: true },
     { t: 'lever', x: 15, y: 18, id: 'PG35', only: 'fire' },
     { t: 'phase', x: 9, y: 12, w: 5, h: 1, id: 'PG35', state: 0 },
-    { t: 'phase', x: 16, y: 12, w: 8, h: 1, id: 'PG35', state: 1 },
-    { t: 'spring', x: 1, y: 18, power: 980, only: 'fire' },
+    { t: 'phase', x: 16, y: 12, w: 8, h: 1, id: 'PG35|Moon35', state: 1 },
+    { t: 'spring', x: 1, y: 18, power: 980, only: 'fire', id: 'G35' },
     { t: 'lever', x: 24, y: 13, id: 'G35', ceil: true, only: 'water' },
     { t: 'plat', id: 'G35', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
 { name: 'Spire Slingshot', par: 75,
-  hint: 'Blast out of the spire cannon straight into the CEILING Gravity Pad to catch the roof above the goo chasm!',
+  hint: 'Water holds the launch plate. Fire takes the ceiling lever to keep the cannon on.',
   map: [
 '################################',
 '#..............................#',
@@ -1156,7 +1176,8 @@ const SEASON3_LEVELS = [
 '#.F.W....GGGGGGGGGGGGGG...f.w..#',
 '################################'],
   ents: [
-    { t: 'cannon', x: 6, y: 18, vx: 320, vy: -1020 },
+    { t: 'button', x: 3, y: 18, id: 'Launch36', only: 'water' },
+    { t: 'cannon', x: 6, y: 18, id: 'Launch36|SS36A', vx: 320, vy: -1020 },
     { t: 'gpad', x: 12, y: 9, dir: -1, ceil: true },
     { t: 'gpad', x: 13, y: 9, dir: -1, ceil: true },
     { t: 'gpad', x: 25, y: 9, dir: 1, ceil: true },
@@ -1166,7 +1187,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Twin Ceilings', par: 80,
-  hint: 'Two stacked zero-G decks! Fire strolls the upper roof while Water walks the lower ceiling to flip paired locks.',
+  hint: 'Water takes the low ceiling and holds the first plate. Fire works the upper lever. Water moves to the second plate, letting Fire reach the far latch. The lower lane opens last.',
   map: [
 '################################',
 '#..............................#',
@@ -1189,6 +1210,13 @@ const SEASON3_LEVELS = [
 '#.F.W....GGGGGGGGGGGGGG...f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 9, y: 13, ceil: true, only: 'water', id: 'North37' },
+    { t: 'barrier', x: 11, y: 7, w: 1, h: 5, id: 'North37|TC37A', elem: 'solid', flip: true },
+    { t: 'barrier', x: 11, y: 13, w: 1, h: 6, id: 'TC37A', elem: 'solid', flip: true },
+    { t: 'button', x: 20, y: 13, ceil: true, only: 'water', id: 'South37' },
+    { t: 'barrier', x: 21, y: 7, w: 1, h: 5, id: 'South37|West37', elem: 'solid', flip: true },
+    { t: 'lever', x: 23, y: 7, id: 'West37', ceil: true, only: 'fire' },
+    { t: 'barrier', x: 22, y: 13, w: 1, h: 6, id: 'West37', elem: 'solid', flip: true },
     { t: 'gpad', x: 6, y: 18, dir: -1, only: 'water' },
     { t: 'gpad', x: 24, y: 13, dir: 1, ceil: true },
     { t: 'portal', a: { x: 3, y: 18 }, b: { x: 7, y: 11 } },
@@ -1233,7 +1261,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Orbital Relay', par: 85,
-  hint: 'Loop around the Gravity Spire! Ride the orbital jet stream, portal through to the upper deck, and invert across the ceiling!',
+  hint: 'Keep Water on the blue plate when Fire enters the portal. Fire inverts and rides the current, then works the far red lever to hold the orbital track for Water.',
   map: [
 '################################',
 '#..............................#',
@@ -1256,9 +1284,11 @@ const SEASON3_LEVELS = [
 '#.F.W....GGGGGGGGGGGGGG...f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 3, y: 18, id: 'Orbit39', only: 'water' },
+    { t: 'barrier', x: 11, y: 6, w: 1, h: 5, id: 'Orbit39|OR39A', elem: 'solid', flip: true },
     { t: 'portal', a: { x: 6, y: 18 }, b: { x: 5, y: 10 } },
     { t: 'gpad', x: 7, y: 10, dir: -1 },
-    { t: 'current', x: 8, y: 6, w: 18, h: 3, fx: 200, fy: 0 },
+    { t: 'current', x: 8, y: 6, w: 18, h: 3, fx: 200, fy: 0, id: 'Orbit39|OR39A' },
     { t: 'gpad', x: 26, y: 6, dir: 1, ceil: true },
     { t: 'lever', x: 26, y: 10, id: 'OR39A', only: 'fire' },
     { t: 'lever', x: 28, y: 10, id: 'OR39B', only: 'water' },
@@ -1266,7 +1296,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Anti-G Cargo', par: 85,
-  hint: 'Shove the crate through the Amber Cargo Barrier onto the Gravity Pad — it floats straight into the ceiling stream and hits the roof vault switch!',
+  hint: 'Push the crate into the wind, then spring over the cargo field.',
   map: [
 '################################',
 '#..............................#',
@@ -1301,7 +1331,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Prism Forcefield', par: 90,
-  hint: 'Sunbeams shine right through elemental barriers! Fire steps through the Ruby Forcefield to push the Mirror Crate and beam light across to Water\'s sensor!',
+  hint: 'Fire turns the beam with the crate, springs up and holds the middle plate. Water uses the same left spring and passes the blue field to latch the second half of the bridge for Fire.',
   map: [
 '################################',
 '#..............................#',
@@ -1318,19 +1348,23 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#.....r..................b.....#',
-'#...######............######...#',
+'#...######......#.....######...#',
 '#..............................#',
 '#..............................#',
 '#.F.W.....LLL....~~~......f.w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 16, y: 14, id: 'Prism41', only: 'fire' },
+    { t: 'lever', x: 23, y: 14, id: 'Shine41', only: 'water' },
+    { t: 'barrier', x: 20, y: 9, w: 1, h: 6, elem: 'water', id: 'Shine41', flip: true },
     { t: 'barrier', x: 9, y: 16, w: 1, h: 3, elem: 'fire', id: 'PF41', flip: true },
     { t: 'box', x: 11, y: 18, mirror: '\\' },
     { t: 'emitter', x: 15, y: 13, dir: 'd' },
     { t: 'sensor', x: 22, y: 18, id: 'PF41' },
     { t: 'spring', x: 1, y: 18, power: 860 },
-    { t: 'spring', x: 20, y: 18, power: 840 },
-    { t: 'bridge', x: 10, y: 15, w: 12, id: 'PF41' },
+    { t: 'spring', x: 20, y: 18, power: 840, id: 'Shine41' },
+    { t: 'bridge', x: 10, y: 15, w: 6, id: 'PF41' },
+    { t: 'bridge', x: 17, y: 15, w: 5, id: 'PF41&Prism41|Shine41' },
     { t: 'plat', id: 'PF41', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
@@ -1372,8 +1406,8 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
-'#..............................#',
+'#w.f..*.......*................#',
+'#######................#########',
 '#..............................#',
 '#..............................#',
 '#..............................#',
@@ -1386,9 +1420,13 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#.F.W....GGGGGGGGGGGGGG...f.w..#',
+'#.F.W....GGGGGGGGGGGGGG........#',
 '################################'],
   ents: [
+    { t: 'portal', a: { x: 24, y: 18 }, b: { x: 28, y: 4 } },
+    { t: 'plat', x: 19, y: 5, w: 4, h: 1, to: { x: 7, y: 5 }, speed: 155, id: 'Ferry43' },
+    { t: 'button', x: 24, y: 4, only: 'water', id: 'Ferry43' },
+    { t: 'button', x: 4, y: 4, only: 'fire', id: 'Ferry43' },
     { t: 'timer', x: 1, y: 18, id: 'CP43', dur: 7 },
     { t: 'phase', x: 12, y: 12, w: 6, h: 1, id: 'CP43', state: 1 },
     { t: 'cannon', x: 5, y: 18, vx: 380, vy: -960, id: 'CP43' },
@@ -1399,7 +1437,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Weightless Vault', par: 100,
-  hint: 'Invert the Mirror Crate to freeze the lagoon, then hold the ceiling switch while your partner crosses to unlock the twin vault!',
+  hint: 'Fire inverts the mirror crate and holds the ceiling plate. Water jumps past the gravity pad, skates right and opens the upper field. Water powers the shaft from the blue door; Fire rides up and goes left along the roof.',
   map: [
 '################################',
 '#..............................#',
@@ -1408,7 +1446,7 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
+'#......f......*................#',
 '#.....#####################....#',
 '#.............r................#',
 '#..............................#',
@@ -1419,9 +1457,14 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#.............b................#',
-'#.F.W....~~~~~~~~~~~~~~...f.w..#',
+'#.F.W....~~~~~~~~~~~~~~.....w..#',
 '################################'],
   ents: [
+    { t: 'button', x: 28, y: 18, only: 'water', id: 'Draft44' },
+    { t: 'current', x: 27, y: 6, w: 4, h: 13, fx: 0, fy: -315, only: 'fire', id: 'Draft44' },
+    { t: 'button', x: 17, y: 9, id: 'Beam44', only: 'fire', ceil: true },
+    { t: 'barrier', x: 19, y: 13, w: 1, h: 6, id: 'Beam44|G44B', elem: 'solid', flip: true },
+    { t: 'barrier', x: 21, y: 9, w: 1, h: 4, id: 'G44B', elem: 'water', flip: true },
     { t: 'box', x: 6, y: 18, mirror: '\\' },
     { t: 'gpad', x: 8, y: 18, dir: -1 },
     { t: 'emitter', x: 2, y: 9, dir: 'r' },
@@ -1434,7 +1477,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Spire Zenith', par: 120,
-  hint: 'Gravity Spire Finale! Invert the Mirror Crate to freeze the moat, flip to the high ceiling to arm the zenith cannon, and claim the White Crystal!',
+  hint: 'Raise the mirror crate to freeze the moat and power the updraft. Fire turns the ceiling lever. Water takes the spring across the ice, then the cannon to the crown.',
   map: [
 '################################',
 '#..............................#',
@@ -1462,7 +1505,7 @@ const SEASON3_LEVELS = [
     { t: 'emitter', x: 1, y: 10, dir: 'r' },
     { t: 'sensor', x: 8, y: 15, id: 'SZ45' },
     { t: 'frost', x: 9, y: 18, w: 12, h: 1, id: 'SZ45' },
-    { t: 'current', x: 1, y: 8, w: 2, h: 11, fx: 0, fy: -310 },
+    { t: 'current', x: 1, y: 8, w: 2, h: 11, fx: 0, fy: -310, id: 'SZ45' },
     { t: 'gpad', x: 8, y: 8, dir: -1, only: 'fire' },
     { t: 'gpad', x: 18, y: 5, dir: 1, ceil: true },
     { t: 'lever', x: 14, y: 5, id: 'CN45', ceil: true, only: 'fire' },
@@ -1474,7 +1517,7 @@ const SEASON3_LEVELS = [
 
 // ======================= REALM IV: THE ASTRAL NEXUS (46-60) =======================
 { name: 'Starlight Current', par: 90,
-  hint: 'Welcome to the Astral Nexus! Guide the cosmic fairy into the star rings to power the jet stream and astral cannon.',
+  hint: 'Use the fairy on the left ring for both jumps, then the right ring for the gate.',
   map: [
 '################################',
 '#..............................#',
@@ -1502,11 +1545,11 @@ const SEASON3_LEVELS = [
     { t: 'ring', x: 22, y: 8, id: 'SC46B' },
     { t: 'current', x: 6, y: 12, w: 18, h: 4, fx: 230, fy: -40, id: 'SC46A' },
     { t: 'spring', x: 6, y: 18, power: 780, id: 'SC46A' },
-    { t: 'plat', id: 'SC46B', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
+    { t: 'plat', id: 'SC46B|Dock46', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
 { name: 'Nebula Phase', par: 95,
-  hint: 'Hover the fairy in the Star Ring to turn Indigo Moon blocks solid — move the fairy out to restore Gold Sun blocks!',
+  hint: 'Both heroes jump to the central stone. Water runs through the blue lever. Bring the fairy to the middle ring to light the Moon span. When both are safely across, move it to the right ring.',
   map: [
 '################################',
 '#..............................#',
@@ -1529,11 +1572,12 @@ const SEASON3_LEVELS = [
 '#.F.W....GGGGGGGGGGGGGG...f.w..#',
 '################################'],
   ents: [
+    { t: 'lever', x: 15, y: 14, id: 'Peak47', only: 'water' },
     { t: 'fairy', x: 15, y: 6 },
     { t: 'ring', x: 15, y: 9, id: 'NP47' },
     { t: 'ring', x: 26, y: 9, id: 'G47' },
     { t: 'phase', x: 9, y: 17, w: 5, h: 1, id: 'NP47', state: 0 },
-    { t: 'phase', x: 16, y: 17, w: 7, h: 1, id: 'NP47', state: 1 },
+    { t: 'phase', x: 16, y: 17, w: 7, h: 1, id: 'NP47&Peak47', state: 1 },
     { t: 'plat', id: 'G47', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
@@ -1569,7 +1613,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Astral Inversion', par: 105, dark: 0.85,
-  hint: 'The fairy lights the dark cosmos and powers the Gravity Pad! Walk the starry ceiling to pull both celestial switches.',
+  hint: 'Light the low ring. Flip both ceiling levers.',
   map: [
 '################################',
 '#..............................#',
@@ -1602,7 +1646,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Star-Gate Barrier', par: 110,
-  hint: 'Portal to the astral upper wing, pass your elemental forcefield, and fly the fairy into the star ring to unseal the vault!',
+  hint: 'Make the upper bridge and open both levers. Leave Fire above the middle shelf and Water on the far bank. Move the fairy to the low ring: Fire drops to the lower ledge. Pull its lever left, then jump over it to reach the red door.',
   map: [
 '################################',
 '#..............................#',
@@ -1618,13 +1662,17 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
+'#..........*................f..#',
+'#.........############.....###.#',
 '#..............................#',
-'#.........############.........#',
 '#..............................#',
-'#..............................#',
-'#.F.W....LLL......~~~.....f.w..#',
+'#.F.W....LLL......~~~.......w..#',
 '################################'],
   ents: [
+    { t: 'lever', x: 12, y: 14, id: 'Dive50', only: 'fire', flip: true },
+    { t: 'ring', x: 23, y: 12, id: 'Low50' },
+    { t: 'bridge', x: 22, y: 15, w: 5, id: 'Dive50&Low50&G50' },
+    { t: 'barrier', x: 27, y: 10, w: 1, h: 5, elem: 'solid', id: 'Dive50&Low50&G50', flip: true },
     { t: 'fairy', x: 15, y: 5 },
     { t: 'ring', x: 15, y: 7, id: 'SG50' },
     { t: 'portal', a: { x: 6, y: 18 }, b: { x: 5, y: 8 } },
@@ -1636,7 +1684,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Cosmic Conveyor', par: 110,
-  hint: 'Fly the fairy into the star ring to reverse the cosmic belt and arm the cannon — blasting the crate right onto the vault button!',
+  hint: 'Fire holds the red plate. Light the cargo ring to launch the crate.',
   map: [
 '################################',
 '#..............................#',
@@ -1662,8 +1710,10 @@ const SEASON3_LEVELS = [
     { t: 'fairy', x: 9, y: 10 },
     { t: 'ring', x: 8, y: 13, id: 'CC51' },
     { t: 'box', x: 7, y: 18 },
-    { t: 'belt', x: 5, y: 19, w: 4, dir: -1, speed: 55, id: 'CC51' },
+    { t: 'belt', x: 5, y: 19, w: 4, dir: 1, speed: 55 },
     { t: 'barrier', x: 7, y: 16, w: 1, h: 3, elem: 'box' },
+    { t: 'button', x: 3, y: 18, id: 'Drive51', only: 'fire' },
+    { t: 'barrier', x: 8, y: 16, w: 1, h: 3, elem: 'solid', id: 'CC51&Drive51', flip: true },
     { t: 'cannon', x: 9, y: 18, vx: 520, vy: -930, id: 'CC51' },
     { t: 'button', x: 21, y: 11, id: 'BR51' },
     { t: 'bridge', x: 10, y: 18, w: 10, id: 'BR51' },
@@ -1677,8 +1727,8 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#..............................#',
-'#..............................#',
+'#................*......*.f.w..#',
+'########......####......########',
 '#..............................#',
 '#..............................#',
 '#..............................#',
@@ -1691,9 +1741,18 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#.F.W....GGGGGGGGGGGGGG...f.w..#',
+'#.F.W....GGGGGGGGGGGGGG........#',
 '################################'],
   ents: [
+    { t: 'portal', a: { x: 24, y: 18 }, b: { x: 2, y: 4 } },
+    { t: 'ring', x: 10, y: 2, id: 'West52' },
+    { t: 'ring', x: 20, y: 2, id: 'East52' },
+    { t: 'button', x: 6, y: 4, only: 'fire', id: 'Guide52' },
+    { t: 'button', x: 16, y: 4, only: 'water', id: 'Guide52' },
+    { t: 'button', x: 14, y: 4, only: 'fire', id: 'Lead52' },
+    { t: 'button', x: 25, y: 4, only: 'water', id: 'Lead52' },
+    { t: 'phase', x: 8, y: 5, w: 6, h: 1, id: 'Guide52&West52', state: 1 },
+    { t: 'phase', x: 18, y: 5, w: 6, h: 1, id: 'Lead52&West52&East52', state: 1 },
     { t: 'fairy', x: 10, y: 6 },
     { t: 'fairy', x: 20, y: 6 },
     { t: 'ring', x: 9, y: 10, id: 'TS52A' },
@@ -1738,7 +1797,7 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Aurora Beams', par: 120, dark: 0.85,
-  hint: 'Dark aurora chamber! Hover the fairy to ignite the star lantern, invert the Mirror Crate to freeze the lagoon, and light the path home!',
+  hint: 'Light the left ring. Raise the mirror crate to freeze the pool.',
   map: [
 '################################',
 '#..............................#',
@@ -1768,11 +1827,11 @@ const SEASON3_LEVELS = [
     { t: 'emitter', x: 2, y: 9, dir: 'r', id: 'AB54' },
     { t: 'sensor', x: 8, y: 15, id: 'FR54' },
     { t: 'frost', x: 9, y: 18, w: 14, h: 1, id: 'FR54' },
-    { t: 'plat', id: 'FR54', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
+    { t: 'plat', id: 'FR54|Dock54', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
 { name: 'Gravity Cannonball', par: 125,
-  hint: 'Blast the crate out of the astral cannon into the CEILING Gravity Pad so it catches the roof stream and slides onto the vault button!',
+  hint: 'Light the cannon ring. Feed in the crate, then move the fairy away.',
   map: [
 '################################',
 '#..............................#',
@@ -1843,19 +1902,19 @@ const SEASON3_LEVELS = [
   ] },
 
 { name: 'Polarized Nexus', par: 135,
-  hint: 'Two separated cosmic wings! Shove the crate through the Cargo Barrier and portal across while the fairy powers both side cannons!',
+  hint: 'Portal the crate. Water holds low, Fire high. Move the fairy between launch rings. Water jumps left to arm the red spring. Fire pulls the high lever left. Water springs to the top door. Light the roof ring.',
   map: [
 '################################',
 '#..............##..............#',
 '#..............##..............#',
 '#..............##..............#',
+'#.........*.f..##...........w..#',
+'####......#######........#######',
 '#..............##..............#',
 '#..............##..............#',
 '#..............##..............#',
 '#..............##..............#',
-'#..............##..............#',
-'#..............##..............#',
-'#...f....r.....##.....b.....w..#',
+'#........r.....##.....b........#',
 '###########....##...#####..#####',
 '#..............##..............#',
 '#..............##..............#',
@@ -1866,28 +1925,37 @@ const SEASON3_LEVELS = [
 '#.F...LLL......##......~~~...W.#',
 '################################'],
   ents: [
+    { t: 'ring', x: 6, y: 2, id: 'Roof57' },
+    { t: 'button', x: 29, y: 4, id: 'Land57', only: 'water' },
+    { t: 'phase', x: 4, y: 5, w: 6, h: 1, id: 'Roof57&Land57', state: 1 },
+    { t: 'button', x: 24, y: 18, id: 'Start57', only: 'water' },
+    { t: 'button', x: 8, y: 10, id: 'Lift57', only: 'fire' },
+    { t: 'button', x: 21, y: 10, id: 'Pass57', only: 'water' },
+    { t: 'spring', x: 5, y: 10, power: 900, only: 'fire', id: 'Pass57' },
+    { t: 'lever', x: 3, y: 4, id: 'Peak57', only: 'fire', flip: true },
+    { t: 'spring', x: 23, y: 10, power: 900, only: 'water', id: 'Peak57' },
     { t: 'fairy', x: 15, y: 6 },
     { t: 'ring', x: 12, y: 14, id: 'PN57F' },
     { t: 'ring', x: 25, y: 14, id: 'PN57W' },
-    { t: 'cannon', x: 12, y: 18, vx: -90, vy: -1120, id: 'PN57F', only: 'fire' },
-    { t: 'cannon', x: 25, y: 18, vx: 90, vy: -1120, id: 'PN57W', only: 'water' },
+    { t: 'cannon', x: 12, y: 18, vx: -90, vy: -1120, id: 'PN57F&Start57&GL57', only: 'fire' },
+    { t: 'cannon', x: 25, y: 18, vx: 90, vy: -1120, id: 'PN57W&Lift57&GR57', only: 'water' },
     { t: 'box', x: 5, y: 18 },
     { t: 'portal', a: { x: 13, y: 18 }, b: { x: 22, y: 18 } },
     { t: 'current', x: 18, y: 16, w: 5, h: 3, fx: -160, fy: 0 },
     { t: 'button', x: 17, y: 18, id: 'GL57' },
-    { t: 'plat', id: 'GL57', x: 7, y: 7, w: 1, h: 4, to: { x: 7, y: 3 } },
+    { t: 'plat', id: 'GL57', x: 7, y: 7, w: 1, h: 4, to: { x: 7, y: 11 } },
     { t: 'lever', x: 9, y: 10, id: 'GR57', only: 'fire', flip: true },
-    { t: 'plat', id: 'GR57', x: 27, y: 7, w: 1, h: 4, to: { x: 27, y: 3 } }
+    { t: 'plat', id: 'GR57', x: 27, y: 7, w: 1, h: 4, to: { x: 27, y: 11 } }
   ] },
 
 { name: 'Chrono Spire', par: 140,
-  hint: 'Timed Sun/Moon gauntlet! Hit the rune, fire into the ceiling gravity pad, and reach the summit before the phase collapses!',
+  hint: 'Water holds low. Fire starts the timer, takes both cannons and walks left to the middle plate. Water resets time and stops on the ceiling plate. Fire crosses to the door. Water launches and runs right.',
   map: [
 '################################',
 '#..............................#',
 '#..............................#',
-'#...............*..............#',
-'#.......############...........#',
+'#f....*.........*........*..w..#',
+'###.....############.......#####',
 '#..............................#',
 '#..............................#',
 '#..............................#',
@@ -1901,18 +1969,26 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#.F.W....GGGGGGGGGG.......f.w..#',
+'#.F.W....GGGGGGGGGG............#',
 '################################'],
   ents: [
+    { t: 'lever', x: 18, y: 3, only: 'water', id: 'Step58' },
+    { t: 'button', x: 1, y: 3, only: 'fire', id: 'Rest58' },
+    { t: 'phase', x: 20, y: 4, w: 7, h: 1, id: 'Rest58&Step58&G58A&G58B', state: 1 },
+    { t: 'button', x: 3, y: 18, id: 'Ready58', only: 'water' },
+    { t: 'button', x: 18, y: 9, id: 'Arch58', only: 'water', ceil: true },
+    { t: 'phase', x: 3, y: 4, w: 5, h: 1, id: 'Arch58&G58B', state: 1 },
+    { t: 'barrier', x: 7, y: 1, w: 1, h: 3, id: 'Arch58&G58B', elem: 'solid', flip: true },
+    { t: 'button', x: 11, y: 3, id: 'Anchor58', only: 'fire' },
     { t: 'timer', x: 1, y: 18, id: 'CS58', dur: 9 },
     { t: 'phase', x: 8, y: 8, w: 8, h: 1, id: 'CS58', state: 1 },
-    { t: 'cannon', x: 5, y: 18, vx: 320, vy: -1020, id: 'CS58' },
+    { t: 'cannon', x: 5, y: 18, vx: 320, vy: -1020, id: 'CS58&Ready58|CS58&Anchor58' },
     { t: 'gpad', x: 10, y: 9, dir: -1, ceil: true },
     { t: 'gpad', x: 11, y: 9, dir: -1, ceil: true },
     { t: 'gpad', x: 20, y: 9, dir: 1, ceil: true },
     { t: 'cannon', x: 24, y: 18, vx: -280, vy: -1460, id: 'CS58' },
-    { t: 'lever', x: 14, y: 3, id: 'G58A', only: 'fire' },
-    { t: 'lever', x: 18, y: 9, id: 'G58B', ceil: true, only: 'water' },
+    { t: 'lever', x: 14, y: 3, id: 'G58A', only: 'fire', flip: true },
+    { t: 'lever', x: 17, y: 9, id: 'G58B', ceil: true, only: 'water' },
     { t: 'plat', id: 'G58A&G58B', x: 25, y: 15, w: 1, h: 4, to: { x: 25, y: 19 } }
   ] },
 
@@ -1965,8 +2041,8 @@ const SEASON3_LEVELS = [
 '################################',
 '#..............................#',
 '#..............................#',
-'#...............*..............#',
-'#.......############...........#',
+'#..........r....*..........*f..#',
+'#.......############.......#####',
 '#..............................#',
 '#..............................#',
 '#..............................#',
@@ -1976,13 +2052,16 @@ const SEASON3_LEVELS = [
 '#..............................#',
 '#..............................#',
 '#..............................#',
-'#...........r......b...........#',
+'#..................b...........#',
 '#.........###########..........#',
 '#..............................#',
 '#..............................#',
-'#.F.W....~~~~~~~~~~~~.....f.w..#',
+'#.F.W....~~~~~~~~~~~~.......w..#',
 '################################'],
   ents: [
+    { t: 'ring', x: 25, y: 2, id: 'East60' },
+    { t: 'button', x: 12, y: 14, only: 'water', id: 'Bow60' },
+    { t: 'phase', x: 20, y: 4, w: 7, h: 1, state: 1, id: 'K60W&K60F&Bow60&East60' },
     { t: 'fairy', x: 10, y: 6 },
     { t: 'fairy', x: 22, y: 6 },
     { t: 'ring', x: 3, y: 13, id: 'OF60A' },
@@ -2041,11 +2120,11 @@ const SEASON3_LEVELS = [
     const cannon=d.ents.find(e=>e.t==='cannon' && e.x===17);
     if (n===43) {
       cannon.id='CP43&'+inId+'|CP43&'+outId;
-      d.hint='Water Jac holds the starting plate. Fire Jay taps the timer on the left, takes both cannons and holds the far plate. Water can now reset the timer and cross. Sweep the central phase landing for the white shard.';
+      d.hint='Water holds the start. Fire taps the timer, takes both cannons and holds the far plate. Water resets and crosses. Take the portal. Fire boards; Water holds right. Release and board the return ferry. Fire holds left.';
     } else {
       d.ents.push({t:'ring',x:25,y:6,id:'Return52'});
       cannon.id='TS52B&'+inId+'|Return52&'+outId;
-      d.hint='Light both launch rings. Water Jac holds the starting plate while Fire Jay takes both cannons to the far plate. Leave the first fairy in place and move the other to the high return ring for Water. Restore the landing ring to meet at the doors.';
+      d.hint='Light both launch rings. Water holds near; Fire launches and holds far. Move the second fairy to the return ring for Water, then back. Portal up. Light both top rings. Fire holds red until Water takes over on blue.';
     }
   }
   // Fire sustains the lower crosswind until Water latches it from the far
@@ -2075,7 +2154,7 @@ const SEASON3_LEVELS = [
       {t:'barrier',x:1,y:1,w:2,h:3,elem:'solid',id:'K60F&K60W&Catch60&Crest60',flip:true});
     d.ents.find(e=>e.t==='cannon' && e.x===26).id='K60W&Catch60&Return60';
     tile(d,1,4,'#'); tile(d,2,4,'#'); tile(d,2,3,'*');
-    d.hint='Water Jac flips the ceiling key and holds the middle plate. Keep the first fairy by the mirror. Move the second from the launch ring to the right return ring, then to the high left ring after Fire Jay lands. Cross the star bridge for the last shard.';
+    d.hint='Light the mirror. Water takes the ceiling lever and holds right. Fly the second fairy to launch, return, then top left. Fire gets the left shard and comes back. Water holds left. Fly the fairy to top right.';
   }
 
   // Second act: first play a portal handoff in a safe room. Third act: solve
@@ -2094,7 +2173,7 @@ const SEASON3_LEVELS = [
   for (const [id,[mode,lead]] of Object.entries(galleries)) {
     const n=Number(id), d=SEASON3_LEVELS[n-1], stars=n>=46;
     const mate=lead==='fire'?'water':'fire', glyph=k=>k==='fire'?'f':'w';
-    const label=k=>k==='fire'?'Fire Jay':'Water Jac';
+    const label=k=>k==='fire'?'Fire':'Water';
     const dock=mate==='water'?28:26;
     const place=(c,x,y)=>tile(d,x,y,c);
     const shelf=(a,b)=>{for(let x=a;x<=b;x++)place('#',x,4);};
@@ -2114,15 +2193,32 @@ const SEASON3_LEVELS = [
       add('gpad',{x:7,y:3,dir:-1,only:lead,id:power});
       add('gpad',{x:22,y:1,dir:1,only:lead,ceil:true});
       place('*',15,1); moveDoor(lead,24);
-      d.hint += ' At the far-right portal, park '+label(mate)+' on the matching floor plate. '+(stars?'Light the high ring with a fairy. ':'')+label(lead)+' can then flip onto the ceiling, take the white shard and drop onto the high exit.';
+      if([42,48,53,56].includes(n)) {
+        const release='Release'+n, starGate='Arc'+n;
+        if(n!==48) add('button',{x:23,y:18,only:mate,id:release});
+        if(stars) add('ring',{x:20,y:3,id:starGate});
+        const signal=n===42?release:n===48?starGate:release+'&'+starGate;
+        add('barrier',{x:18,y:1,w:1,h:3,id:signal,elem:'solid',flip:true});
+        place('*',21,1);
+      }
+      d.hint += ' '+label(mate)+' holds the door plate. '+label(lead)+' takes the far portal, flips onto the ceiling and drops at the high exit.';
+      if(n===42) d.hint='Use the pulleys to launch Fire and open the low gate. Water goes through the portal. Fire holds the door plate to power inversion, then moves to the other plate after Water reaches the ceiling shard.';
+      if(n===48) d.hint='Power the launcher with a fairy. Fire unlocks the high lever and takes the far portal. Water holds the blue plate. Light the left ring to invert Fire, then transfer the fairy to the right ring for the final field.';
+      if(n===53 || n===56) d.hint = (n===53?'Light the left pad and flip both ceiling switches. ':'Light the jet stream. Ride the ceiling to both levers. ')+label(lead)+' takes the far portal. '+label(mate)+' holds the door plate. Use the top left ring to invert. At the shard, switch plates and light the right ring.';
     } else if(mode==='P') {
       shelf(2,6); shelf(13,16); shelf(24,28);
       // Two substantial voids; a normal jump cannot bridge either one.
       if(stars) {add('ring',{x:17,y:2,id:rimId});add('button',{x:dock,y:18,id:helpId,only:mate});}
       else {add('lever',{x:dock-1,y:18,id:rimId,only:mate});}
-      zone(7,6,rimId,0); zone(17,7,stars?rimId+'&'+helpId:rimId,1);
-      place('*',14,3); moveDoor(lead,25);
-      d.hint += ' At the far-right portal, take '+label(lead)+' across the gold span and stop on the stone island. '+(stars?'Park '+label(mate)+' on the matching floor plate, then steer a fairy to the island ring.':'Have '+label(mate)+' move right through the exit lever (left restores gold).')+' Cross the blue span to the high door.';
+      zone(7,6,rimId,0);
+      if(n===38) {
+        add('plat',{x:17,y:4,w:3,h:1,to:{x:23,y:4},speed:105,id:rimId});
+        // Move the far edge so the docked slab cannot overlap its adjacent pier.
+        tile(d,24,4,'.','#'); tile(d,25,4,'.','#');
+      } else zone(17,7,stars?rimId+'&'+helpId:rimId,1);
+      place('*',14,3); moveDoor(lead,n===38?26:25);
+      if(n===38) d.hint = 'Invert the mirror crate, then cross the frozen lake. Reset the right lever by walking left. Water takes the portal and boards the little ferry past the white shard. Fire walks right through the lever to deliver Water home.';
+      else d.hint += ' '+label(lead)+' takes the far portal and crosses gold to the island. '+label(mate)+(stars?' holds the door plate. Light the island ring.':' walks right through the exit lever (left resets).')+' Cross blue.';
     } else {
       shelf(2,12); shelf(20,28);
       add('barrier',{x:8,y:1,w:1,h:3,id:'First'+n,elem:lead,flip:true});
@@ -2132,7 +2228,7 @@ const SEASON3_LEVELS = [
       add('barrier',{x:22,y:1,w:1,h:3,id:'Return'+n,elem:mate,flip:true});
       post(23,'Return'+n,mate);
       place('*',21,3); moveDoor(lead,26); moveDoor(mate,24);
-      d.hint += ' Send both heroes through the far-right portal. '+label(lead)+' passes the first field and flips the lever.'+(stars?' Light the ring over the gap to form the bridge.':' The bridge now forms.')+' '+label(mate)+' passes the far field and opens it for the other hero. Both doors are upstairs.';
+      d.hint += ' Both take the far portal. '+label(lead)+' opens the first field.'+(stars?' Light the ring over the gap.':'')+' '+label(mate)+' opens the second. Exit upstairs.';
     }
   }
 })();

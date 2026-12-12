@@ -110,9 +110,27 @@ Render.player=function(level,p){
   ctx.translate(x,y);ctx.scale((p.face<0?-1:1)*(1+p.squash*.2-p.stretch*.1),(inv?-1:1)*(1-p.squash*.18+p.stretch*.12));ctx.translate(0,-bounce);
   const gradient=ctx.createLinearGradient(-12,-50,13,0);gradient.addColorStop(0,light);gradient.addColorStop(.45,mid);gradient.addColorStop(1,dark);
   const oval=(a,b,rx,ry,fill,angle=0)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(a,b,rx,ry,angle,0,Math.PI*2);ctx.fill()};
+  // A wind-swept scarf and a bright clasp keep the two explorers readable
+  // against warm and cold scenery, including when gravity turns them over.
+  const explorer=level.season===2||level.season===3;
+  const scarf=fire?'#9c2732':'#283f93';
+  if(explorer){
+    const lift=motionPreference.matches?0:Math.min(1,Math.abs(p.vx)/170);
+    const end=-11-lift*11+Math.sin(t*6)*1.3;
+    ctx.fillStyle=scarf;ctx.beginPath();ctx.moveTo(-5,-25);
+    ctx.quadraticCurveTo(-17,-24,-22,end-5);ctx.lineTo(-18,end);ctx.lineTo(-20,end+4);
+    ctx.quadraticCurveTo(-12,end-4,-5,-18);ctx.closePath();ctx.fill();
+    ctx.lineWidth=1.1;ctx.strokeStyle=light;ctx.stroke();
+  }
   oval(-7,-4-Math.max(0,stride)*5,7,4,dark);oval(7,-4-Math.max(0,-stride)*5,7,4,dark);
   oval(0,-17,11,14,gradient);oval(-3,-18,4,7,fire?'#ffd67c66':'#b8fcff66');
   oval(-12,-20+stride*3,4,8,gradient,-.4);oval(12,-20-stride*3,4,8,gradient,.4);
+  if(explorer){
+    oval(0,-22,12,4,scarf);
+    oval(1,-19,3.6,3.6,'#573943');
+    oval(1,-19,3,3,'#ffe6a3');
+    oval(1,-19,1.8,1.8,mid);
+  }
   if(fire){
     this.flame(-6,-38,9,18+Math.sin(t*7)*2,t*5,light,mid);
     this.flame(4,-39,11,25+Math.sin(t*8)*2,t*6,light,mid);
@@ -130,7 +148,9 @@ Render.player=function(level,p){
   ctx.restore();
   if(Game.solo&&Game.active===p.kind){
     ctx.save();ctx.fillStyle=light;ctx.font='800 10px Nunito, sans-serif';ctx.textAlign='center';ctx.shadowColor='#001722';ctx.shadowBlur=4;
-    ctx.fillText(fire?'JAY':'JAC',x,y-73);ctx.beginPath();ctx.moveTo(x-3,y-69);ctx.lineTo(x+3,y-69);ctx.lineTo(x,y-65);ctx.fill();ctx.restore();
+    // With inverted gravity the character's head is below its feet.
+    const side=inv&&explorer?1:-1;
+    ctx.fillText(fire?'JAY':'JAC',x,y+(side>0?81:-73));ctx.beginPath();ctx.moveTo(x-3,y+side*69);ctx.lineTo(x+3,y+side*69);ctx.lineTo(x,y+side*65);ctx.fill();ctx.restore();
   }
 };
 
