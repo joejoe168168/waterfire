@@ -17,8 +17,8 @@ async function capture(page, name) {
 
 async function open(page, entry) {
   await page.goto(pathToFileURL(path.join(__dirname, entry)).href);
-  await page.waitForFunction(() => Art.pending === 0 && paintedS2.every(art => art.naturalWidth > 0));
   await page.locator('#ovTitle [data-season="2"]').click();
+  await page.waitForFunction(() => Art.pending === 0 && paintedS2.every(art => art.naturalWidth > 0));
   await page.waitForFunction(async () => {
     await Promise.all(['s2-celestial-atlas.webp', 's2-masonry.webp'].map(file => {
       const img = new Image();
@@ -75,8 +75,8 @@ async function desktop(browser, entry) {
     }
     await page.locator('#btnMenu').click();
     await page.locator('#ovMap [data-season="1"]').click();
-    assert.equal(await page.locator('#map .node').count(), 60);
-    assert.equal(await page.locator('.celestial-realm').count(), 0);
+    assert.equal(await page.locator('.celestial-level').count(), 19);
+    assert.equal(await page.locator('.celestial-realm').count(), 5);
     if (await page.locator('#ovMap [data-season="3"]').count()) {
       await page.locator('#ovMap [data-season="3"]').click();
       assert.equal(await page.locator('#mapTitle').textContent(), 'The Astral Odyssey');

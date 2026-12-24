@@ -4,13 +4,17 @@ const path = require('node:path');
 
 const suites = [
   'check-invariants.cjs',
+  'qa-engine.cjs',
   'qa-season2.cjs',
   'qa-season3.cjs',
-  'qa-online-coop.cjs'
+  'qa-season4.cjs',
+  'qa-online-coop.cjs',
+  'qa-workshop.cjs --node'
 ];
 
 for (const script of suites) {
   console.log(`\n=== Running ${script} ===`);
-  execFileSync(process.execPath, [path.join(__dirname, script)], { stdio: 'inherit' });
+  const [file, ...args] = script.split(' ');
+  execFileSync(process.execPath, [path.join(__dirname, file), ...args], { stdio: 'inherit' });
 }
 console.log('\nALL TEST SUITES PASSED.');

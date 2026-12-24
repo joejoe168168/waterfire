@@ -12,7 +12,7 @@ const launchOptions=process.env.PW_CHROMIUM?{headless:true,executablePath:proces
   assert.equal(await page.title(),'Water Jac and Fire Jay');
   await page.screenshot({path:path.join(__dirname,'title-preview.png')});
   await page.click('#btnSolo');
-  await page.locator('.node:not(.locked)').first().click();
+  await page.locator('.celestial-launch').click();
   await page.waitForFunction(()=>Game.state==='play');
   await page.keyboard.press('Shift');
   assert.equal(await page.evaluate(()=>Game.active),'water');
@@ -49,7 +49,7 @@ const launchOptions=process.env.PW_CHROMIUM?{headless:true,executablePath:proces
   await page.evaluate(()=>{Game.startLevel(0);Game.level.deaths=2;Game.level.time=999;Game.levelComplete(Game.level)});
   assert.equal(await page.locator('.challenge.earned').count(),0);
   assert.deepEqual(await page.evaluate(()=>Save.data.medals[0]),[true,true,true]);
-  await page.evaluate(()=>Game.toMap());assert.equal(await page.locator('.node .medals').first().textContent(),'◆ ✦ ◷');
+  await page.evaluate(()=>Game.toMap());await page.locator('.celestial-level').first().click();assert.equal(await page.locator('.celestial-medal.earned').count(),3);
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(()=>Render.frame(Game.level,1/60));
   await page.setViewportSize({width:390,height:844});

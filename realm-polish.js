@@ -6,10 +6,10 @@
       name: 'The Celestial Sanctum', artLabel: 'Water Jac and Fire Jay on a floating marble terrace',
       intro: 'Explore four realms and 60 levels. Reach both exits together. In Solo, use Shift to swap heroes.',
       realms: [
-        { name: 'The Sky Sanctum', image: 's2-sky-sanctum.png', accent: '#efd09a', stone: '#536979', seam: '#263c51' },
-        { name: 'The Clockwork Foundry', image: 's2-clockwork-forge.png', accent: '#ffba7f', stone: '#715347', seam: '#392823' },
-        { name: 'The Prism Observatory', image: 's2-prism-observatory.png', accent: '#cbc4ff', stone: '#535278', seam: '#292643' },
-        { name: 'The Eclipse Citadel', image: 's2-eclipse-citadel.png', accent: '#f1acd4', stone: '#67465f', seam: '#311e37' }
+        { name: 'The Sky Sanctum', image: 's2-sky-sanctum.webp', accent: '#efd09a', stone: '#536979', seam: '#263c51' },
+        { name: 'The Clockwork Foundry', image: 's2-clockwork-forge.webp', accent: '#ffba7f', stone: '#715347', seam: '#392823' },
+        { name: 'The Prism Observatory', image: 's2-prism-observatory.webp', accent: '#cbc4ff', stone: '#535278', seam: '#292643' },
+        { name: 'The Eclipse Citadel', image: 's2-eclipse-citadel.webp', accent: '#f1acd4', stone: '#67465f', seam: '#311e37' }
       ]
     },
     3: {
@@ -20,6 +20,16 @@
         { name: 'The Magma Caldera', image: 's3-magma-caldera.webp', accent: '#ffbe83', stone: '#675049', seam: '#35242d' },
         { name: 'The Gravity Spire', image: 's3-gravity-spire.webp', accent: '#dbc0ff', stone: '#585075', seam: '#2c2343' },
         { name: 'The Astral Nexus', image: 's3-astral-nexus.webp', accent: '#9fddff', stone: '#3d5076', seam: '#141f3e' }
+      ]
+    },
+    4: {
+      name: 'The Storm Crown', artLabel: 'Water Jac and Fire Jay beneath the eye of a violet storm', realmSize: 5,
+      intro: 'Here the elements do the work. Jay burns, melts and boils. Jac grows, fills and carries lightning. Neither gets far alone.',
+      realms: [
+        { name: 'The Thornwood', image: 's4-thornwood.webp', accent: '#c3dc92', stone: '#3f5549', seam: '#182620', masonry: [3, 0] },
+        { name: 'The Sunken Cisterns', image: 's4-cistern.webp', accent: '#9deaf0', stone: '#2f5b68', seam: '#10303d', masonry: [2, 0] },
+        { name: 'The Steamworks', image: 's4-steamworks.webp', accent: '#ffc58a', stone: '#6a4a3c', seam: '#2b1a17', masonry: [2, 1] },
+        { name: 'The Storm Crown', image: 's4-crown.webp', accent: '#cbb8ff', stone: '#4b4178', seam: '#17122f', masonry: [3, 2] }
       ]
     }
   };
@@ -36,27 +46,69 @@
       'M3 19l6-10 3 4 3-7 6 13z M11 4l-1-2m5 2 1-2',
       'M6 18V5m-3 4 3-4 3 4m9-3v13m-3-4 3 4 3-4M11 12h2',
       'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z'
+    ],
+    4: [
+      'M4 21C5 12 10 6 20 4M8 13l-4-1m7-3-2-4m5 2 1 4m-7 4 4 1',
+      'M12 3c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12z M9 16a3 3 0 0 0 3 3',
+      'M5 10h14l-2 9H7z M8 7c0-2 2-2 2-4m4 4c0-2 2-2 2-4M9 21h6',
+      'M3 18l1-11 4 5 4-8 4 8 4-5 1 11z M12 11l-2 4h4l-2 4'
     ]
   };
-  const numerals = ['I', 'II', 'III', 'IV'];
+  // Season 1's own chapters. Painting still treats Season 1 separately; only menus use this.
+  const forest = {
+    name: 'The Forest Temple', artLabel: 'Water Jac and Fire Jay in the enchanted forest temple',
+    intro: 'Learn the temple together: one hero for lava, one for water, and two doors to reach.',
+    realms: [
+      { name: 'The Forest Temple', image: 'forest-temple.webp', accent: '#a9e6b4', size: 19, crop: '50% 60%' },
+      { name: 'Cinder & Crystal', image: 'forest-temple.webp', accent: '#ffb98a', size: 10, crop: '100% 85%', wash: '#6b2a1238' },
+      { name: 'Wind & Mirror', image: 'forest-temple.webp', accent: '#b9e4ff', size: 10, crop: '55% 0%', wash: '#1b4f7a45' },
+      { name: 'Light & Frost', image: 'forest-temple.webp', accent: '#ffe9a6', size: 10, crop: '30% 45%', wash: '#3d6c8a3d' },
+      { name: 'Fairy & Shadow', image: 'forest-temple.webp', accent: '#dcbcff', size: 11, crop: '0% 80%', wash: '#3a1b6352' }
+    ]
+  };
+  const forestMarks = [
+    'M12 21V11m0 0C7 12 4 9 5 4c5 0 7 3 7 7zm0 3c0-5 3-7 7-7 0 5-3 7-7 7z',
+    'M12 3l5 6-5 12L7 9z M7 9h10',
+    'M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3',
+    'M12 3v18M4 7.5l16 9M20 7.5l-16 9',
+    'M16 3a8 8 0 1 0 5 13A9 9 0 1 1 16 3z'
+  ];
+  const chapterOf = season => season === 1 ? forest : campaigns[season];
+  // A realm holds 15 levels unless its campaign or the realm itself says otherwise.
+  function realmList(season, count) {
+    const list = [];
+    let start = 0;
+    for (const realm of chapterOf(season).realms) {
+      if (start >= count) break;
+      const end = Math.min(count, start + (realm.size || sizeOf(season)));
+      list.push({ ...realm, start, end });
+      start = end;
+    }
+    if (list.length) list[list.length - 1].end = count;
+    return list;
+  }
+  const realmIndex = (realms, level) => Math.max(0, realms.findIndex(r => level < r.end));
+  const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   function emblem(season, realm) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
-    path.setAttribute('d', realmMarks[season][realm]);
+    path.setAttribute('d', (season === 1 ? forestMarks : realmMarks[season])?.[realm] || 'M12 3l9 9-9 9-9-9z');
     svg.append(path);
     return svg;
   }
-  const realmSize = 15;
-  const realmOf = index => Math.floor(index / realmSize);
+  // Seasons may have realms of different lengths.
+  const sizeOf = season => campaigns[season]?.realmSize || 15;
+  const realmOf = (index, season = Game.season) => Math.min(3, Math.max(0, Math.floor((index || 0) / sizeOf(season))));
+  // Season 1 temples bring their own palette from render-plus.js.
+  const paletteOf = level => campaigns[level.season]?.realms[realmOf(level.index, level.season)] || Render.temple(level);
+  Render.paletteOf = paletteOf;
   const hud = $('hud'), stage = $('stage'), toast = $('toast');
   const portrait = matchMedia('(max-width:650px) and (orientation:portrait)');
   const atlases = {};
   const navigation = {};
-  let terrain = null;
-  let terrainLevel = null;
 
   function element(tag, className, content) {
     const el = document.createElement(tag);
@@ -122,16 +174,15 @@
   $('app').append(mobileBar);
   portrait.addEventListener('change', () => Game.fit());
 
-  const buildMap = UI.buildMap;
   UI.buildMap = function () {
     const map = $('map');
     const season = Game.season;
-    const campaign = campaigns[season];
-    map.classList.toggle('celestial-map', !!campaign);
-    if (!campaign) return buildMap.call(this);
+    const campaign = chapterOf(season);
+    map.classList.add('celestial-map');
 
     const levels = Game.seasonLevels();
-    const realms = campaign.realms.slice(0, Math.ceil(levels.length / realmSize));
+    const realms = realmList(season, levels.length);
+    const realmOf = index => realmIndex(realms, index);
     const view = navigation[season] ??= { selected: 0, unlocked: 0 };
     const progress = Save.seasonData(season);
     const unlocked = Math.min(levels.length, progress.unlocked || 1);
@@ -145,10 +196,10 @@
 
     $('mapTitle').textContent = campaign.name;
     $('totalStars').textContent = Object.keys(progress.ranks || {}).length + ' / ' + levels.length + ' cleared';
-    map.classList.remove('dense', 'expanded');
-    const realmList = element('div', 'celestial-realms');
-    realmList.setAttribute('role', 'group');
-    realmList.setAttribute('aria-label', 'Choose a realm');
+    const realmRow = element('div', 'celestial-realms');
+    realmRow.style.setProperty('--realms', realms.length);
+    realmRow.setAttribute('role', 'group');
+    realmRow.setAttribute('aria-label', 'Choose a realm');
     const grid = element('div', 'celestial-levels');
     grid.setAttribute('role', 'group');
     const details = element('div', 'celestial-details');
@@ -198,11 +249,10 @@
     });
     route.append(chapter, recall);
     chamber.append(route, grid, details);
-    map.replaceChildren(realmList, chamber);
+    map.replaceChildren(realmRow, chamber);
 
     const realmButtons = realms.map((realm, index) => {
-      const start = index * realmSize;
-      const end = Math.min(levels.length, start + realmSize);
+      const { start, end } = realm;
       const cleared = levels.slice(start, end).filter((_, offset) => progress.ranks?.[start + offset]).length;
       const button = action('celestial-realm', undefined, () => {
         if (realmOf(view.selected) === index) return;
@@ -212,6 +262,8 @@
       });
       button.style.setProperty('--realm-image', 'url("assets/' + realm.image + '")');
       button.style.setProperty('--realm-accent', realm.accent);
+      if (realm.crop) button.style.setProperty('--realm-crop', realm.crop);
+      if (realm.wash) button.style.setProperty('--realm-wash', realm.wash);
       const range = 'Levels ' + (start + 1) + '–' + end;
       const badge = element('span', 'celestial-realm-seal');
       badge.setAttribute('aria-hidden', 'true');
@@ -220,8 +272,8 @@
       track.setAttribute('aria-hidden', 'true');
       track.style.setProperty('--cleared', (100 * cleared / (end - start)) + '%');
       button.append(badge, element('span', 'celestial-realm-name', realm.name),
-        element('span', 'celestial-realm-progress', range + ' · ' + cleared + '/' + (end - start) + ' cleared'), track);
-      realmList.append(button);
+        element('span', 'celestial-realm-progress', range + ' · ' + cleared + '/' + (end - start)), track);
+      realmRow.append(button);
       return button;
     });
 
@@ -251,7 +303,7 @@
       survey.style.setProperty('--survey-art', 'url("assets/' + palette.image + '")');
       paintSurvey(survey, levels[index], palette);
       awards.textContent = locked ? 'Clear level ' + index + ' to unlock this level.'
-        : [rank ? 'Rank ' + rank : '', best ? 'Best ' + fmtTime(best) : '', 'Par ' + fmtTime(levels[index].par)].filter(Boolean).join(' · ');
+        : [progress.assisted?.[index] ? 'Cleared with assist' : rank ? 'Rank ' + rank : '', best ? 'Best ' + fmtTime(best) : '', 'Par ' + fmtTime(levels[index].par)].filter(Boolean).join(' · ');
       medals.hidden = locked || !rank;
       medalBadges.forEach((badge, medal) => {
         badge.classList.toggle('earned', !!earned[medal]);
@@ -262,8 +314,7 @@
     }
 
     function showRealm(realm) {
-      const start = realm * realmSize;
-      const end = Math.min(start + realmSize, levels.length);
+      const { start, end } = realms[realm];
       realmButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(realm === index)));
       chamber.style.setProperty('--realm-accent', realms[realm].accent);
       chapter.textContent = 'Realm ' + numerals[realm] + ' · ' + realms[realm].name;
@@ -292,7 +343,7 @@
     grid.addEventListener('keydown', event => {
       const key = event.key, i = Number(event.target.dataset.level);
       if (!Number.isInteger(i)) return;
-      const start = realmOf(i) * realmSize, end = Math.min(start + realmSize, levels.length) - 1;
+      const { start } = realms[realmOf(i)], end = realms[realmOf(i)].end - 1;
       const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 };
       if (!(key in delta) && key !== 'Home' && key !== 'End') return;
       event.preventDefault();
@@ -327,7 +378,7 @@
   // A long first hint can cover a high platform. Dismiss it when play starts;
   // the full note is always available from Pause. Keep collectible feedback.
   function startMoving() {
-    if (Game.state !== 'play' || Game.paused || !campaigns[Game.season]) return;
+    if (Game.state !== 'play' || Game.paused) return;
     const hint = Game.level?.def.hint;
     if (hint && toast.textContent.startsWith(hint)) toast.classList.remove('show');
   }
@@ -338,11 +389,12 @@
     if (!event.repeat && /^(Arrow(Up|Left|Right)|Key[WAD])$/.test(event.code)) startMoving();
   });
   function updateCourse(level, found, total) {
-    if (!campaigns[level.season]) return;
+    if (!chapterOf(level.season)) return;
     if (courseLevel !== level) {
       courseLevel = level;
-      const realm = realmOf(level.index);
-      const palette = campaigns[level.season].realms[realm];
+      const realms = realmList(level.season, Game.seasonLevels().length);
+      const realm = realmIndex(realms, level.index);
+      const palette = realms[realm];
       courseTitle.replaceChildren(emblem(level.season, realm), palette.name);
       fieldNote.textContent = level.def.hint || '';
       stage.style.setProperty('--course-art', 'url("assets/' + palette.image + '")');
@@ -367,7 +419,7 @@
   const updateHud = UI.hud;
   UI.hud = function (level) {
     updateHud.call(this, level);
-    const [found, total] = campaigns[level.season] ? level.gemCount('white') : [0, 0];
+    const [found, total] = level.gemCount('white');
     updateCourse(level, found, total);
     const key = found + '/' + total;
     if (key === sealState) return;
@@ -383,29 +435,27 @@
   $('btnRestart').before(pause);
 
   function syncMenus() {
-    const celestial = !!campaigns[Game.season];
-    for (const overlay of stage.querySelectorAll('.overlay')) {
-      overlay.inert = celestial && !overlay.classList.contains('show');
-    }
-    hud.inert = celestial && (Game.paused || Game.state !== 'play');
+    for (const overlay of stage.querySelectorAll('.overlay')) overlay.inert = !overlay.classList.contains('show');
+    hud.inert = Game.paused || Game.state !== 'play';
   }
 
   const setSeason = Game.setSeason;
   Game.setSeason = function (season) {
     setSeason.call(this, season);
-    const campaign = campaigns[this.season];
-    if (campaign) {
-      if (!atlases[this.season]) {
-        const atlas = new Image();
-        atlas.onload = () => { terrainLevel = null; };
-        atlas.src = 'assets/s' + this.season + '-masonry.webp';
-        atlases[this.season] = atlas;
-      }
-      $('titleSub').textContent = 'Season ' + this.season + ' · ' + campaign.name;
-      $('titleTip').textContent = campaign.intro;
+    loadPaintings(this.season);
+    const chapter = chapterOf(this.season);
+    // A realm may borrow a quarter of another season's stone atlas: masonry [season, realm].
+    for (const source of new Set((campaigns[this.season]?.realms || []).map(realm => realm.masonry?.[0] || this.season))) {
+      if (atlases[source]) continue;
+      const atlas = new Image();
+      atlas.onload = () => { Render.terrainKey = Render.sceneKey = null; };
+      atlas.src = 'assets/s' + source + '-masonry.webp';
+      atlases[source] = atlas;
     }
-    $('titleArt').setAttribute('aria-label', campaign?.artLabel || 'Water Jac and Fire Jay in the enchanted forest temple');
-    $('btnMenu').title = campaign ? 'Back to level map' : 'Back to map (Esc)';
+    $('titleSub').textContent = 'Season ' + this.season + ' · ' + chapter.name;
+    $('titleTip').textContent = chapter.intro;
+    $('titleArt').setAttribute('aria-label', chapter.artLabel);
+    $('btnMenu').title = 'Back to level map';
     syncMenus();
     this.fit();
   };
@@ -413,7 +463,7 @@
   const fit = Game.fit;
   Game.fit = function () {
     fit.call(this);
-    const playing = !!campaigns[this.season] && this.state === 'play' && !this.paused;
+    const playing = this.state === 'play' && !this.paused;
     // A narrow desktop window is not a phone. Keep circles round and aim
     // points true rather than stretching the field to the window's shape.
     if (playing && innerWidth <= 960 && matchMedia('(pointer:fine)').matches && !window.NetCoop?.active) {
@@ -441,7 +491,6 @@
   UI.show = function (id) {
     show.call(this, id);
     syncMenus();
-    if (!campaigns[Game.season]) return;
     if (id === 'ovPause' && Game.level) {
       const level = Game.level;
       const touch = matchMedia('(pointer: coarse)').matches;
@@ -457,7 +506,9 @@
         ? 'Drag a fairy to steer it.' : 'Drag a fairy or steer with I J K L.' + (level.fairies.length > 1 ? ' U switches fairies.' : '');
     }
     const target = id === 'ovMap' ? $('mapTitle') : id === 'ovPause' ? $('btnResume')
-      : id === 'ovWin' ? $('winName') : $('btnPlay');
+      : id === 'ovWin' ? $('winName') : id === 'ovTitle' ? ($('btnContinue').hidden ? $('btnPlay') : $('btnContinue'))
+      : $(id).querySelector('[data-focus],h2,button');
+    if (!target) return;
     if (target.tabIndex < 0) target.tabIndex = -1;
     target.focus({ preventScroll: true });
     $(id).scrollTop = 0;
@@ -467,15 +518,15 @@
     syncMenus();
   };
 
-  const atmosphere = Render.atmosphere;
+  Render.isTemple = level => !campaigns[level?.season];
   Render.atmosphere = function (level) {
     const campaign = campaigns[level?.season];
-    if (!campaign) return atmosphere.call(this);
-    const realm = realmOf(level.index);
+    if (!campaign) return this.templeMotes(level);
+    const realm = realmOf(level.index, level.season);
     const t = motionPreference.matches ? 0 : this.t;
     ctx.save();
     ctx.fillStyle = campaign.realms[realm].accent;
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < (this.quality ? 28 : 10); i++) {
       const x = (hash(i, 26) * W + (t * (realm === 0 ? 7 : 2)) % W) % W;
       const y = (hash(i, 54) * H + H - (t * (3 + hash(i, 7) * 7)) % H) % H;
       ctx.globalAlpha = .14 + .3 * (.5 + .5 * Math.sin(t + i));
@@ -553,9 +604,7 @@
     facet(g, 'M0 -13 L5 -5 11 -5Z', mid);
     stroke(g, outline, light, 1.1);
   }
-  const oldGems = Render.gems;
   Render.gems = function (level) {
-    if (!campaigns[level.season]) return oldGems.call(this, level);
     for (const gem of level.gems) {
       if (gem.got) continue;
       const x = gem.x, y = gem.y + Math.sin(this.t * 3 + gem.ph) * 2.5;
@@ -610,9 +659,7 @@
       stroke(g, 'M-11 5 L0 -6 11 5 M-11 16 L0 5 11 16', light, 2.8);
     }
   }
-  const oldDoors = Render.doors;
   Render.doors = function (level) {
-    if (!campaigns[level.season]) return oldDoors.call(this, level);
     const locked = level.gems.some(gem => gem.kind === 'white' && !gem.got);
     ctx.save();
     for (const door of level.doors) {
@@ -646,17 +693,6 @@
     ctx.restore();
   };
 
-  const oldVignette = Render.vignette;
-  Render.vignette = function (level) {
-    // The original heavy corner shade hides the two spawns and the exits.
-    // Do not weaken authored darkness challenges or death/win transitions.
-    if (!campaigns[level.season] || level.dark || level.dying || level.done) return oldVignette.call(this, level);
-    ctx.save();
-    ctx.globalAlpha = .45;
-    oldVignette.call(this, level);
-    ctx.restore();
-  };
-
   // Carved coping and small brackets stay entirely within solid cells.
   function ledge(g, palette, px, py, left, right) {
     g.save();
@@ -684,19 +720,14 @@
     g.restore();
   }
 
-  function paintTerrain(level) {
-    const realm = realmOf(level.index);
+  function paintTerrain(g, level) {
+    const realm = realmOf(level.index, level.season);
     const palette = campaigns[level.season].realms[realm];
-    const atlas = atlases[level.season];
+    const [source, quarter] = palette.masonry || [level.season, realm];
+    const atlas = atlases[source];
     const imageReady = atlas?.complete && atlas.naturalWidth > 0;
     const cellWidth = (atlas?.naturalWidth || 0) / 4;
     const cellHeight = (atlas?.naturalHeight || 0) / 4;
-    const scale = Math.min(DPR, 2);
-    terrain = document.createElement('canvas');
-    terrain.width = W * scale;
-    terrain.height = H * scale;
-    const g = terrain.getContext('2d');
-    g.scale(scale, scale);
     // Ice and crumbling blocks draw on their own passes and can change during play.
     const isMasonry = (x, y) => level.grid[y]?.[x] === SOLID;
     const etching = new Path2D(realmMarks[level.season][realm]);
@@ -706,9 +737,10 @@
       g.fillStyle = palette.stone;
       g.fillRect(px, py, T, T);
       if (imageReady) {
-        const sx = ((realm % 2) * 2 + x % 2) * cellWidth;
-        const sy = (Math.floor(realm / 2) * 2 + y % 2) * cellHeight;
+        const sx = ((quarter % 2) * 2 + x % 2) * cellWidth;
+        const sy = (Math.floor(quarter / 2) * 2 + y % 2) * cellHeight;
         g.drawImage(atlas, sx + 4, sy + 4, cellWidth - 8, cellHeight - 8, px, py, T, T);
+        if (palette.masonry) { g.globalCompositeOperation = 'multiply'; g.fillStyle = palette.accent; g.globalAlpha = .72; g.fillRect(px, py, T, T); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
       }
       const top = y > 0 && !isMasonry(x, y - 1);
       g.fillStyle = top ? '#070e2119' : '#070e2155';
@@ -732,85 +764,30 @@
       if (x + 1 < COLS && !isMasonry(x + 1, y)) g.fillRect(px + T - 2, py, 2, T);
       if (y + 1 < ROWS && !isMasonry(x, y + 1)) {
         g.fillRect(px, py + T - 4, T, 4);
-        if (level.season === 3) {
+        if (level.season >= 3) {
           g.fillStyle = palette.accent + 'a0';
           g.fillRect(px, py + T - 2, T, 2);
         }
       }
       if (top) ledge(g, palette, px, py, !isMasonry(x - 1, y), !isMasonry(x + 1, y));
     }
-    terrainLevel = level;
   }
 
-  const tiles = Render.tiles;
-  Render.tiles = function (level) {
-    if (!campaigns[level.season]) {
-      terrain = terrainLevel = null;
-      return tiles.call(this, level);
-    }
-    if (terrainLevel !== level) paintTerrain(level);
-    ctx.drawImage(terrain, 0, 0, W, H);
+  // render-plus.js caches the result and repaints it when the masonry changes.
+  Render.paintRealm = function (g, level) {
+    if (!campaigns[level.season]) return false;
+    paintTerrain(g, level);
+    return true;
   };
 
-  const platforms = Render.platforms;
-  Render.platforms = function (level) {
-    if (!campaigns[level.season]) return platforms.call(this, level);
-    const palette = campaigns[level.season].realms[realmOf(level.index)];
-    ctx.save();
-    for (const p of level.plats) {
-      const { x, y, w, h } = p;
-      const powered = p.id && level.trigger(p.id);
-      if (p.by !== p.ay || p.pulley) {
-        ctx.strokeStyle = palette.seam;
-        ctx.globalAlpha = .65;
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([5, 3]);
-        ctx.beginPath();
-        for (const rail of [x + 7, x + w - 9]) {
-          ctx.moveTo(rail, 0);
-          ctx.lineTo(rail, y);
-        }
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.globalAlpha = 1;
-      }
-      const metal = ctx.createLinearGradient(0, y, 0, y + h);
-      metal.addColorStop(0, palette.stone);
-      metal.addColorStop(1, palette.seam);
-      ctx.fillStyle = metal;
-      ctx.fillRect(x, y, w, h);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = palette.accent;
-      ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-      ctx.fillStyle = palette.seam;
-      if (p.gate) {
-        for (let py = y + 8; py < y + h - 8; py += 16) ctx.fillRect(x + 5, py, w - 10, 2);
-        ctx.strokeStyle = powered ? '#a2ffd2' : '#ff9d85';
-        ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
-      } else {
-        ctx.fillRect(x + 3, y + h - 5, w - 6, 3);
-        ctx.fillStyle = palette.accent;
-        for (let px = x + 8; px < x + w - 4; px += 24) ctx.fillRect(px, y + 5, 3, 3);
-      }
-      if (p.id?.includes('&')) this.lockBadge(level, p.id, x + w / 2, y + h / 2);
-    }
-    ctx.restore();
-  };
-
-  const torches = Render.torches;
   Render.torches = function (level) {
-    if (!campaigns[level.season]) return torches.call(this, level);
-    const palette = campaigns[level.season].realms[realmOf(level.index)];
+    const palette = paletteOf(level), lamp = palette.lamp || palette.accent;
     ctx.save();
     for (const { x, y } of level.torches) {
-      const glow = ctx.createRadialGradient(x, y, 2, x, y, 36);
-      glow.addColorStop(0, palette.accent + '50');
-      glow.addColorStop(1, palette.accent + '00');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x - 36, y - 36, 72, 72);
+      this.glow(x, y, 40 + Math.sin(this.t * 9 + x) * 1.5, lamp, .42);
       ctx.fillStyle = palette.seam;
       ctx.fillRect(x - 2, y + 4, 4, 15);
-      ctx.strokeStyle = palette.accent;
+      ctx.strokeStyle = lamp;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(x, y - 11);
@@ -821,7 +798,7 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = palette.accent;
+      ctx.fillStyle = lamp;
       ctx.beginPath();
       ctx.ellipse(x, y - 2, 2.7, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -829,9 +806,7 @@
     ctx.restore();
   };
 
-  const lockBadge = Render.lockBadge;
   Render.lockBadge = function (level, id, x, y) {
-    if (!campaigns[level.season]) return lockBadge.call(this, level, id, x, y);
     const groups = id.split('|');
     const sources = groups.find(group => group.includes('&')).split('&');
     const bypassed = groups.some(group => !group.includes('&') && level.trigger(group));
@@ -863,10 +838,10 @@
   };
 
   // Freeze decorative phase offsets while keeping gameplay-driven state visible.
-  for (const pass of ['liquids', 'springs', 'bridges', 'doors', 'gems']) {
+  for (const pass of ['springs', 'bridges', 'doors', 'gems', 'torches']) {
     const draw = Render[pass];
     Render[pass] = function (level) {
-      if (!campaigns[level.season] || !motionPreference.matches) return draw.call(this, level);
+      if (!motionPreference.matches) return draw.call(this, level);
       const time = this.t;
       this.t = 0;
       try { draw.call(this, level); } finally { this.t = time; }

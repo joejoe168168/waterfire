@@ -1,0 +1,217 @@
+/* =========================================================================
+   menus.css — title, panels, win screen, coach. Shared by every season;
+   colours come from the campaign variables in realm-polish.css.
+   ========================================================================= */
+
+/* ---------------- Title ---------------- */
+#ovTitle {
+  background: linear-gradient(90deg, #06101a66, #06101abb), var(--realm-title-backdrop) center / cover;
+  backdrop-filter: none;
+}
+#ovTitle .card {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  width: 1048px;
+  max-width: none;
+  min-height: 560px;
+  padding: 34px 38px 34px 590px;
+  text-align: left;
+  border-color: color-mix(in srgb, var(--celestial-gold) 60%, transparent);
+  background: linear-gradient(118deg, var(--card-a), var(--card-b) 76%);
+}
+#titleArt {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 570px;
+  background: url('assets/jac-jay.webp') 48% 50% / cover;
+  mask-image: linear-gradient(90deg, #000 82%, transparent);
+}
+body.season2 #titleArt { background-image: url('assets/s2-heroes.webp'); }
+body.season3 #titleArt { background-image: url('assets/s3-heroes.webp'); }
+body.season4 #titleArt { background-image: url('assets/s4-heroes.webp'); }
+#ovTitle .season-bar { margin: 0 0 8px; flex-wrap: nowrap; gap: 2px; }
+#ovTitle .season-tab { padding: 6px 9px; white-space: nowrap; }
+h1.logo { margin: 0; font: 900 50px/1.04 var(--display); letter-spacing: 0; text-wrap: balance; }
+h1.logo span { display: block; }
+h1.logo .f { color: var(--fire); text-shadow: 0 0 22px rgba(255, 122, 45, .6), 0 2px 0 #7a2a00; }
+h1.logo .w { color: var(--water); text-shadow: 0 0 22px rgba(55, 182, 255, .6), 0 2px 0 #003a66; }
+h1.logo .amp { margin: 3px 0; font: italic 20px Georgia, serif; color: #d8d2b4; }
+#ovTitle .sub { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .3px; text-transform: none; color: var(--celestial-gold); }
+#ovTitle .tip { margin: 0 0 6px; font-size: 14.5px; line-height: 1.5; color: var(--celestial-muted); text-wrap: pretty; }
+.title-main { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; width: 100%; }
+.title-main .btn { white-space: nowrap; padding-inline: 15px; font-size: 15.5px; }
+#btnContinue { grid-column: 1 / -1; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 20px; font-size: 18px; }
+#btnContinue small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 700 12.5px var(--font); letter-spacing: 0; opacity: .82; }
+#btnContinue[hidden] { display: none; }
+.title-modes { justify-content: flex-start; gap: 8px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--celestial-border); width: 100%; }
+.title-modes .btn { padding: 7px 12px; font-size: 13.5px; box-shadow: none; border-radius: 9px; }
+.title-modes .btn:hover { transform: none; box-shadow: none; border-color: var(--celestial-gold); }
+#btnTrophies { order: 5; } #btnSettings { order: 6; } #btnHow { order: 7; }
+
+/* ---------------- Focus ---------------- */
+.overlay :is(button, input, textarea, [tabindex="0"]):focus-visible,
+body.pad-nav .overlay :is(button, input, textarea):focus { outline: 3px solid var(--realm-focus); outline-offset: 3px; }
+.overlay :is(h2, .sub):focus { outline: none; }
+.btn.danger, body.campaign .btn.danger:not(.ghost) { color: #fff; background: linear-gradient(135deg, #e0604d, #a92f34); box-shadow: 0 5px 0 #571b20; }
+
+/* ---------------- Panels: settings, how to play, trophies ---------------- */
+.overlay:has(.panel-card), #ovConfirm { background: rgba(4, 10, 14, .8); }
+.panel-card { box-sizing: border-box; display: flex; flex-direction: column; width: 860px; max-height: 660px; padding: 22px 26px; text-align: left; }
+#ovSettings .panel-card { height: 480px; }
+#ovSettings .panel-body > .tip { font-size: 14px; line-height: 1.5; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--celestial-border); }
+.panel-head h2 { margin: 0; }
+.panel-body { flex: 1; min-height: 0; overflow: auto; padding: 16px 6px 4px 2px; scrollbar-width: thin; scrollbar-color: var(--celestial-border) transparent; }
+.confirm-card { max-width: 460px; }
+.confirm-card .tip { font-size: 15px; line-height: 1.5; margin: 10px 0 20px; }
+
+.how-heroes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.how-hero { padding: 14px 16px; border-radius: 12px; border: 1px solid; }
+.how-hero.water { background: #0f3b5a80; border-color: #5cc4ff70; } .how-hero.fire { background: #59261380; border-color: #ff9a5c70; }
+.how-hero h3 { margin: 0 0 8px; font: 700 19px var(--display); }
+.how-hero.water h3 { color: #8edbff; } .how-hero.fire h3 { color: #ffb185; }
+.how-hero p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; }
+.how-keys { font-weight: 800; }
+.how-list { display: grid; gap: 9px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.5; color: var(--celestial-muted); }
+.how-list li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; }
+.how-list li > b { color: var(--celestial-gold); }
+.how-list li { text-wrap: pretty; }
+body.campaign kbd { background: color-mix(in srgb, var(--card-a) 70%, #000); border-color: color-mix(in srgb, var(--celestial-ink) 38%, transparent); color: var(--celestial-ink); }
+
+/* ---------------- Settings ---------------- */
+.set-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 0 0; }
+.set-tab { padding: 8px 14px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--celestial-muted); font: 800 14px var(--font); cursor: pointer; }
+.set-tab:hover { color: var(--celestial-ink); }
+.set-tab[aria-selected="true"] { color: var(--celestial-ink); background: var(--tile); border-color: var(--celestial-border); }
+.set-row { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: center; gap: 8px 20px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--celestial-border) 50%, transparent); }
+.set-row:last-child { border: 0; }
+.set-row > div > b, .set-row > label > b { display: block; font-size: 15.5px; }
+.set-row small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--celestial-muted); }
+.set-ctl { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.set-ctl output { width: 46px; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.set-ctl input[type=range] { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: var(--celestial-gold); cursor: pointer; }
+.switch { position: relative; width: 54px; height: 30px; padding: 0; border: 1px solid var(--celestial-border); border-radius: 999px; background: #0008; cursor: pointer; transition: background .15s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--celestial-muted); transition: transform .15s; }
+.switch[aria-checked="true"] { background: #3f9c78; } .switch[aria-checked="true"]::after { transform: translateX(24px); background: #fff; }
+.seg { display: inline-flex; border: 1px solid var(--celestial-border); border-radius: 9px; overflow: hidden; }
+.seg button { padding: 8px 13px; border: 0; background: transparent; color: var(--celestial-muted); font: 800 13.5px var(--font); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--celestial-gold); color: #16201f; }
+.key-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 24px; }
+.key-cols h3 { margin: 0 0 6px; font-size: 15px; color: var(--celestial-gold); }
+.key-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 14.5px; }
+.key-btn { min-width: 72px; min-height: 34px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--celestial-border); background: var(--tile); color: var(--celestial-ink); font: 800 13.5px var(--font); cursor: pointer; }
+.key-btn.waiting { background: var(--celestial-gold); color: #16201f; }
+.key-note { min-height: 21px; margin: 14px 0 0; font-size: 14px; color: var(--celestial-gold); }
+.save-box { box-sizing: border-box; width: 100%; height: 92px; margin: 8px 0; padding: 10px; resize: vertical; border: 1px solid var(--celestial-border); border-radius: 9px; background: #0006; color: var(--celestial-ink); font: 12px/1.4 ui-monospace, Consolas, monospace; user-select: text; -webkit-user-select: text; }
+
+/* ---------------- Trophies ---------------- */
+.trophy-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+.trophy-stats div { padding: 10px 12px; border-radius: 10px; background: var(--tile-off); font-size: 12.5px; color: var(--celestial-muted); }
+.trophy-stats b { display: block; font-size: 20px; color: var(--celestial-ink); font-variant-numeric: tabular-nums; }
+.trophy-group { margin: 16px 0 8px; font: 700 17px var(--display); color: var(--celestial-gold); }
+.trophy-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.trophy { display: grid; grid-template-columns: 44px 1fr; gap: 2px 11px; align-items: center; padding: 10px 12px; border-radius: 11px; border: 1px solid transparent; background: var(--tile-off); color: var(--celestial-muted); }
+.trophy .badge { grid-row: 1 / 3; }
+.trophy b { font-size: 14.5px; line-height: 1.2; } .trophy span:last-child { font-size: 12.5px; line-height: 1.35; }
+.trophy.earned { border-color: color-mix(in srgb, var(--celestial-gold) 65%, transparent); background: var(--tile); } .trophy.earned b { color: var(--celestial-ink); }
+.badge { display: grid; place-items: center; width: 44px; height: 44px; font-size: 21px; background: #0006; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); filter: grayscale(1) opacity(.45); }
+.earned .badge, #trophyPop .badge { filter: none; background: linear-gradient(150deg, #ffeaa9, #d08d2c); }
+#trophyPop { position: absolute; z-index: 6; left: 50%; bottom: 26px; display: grid; grid-template-columns: 52px auto; align-items: center; gap: 0 14px; max-width: 86%; padding: 11px 24px 11px 14px; border-radius: 16px; border: 1px solid #f3d27c; background: linear-gradient(120deg, #2a2414f5, #12181ff5); box-shadow: 0 14px 40px #000a; color: #fff6dd; transform: translate(-50%, 140%); opacity: 0; transition: transform .45s cubic-bezier(.2, 1.2, .4, 1), opacity .3s; pointer-events: none; }
+#trophyPop.show { transform: translate(-50%, 0); opacity: 1; }
+#trophyPop .badge { grid-row: 1 / 3; width: 52px; height: 52px; font-size: 25px; }
+#trophyPop b { font: 700 18px var(--display); } #trophyPop span:last-child { font-size: 13px; color: #e2d6b4; }
+
+/* ---------------- Win screen ---------------- */
+#ovWin .card { width: 600px; box-sizing: border-box; }
+.win-grade { display: flex; flex-direction: column; align-items: center; }
+.win-grade .stars { font-size: 34px; }
+.win-grade.pop .bigrank { animation: rank-in .42s cubic-bezier(.2, 1.5, .4, 1) both; }
+.win-grade.pop .stars .on { display: inline-block; animation: star-in .4s cubic-bezier(.2, 1.7, .4, 1) both; }
+@keyframes rank-in { from { transform: scale(2.1); opacity: 0; } }
+@keyframes star-in { from { transform: scale(0) rotate(-70deg); opacity: 0; } }
+#ovWin .stat { margin-top: 14px; align-items: flex-start; } #ovWin .stat b small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--celestial-muted); }
+#ovWin .stat b small.good { color: #8ff0b5; }
+.win-advice { margin: 14px auto 0; font-size: 14.5px; color: var(--celestial-gold); text-wrap: balance; }
+#ovWin.assisted .bigrank, #ovWin.assisted .stars { filter: grayscale(.8); }
+
+/* ---------------- Coach ---------------- */
+#coach { position: absolute; z-index: 1; left: 50%; top: 60px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: 82%; box-sizing: border-box; padding: 9px 10px 9px 18px; border-radius: 12px; border: 1px solid var(--celestial-gold); background: #071a1ef0; color: var(--celestial-ink); box-shadow: 0 8px 24px #0007; }
+#coach[hidden], #stage.menu #coach { display: none; }
+#coach p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
+#coach button { flex: none; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--celestial-border); background: transparent; color: var(--celestial-muted); font: 700 12.5px var(--font); cursor: pointer; }
+#coach button:hover { color: var(--celestial-ink); }
+
+/* ---------------- Touch pad options ---------------- */
+#touch .pad { opacity: var(--pad-opacity, 1); }
+@media (pointer: coarse) {
+  body.campaign:not(.net-single-pad) #touch.flip .pad.l { left: auto; right: max(9px, env(safe-area-inset-right)); }
+  body.campaign:not(.net-single-pad) #touch.flip .pad.r { right: auto; left: max(9px, env(safe-area-inset-left)); }
+  #coach { top: calc(var(--field-top, 48px) + 6px); max-width: 94vw; padding: 6px 7px 6px 12px; gap: 8px; }
+  #coach p { font-size: 13.5px; }
+  #coach button { min-height: 36px; font-size: 11.5px; }
+}
+
+/* ---------------- Reduced motion, chosen in Settings or by the device ---------------- */
+body.calm *, body.calm *::before, body.calm *::after { transition: none !important; animation: none !important; }
+
+/* ---------------- Phones ---------------- */
+@media (max-width: 650px) and (orientation: portrait), (pointer: coarse) and (max-height: 520px) {
+  #stage.menu #ovTitle { justify-content: safe center; padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+  #stage.menu #ovTitle .card { flex-shrink: 0; min-height: 0; gap: 7px; margin: auto; }
+  #stage.menu .credit { display: none; }
+  #stage.menu #ovTitle .season-bar { margin: 0; gap: 2px; flex-wrap: nowrap; }
+  #stage.menu .season-tab { padding: 6px 8px; font-size: 11.5px; gap: 3px; white-space: nowrap; }
+  #stage.menu h1.logo { font-size: 27px; }
+  #stage.menu h1.logo span { display: inline; }
+  #stage.menu h1.logo .amp { margin: 0 4px; font-size: 16px; }
+  #stage.menu #ovTitle .sub { font-size: 12px; }
+  #stage.menu .title-main { gap: 7px; }
+  #stage.menu .title-main .btn { min-height: 44px; padding: 8px 10px; font-size: 14px; }
+  #stage.menu .title-modes { gap: 6px; margin-top: 3px; padding-top: 9px; }
+  #stage.menu .title-modes .btn { min-height: 38px; padding: 5px 10px; font-size: 12.5px; }
+  #stage.menu #btnContinue small { font-size: 11.5px; }
+  #stage.menu .overlay:has(.panel-card) { padding: 8px; }
+  #stage.menu .panel-card { width: 100%; height: auto; max-height: calc(100dvh - 16px); padding: 12px 14px; }
+  #stage.menu .panel-head { padding-bottom: 8px; } #stage.menu .panel-head h2 { margin: 0; font-size: 20px; }
+  .set-row { grid-template-columns: minmax(0, 1fr) minmax(130px, 42%); }
+  .set-tabs { gap: 2px; padding-top: 8px; } .set-tab { padding: 9px 9px; font-size: 13px; }
+  #stage #trophyPop { bottom: auto; top: calc(var(--hud-height, 48px) + 8px); width: max-content; max-width: 92vw; box-sizing: border-box; transform: translate(-50%, -170%); } #stage #trophyPop.show { transform: translate(-50%, 0); }
+  #stage:has(#coach:not([hidden])) .celestial-course-note { display: none !important; }
+  .how-heroes { gap: 8px; } .how-hero { padding: 10px; }
+  .how-list li { grid-template-columns: 72px 1fr; }
+  #stage.menu #ovWin .stat { gap: 14px; margin-top: 8px; }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .tab-icon, .tab-count { display: none; }
+  #stage #trophyPop { top: 102px; }
+  #stage.menu .season-tab { padding: 7px 11px; font-size: 12.5px; }
+  .set-tab { padding: 9px 6px; }
+  .celestial-realm:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #stage.menu #ovTitle .card { align-items: center; width: 100%; max-width: 420px; padding: clamp(150px, 27dvh, 236px) 16px 16px; text-align: center; }
+  #stage.menu #titleArt { inset: 0 0 auto; width: 100%; height: clamp(146px, 26dvh, 230px) !important; background-position: center 42%; mask-image: linear-gradient(#000 78%, transparent); }
+  #stage.menu .title-main { grid-template-columns: 1fr 1fr; }
+  #stage.menu #btnContinue { align-items: center; } #stage.menu #btnOnline { grid-column: 1 / -1; }
+  #stage.menu .title-modes { justify-content: center; }
+  .key-cols { grid-template-columns: 1fr 1fr; }
+  .seg { flex-wrap: wrap; justify-content: center; }
+  .how-heroes { grid-template-columns: 1fr 1fr; }
+}
+@media (pointer: coarse) and (max-height: 520px) and (orientation: landscape) {
+  #stage.menu #ovTitle .card { width: min(96vw, 800px); padding: 10px 16px 10px 38%; gap: 5px; }
+  #stage.menu #titleArt { width: 36%; background-position: 50% center; mask-image: linear-gradient(90deg, #000 80%, transparent); }
+  #stage.menu #ovTitle .tip { display: none; }
+  #stage.menu h1.logo { font-size: 25px; }
+  #stage.menu .win-grade { flex-direction: row; justify-content: center; gap: 18px; }
+  #stage.menu #ovWin .card { padding: 10px 16px; } #stage.menu #ovWin .bigrank { font-size: 46px; } #stage.menu #ovWin h2 { margin: 0; }
+  #stage.menu #ovWin .challenge-row { margin: 6px 0 0; } #stage.menu .win-advice { margin-top: 6px; }
+}
+@media (max-width: 650px) and (orientation: portrait) and (max-height: 640px) {
+  #stage.menu #ovTitle .tip { display: none; }
+}

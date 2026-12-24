@@ -1,14 +1,56 @@
-:is(body.season2, body.season3) {
+body.campaign {
+  --celestial-ink: #eef7ee;
+  --celestial-muted: #bcd3c9;
+  --celestial-gold: #ffe3a0;
+  --celestial-border: #8fc6ac59;
+  --card-a: #1b3a36;
+  --card-b: #0a1c1e;
+  --panel-a: #12302cf7;
+  --panel-b: #081a1cf5;
+  --tile: #21443f;
+  --tile-off: #0f2624;
+  --realm-title-backdrop: url('assets/forest-temple.webp');
+  --realm-map-backdrop: url('assets/forest-temple.webp');
+  --realm-focus: #ffe9b0;
+}
+body.season2 {
   --celestial-ink: #fcf1df;
   --celestial-muted: #ced5e3;
   --celestial-gold: #f3d69f;
   --celestial-border: #e9c88d56;
-  --realm-title-backdrop: url('assets/s2-sky-sanctum.png');
+  --card-a: #1b2940;
+  --card-b: #0c1426;
+  --panel-a: #121e34f7;
+  --panel-b: #0b1425f5;
+  --tile: #24324b;
+  --tile-off: #111c30;
+  --realm-title-backdrop: url('assets/s2-sky-sanctum.webp');
   --realm-map-backdrop: url('assets/s2-celestial-atlas.webp');
   --realm-focus: #fff0b9;
 }
 
+body.season4 {
+  --card-a: #2a2150;
+  --card-b: #0e0b22;
+  --panel-a: #1c1740f7;
+  --panel-b: #0f0c26f5;
+  --tile: #2d2656;
+  --tile-off: #16122f;
+  --celestial-ink: #f6f0ff;
+  --celestial-muted: #d0c8ea;
+  --celestial-gold: #ffd3a0;
+  --celestial-border: #b79dff66;
+  --realm-title-backdrop: url('assets/s4-crown.webp');
+  --realm-map-backdrop: url('assets/s4-crown.webp');
+  --realm-focus: #ffe2bd;
+}
 body.season3 {
+  --card-a: #1b2940;
+  --card-b: #0c1426;
+  --panel-a: #121e34f7;
+  --panel-b: #0b1425f5;
+  --tile: #24324b;
+  --tile-off: #111c30;
   --celestial-ink: #eff5ff;
   --celestial-muted: #c4d4ee;
   --celestial-gold: #a2f1ec;
@@ -18,79 +60,44 @@ body.season3 {
   --realm-focus: #b9fff5;
 }
 
-:is(body.season2, body.season3) #app {
-  background: radial-gradient(ellipse at 48% 36%, #253651, #0d1528 64%, #070a14);
+body.campaign #app {
+  background: radial-gradient(ellipse at 48% 36%, var(--card-a), var(--card-b) 64%, #070a14);
 }
 
-:is(body.season2, body.season3) .overlay { color: var(--celestial-ink); }
-:is(body.season2, body.season3) .card {
+body.campaign .overlay { color: var(--celestial-ink); }
+body.campaign .card {
   border-color: var(--celestial-border);
-  background: linear-gradient(145deg, #1b2940, #0c1426 78%);
+  background: linear-gradient(145deg, var(--card-a), var(--card-b) 78%);
 }
-:is(body.season2, body.season3) .btn.ghost {
+body.campaign .btn.ghost {
   color: var(--celestial-ink);
-  background: #17243c;
+  background: color-mix(in srgb, var(--card-a) 82%, black);
   border: 1px solid var(--celestial-border);
   box-shadow: 0 4px 0 #070d1b;
 }
-:is(body.season2, body.season3) button:focus-visible {
+body.campaign button:focus-visible {
   outline: 2px solid var(--realm-focus);
   outline-offset: 3px;
 }
 
-:is(body.season2, body.season3) #ovTitle {
-  background: linear-gradient(90deg, #080f2670, #0e162cbb), var(--realm-title-backdrop) center / cover;
-}
-:is(body.season2, body.season3) #ovTitle .card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  width: 1048px;
-  min-height: 546px;
-  justify-content: center;
-  padding: 34px 38px 34px 594px;
-  background: linear-gradient(115deg, #273750, #0b1427 76%);
-  border-color: #edcb89a6;
-}
-:is(body.season2, body.season3) #titleArt {
-  width: 575px;
-  background-position: 48% 50%;
-  mask-image: linear-gradient(90deg, black 80%, transparent);
-}
-:is(body.season2, body.season3) #ovTitle .season-bar { order: -3; margin: 0; }
-:is(body.season2, body.season3) #ovTitle .sub {
-  order: -2;
-  margin: 0;
-  font-size: 12px;
-  font-weight: 900;
-  color: var(--celestial-gold);
-}
-:is(body.season2, body.season3) #ovTitle h1.logo { font-size: 48px; line-height: 1.02; }
-:is(body.season2, body.season3) #ovTitle .row { margin-top: 4px !important; }
-:is(body.season2, body.season3) #ovTitle .tip { order: 1; margin: 3px 0 0; color: var(--celestial-muted); }
-:is(body.season2, body.season3) #ovTitle .keys { order: 2; margin: 0; width: 100%; }
-:is(body.season2, body.season3) #ovTitle .keys .col { background: #0c142780; border-color: #b9cae044; }
-:is(body.season2, body.season3) #ovTitle .keys p { color: var(--celestial-muted); }
-:is(body.season2, body.season3) kbd { background: #26334b; border-color: #67748a; color: #fbf2df; }
-:is(body.season2, body.season3) #ovTitle kbd { min-width: 14px; padding: 2px 5px; }
+body.campaign kbd { background: #26334b; border-color: #67748a; color: #fbf2df; }
 
-:is(body.season2, body.season3) #ovMap {
+body.campaign #ovMap {
   gap: 22px;
   background: linear-gradient(180deg, #0a132fd9, #0b142750 30%, #091223a0 77%, #0b1427ed),
     var(--realm-map-backdrop) center / cover, #101b30;
   backdrop-filter: none;
 }
-:is(body.season2, body.season3) #ovMap .map-header {
+body.campaign #ovMap .map-header {
   width: min(880px, 100%);
   justify-content: space-between;
 }
-:is(body.season2, body.season3) #mapTitle {
+body.campaign #mapTitle {
   font: 700 36px Georgia, serif;
   letter-spacing: 0 !important;
 }
-:is(body.season2, body.season3) #ovMap .season-bar { background: #101a2be8; border-color: var(--celestial-border); }
-:is(body.season2, body.season3) #map.celestial-map {
+body.campaign #ovMap .season-bar { background: #101a2be8; border-color: var(--celestial-border); }
+body.campaign #map.celestial-map {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -107,7 +114,7 @@ body.season3 {
 }
 .celestial-realms {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--realms, 4), minmax(0, 1fr));
   gap: 10px;
 }
 .celestial-realm {
@@ -122,7 +129,8 @@ body.season3 {
   border: 1px solid #ecdfce88;
   border-radius: 12px;
   background: linear-gradient(0deg, #07101efc 5%, #0a1328ad 39%, #0a132812 90%),
-    var(--realm-image) center / cover, #172237;
+    linear-gradient(var(--realm-wash, transparent), var(--realm-wash, transparent)),
+    var(--realm-image) var(--realm-crop, center) / cover, #172237;
   box-shadow: 0 6px 18px #0409137a;
 }
 .celestial-realm[aria-pressed="true"] {
@@ -136,7 +144,7 @@ body.season3 {
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: 16px;
   padding: 16px;
-  background: linear-gradient(100deg, #121e34f7, #0b1425f5);
+  background: linear-gradient(100deg, var(--panel-a), var(--panel-b));
   border: 1px solid var(--celestial-border);
   border-radius: 14px;
   box-shadow: 0 12px 35px #04091482;
@@ -157,12 +165,12 @@ body.season3 {
   padding: 0;
   border: 1px solid #8396b178;
   border-radius: 8px;
-  background: #24324b;
+  background: var(--tile);
   color: var(--celestial-ink);
   font: 900 18px var(--font);
   cursor: pointer;
 }
-.celestial-level.is-locked { background: #111c30; color: #b6c0d3; border-color: #7285a04a; }
+.celestial-level.is-locked { background: var(--tile-off); color: #b6c0d3; border-color: #7285a04a; }
 .celestial-level[aria-pressed="true"] { border-color: var(--realm-accent); }
 @media (hover: hover) {
   .celestial-realm:hover,
@@ -235,40 +243,35 @@ body.season3 {
   font-size: 12px;
 }
 .celestial-medal.earned { background: var(--celestial-gold); color: #172035; }
-:is(body.season2, body.season3) .celestial-launch:disabled {
+body.campaign .celestial-launch:disabled {
   transform: none;
   color: #bac5d7;
   background: #26324a;
   box-shadow: none;
   cursor: default;
 }
-:is(body.season2, body.season3) #totalStars {
+body.campaign #totalStars {
   margin: 0 4px;
   padding: 6px 10px;
   color: var(--celestial-ink);
   font-weight: 900;
   text-shadow: 0 2px 4px #000;
 }
-:is(body.season2, body.season3) #ovTitle:not(.show) ~ .credit,
-body:not(.season2, .season3) .celestial-pause-help,
-body:not(.season2, .season3) .celestial-pause, .celestial-touch-pause { display: none; }
+body.campaign #ovTitle:not(.show) ~ .credit,
+.celestial-touch-pause { display: none; }
 @media (pointer: coarse) {
-  :is(body.season2, body.season3) .celestial-key-pause { display: none; }
-  :is(body.season2, body.season3) .celestial-touch-pause { display: block; }
+  body.campaign .celestial-key-pause { display: none; }
+  body.campaign .celestial-touch-pause { display: block; }
 }
 
-body.season3 #ovTitle .card {
-  border-color: #8fdfdf9c;
-  background: linear-gradient(125deg, #232d4e, #10152d 75%);
-}
 
-:is(body.season2, body.season3) .hud { gap: 8px; height: 50px; background: linear-gradient(#070e1c95, transparent); }
-:is(body.season2, body.season3) .hud[inert] { visibility: hidden; }
-:is(body.season2, body.season3) .hud .pill { min-height: 28px; background: #0b1425f2; border-color: var(--celestial-border); }
-:is(body.season2, body.season3) .hud button { min-width: 26px; min-height: 26px; }
-:is(body.season2, body.season3) #lvlName { color: var(--celestial-ink) !important; }
-:is(body.season2, body.season3) #runGoal { color: var(--celestial-muted); margin-left: 0; }
-:is(body.season2, body.season3) #toast {
+body.campaign .hud { gap: 8px; height: 50px; background: linear-gradient(#070e1c95, transparent); }
+body.campaign .hud[inert] { visibility: hidden; }
+body.campaign .hud .pill { min-height: 28px; background: #0b1425f2; border-color: var(--celestial-border); }
+body.campaign .hud button { min-width: 26px; min-height: 26px; }
+body.campaign #lvlName { color: var(--celestial-ink) !important; }
+body.campaign #runGoal { color: var(--celestial-muted); margin-left: 0; }
+body.campaign #toast {
   width: max-content;
   max-width: 80%;
   box-sizing: border-box;
@@ -277,61 +280,49 @@ body.season3 #ovTitle .card {
   border-color: var(--celestial-border);
   text-align: center;
 }
-:is(body.season2, body.season3) #ovPause .tip, :is(body.season2, body.season3) #ovWin .stat,
-:is(body.season2, body.season3) #ovWin .ranktable { color: var(--celestial-muted); }
+body.campaign #ovPause .tip, body.campaign #ovWin .stat,
+body.campaign #ovWin .ranktable { color: var(--celestial-muted); }
 
 @media (max-width:650px) and (orientation:portrait), (pointer:coarse) and (max-height:500px) {
-  :is(body.season2, body.season3) #stage.menu #ovTitle .card {
-    gap: 10px;
-    padding: 190px 18px 22px;
-  }
-  :is(body.season2, body.season3) #stage.menu #titleArt {
-    background-position: center 56%;
-    mask-image: linear-gradient(black 75%, transparent);
-  }
-  :is(body.season2, body.season3) #stage.menu #ovTitle h1.logo { font-size: 28px; }
-  :is(body.season2, body.season3) #stage.menu #ovTitle .sub { font-size: 10px; }
-  :is(body.season2, body.season3) #stage.menu #ovTitle .keys { margin: 0; }
-  :is(body.season2, body.season3) #stage.menu #ovTitle .keys .col { padding: 9px; }
-  :is(body.season2, body.season3) #stage.menu #ovMap { gap: 14px; }
-  :is(body.season2, body.season3) #ovMap .map-header { justify-content: center; gap: 8px; }
+  body.campaign #stage.menu #ovMap { gap: 14px; }
+  body.campaign #ovMap .map-header { justify-content: center; gap: 8px; }
   body.season3 #ovMap .season-tab { padding: 6px 8px; font-size: 11px; }
-  :is(body.season2, body.season3) #mapTitle { width: 100%; font-size: 28px; text-align: center; }
-  :is(body.season2, body.season3) #map.celestial-map { gap: 12px; }
+  body.campaign #mapTitle { width: 100%; font-size: 28px; text-align: center; }
+  body.campaign #map.celestial-map { gap: 12px; }
   .celestial-realm { min-height: 88px; padding: 9px 10px; }
   .celestial-realm-name { font-size: 15px; }
   .celestial-realm-progress { font-size: 10px; margin-top: 4px; }
   .celestial-chamber { grid-template-columns: minmax(0, 1fr) minmax(190px, .6fr); padding: 12px; gap: 12px; }
   .celestial-level-name { font-size: 21px; }
-  :is(body.season2, body.season3) #ovMap > .row { gap: 7px; padding-bottom: 10px; }
-  :is(body.season2, body.season3) #ovMap > .row .btn { font-size: 12px; }
+  body.campaign #ovMap > .row { gap: 7px; padding-bottom: 10px; }
+  body.campaign #ovMap > .row .btn { font-size: 12px; }
 }
 
 @media (max-width:650px) and (orientation:portrait) {
-  :is(body.season2, body.season3) #ovMap { background-position: center; }
+  body.campaign #ovMap { background-position: center; }
   .celestial-realms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .celestial-chamber { grid-template-columns: minmax(0, 1fr); }
   .celestial-details { border: 0; border-top: 1px solid var(--celestial-border); padding: 10px 0 0; }
   .celestial-launch { width: 100%; min-height: 42px; }
-  :is(body.season2, body.season3) #app:has(.celestial-mobile-bar:not([hidden])) { padding-top: 52px; }
+  body.campaign #app:has(.celestial-mobile-bar:not([hidden])) { padding-top: 52px; }
   .celestial-mobile-bar {
     position: absolute;
     z-index: 2;
     inset: 0 0 auto;
     pointer-events: none;
   }
-  :is(body.season2, body.season3) .celestial-mobile-bar .hud {
+  body.campaign .celestial-mobile-bar .hud {
     position: static;
     height: auto;
     padding: max(8px, env(safe-area-inset-top)) 10px 0;
     flex-wrap: wrap;
     justify-content: center;
   }
-  :is(body.season2, body.season3) .celestial-mobile-bar .hud .pill:first-child { flex: 1 1 100%; }
-  :is(body.season2, body.season3) .celestial-mobile-bar .hud .pill { padding: 3px 8px; font-size: 13px; }
-  :is(body.season2, body.season3) .celestial-mobile-bar .hud button { min-width: 30px; min-height: 36px; }
-  :is(body.season2, body.season3) .celestial-mobile-bar .hud .solo-badge { white-space: nowrap; font-size: 10px; }
-  :is(body.season2, body.season3) .celestial-mobile-bar #toast {
+  body.campaign .celestial-mobile-bar .hud .pill:first-child { flex: 1 1 100%; }
+  body.campaign .celestial-mobile-bar .hud .pill { padding: 3px 8px; font-size: 13px; }
+  body.campaign .celestial-mobile-bar .hud button { min-width: 30px; min-height: 36px; }
+  body.campaign .celestial-mobile-bar .hud .solo-badge { white-space: nowrap; font-size: 10px; }
+  body.campaign .celestial-mobile-bar #toast {
     position: static;
     transform: none;
     margin: 8px auto 0;
@@ -348,7 +339,7 @@ body.season3 #ovTitle .card {
   padding: 3px 7px 3px 5px; border: 1px solid var(--realm-accent); border-radius: 7px;
   color: var(--realm-accent); background: #0a1429e8; font: 700 12px Georgia, serif;
 }
-:is(body.season2, body.season3) #stage .celestial-realm-seal svg { display: block; position: static; inset: auto; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
+body.campaign #stage .celestial-realm-seal svg { display: block; position: static; inset: auto; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
 .celestial-realm-track { display: block; flex: none; height: 3px; margin-top: 7px; border-radius: 2px; background: #ccd7e240; overflow: hidden; }
 .celestial-realm-track::before { content: ''; display: block; width: var(--cleared); height: 100%; background: var(--realm-accent); }
 .celestial-route {
@@ -393,7 +384,7 @@ body.season3 #ovTitle .card {
 @media (max-width:650px) and (orientation:portrait), (pointer:coarse) and (max-height:500px) {
   .celestial-realm { min-height: 108px; }
   .celestial-realm-seal { top: 7px; left: 8px; padding: 2px 6px 2px 4px; }
-  :is(body.season2, body.season3) #stage .celestial-realm-seal svg { width: 16px; height: 16px; }
+  body.campaign #stage .celestial-realm-seal svg { width: 16px; height: 16px; }
   .celestial-realm-track { margin-top: 5px; }
   .celestial-recall, .celestial-note-toggle { min-height: 44px; }
   .celestial-route { min-height: 44px; }
@@ -434,22 +425,22 @@ body.season3 #ovTitle .card {
 /* Give longer late-game clues the width to wrap without clipping the
    season switcher above the atlas or the return-to-title row below. */
 @media (min-width: 651px) and (min-height: 501px) {
-  :is(body.season2, body.season3) #ovMap { overflow: auto; justify-content: safe center; }
+  body.campaign #ovMap { overflow: auto; justify-content: safe center; }
   .celestial-chamber:has(.celestial-note-text:not([hidden])) { grid-template-columns: minmax(0, 1fr) 380px; }
 }
 .celestial-details:has(.celestial-note[hidden]) .celestial-launch { grid-column: 1 / -1; }
 .celestial-course, .celestial-course-note, .celestial-partner { display: none; }
-:is(body.season2, body.season3) .celestial-partner:not([hidden]) {
+body.campaign .celestial-partner:not([hidden]) {
   display: inline-block; font-weight: 900; white-space: nowrap; color: #aaf9dc;
 }
-:is(body.season2, body.season3) #hud .pill:has(.celestial-partner:not([hidden])) #runGoal { display: none; }
-:is(body.season2, body.season3) #hud .pill:first-child { min-width: 0; }
-:is(body.season2, body.season3) #lvlName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:is(body.season2, body.season3) #hud .gem i {
+body.campaign #hud .pill:has(.celestial-partner:not([hidden])) #runGoal { display: none; }
+body.campaign #hud .pill:first-child { min-width: 0; }
+body.campaign #lvlName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.campaign #hud .gem i {
   transform: none; width: 14px; height: 16px; border-radius: 0;
   clip-path: polygon(50% 0%, 100% 30%, 94% 65%, 50% 100%, 6% 65%, 0 30%);
 }
-:is(body.season2, body.season3) #hud .gem i::after {
+body.campaign #hud .gem i::after {
   content: ""; display: block; height: 100%; background: #fff9; clip-path: polygon(26% 32%, 65% 26%, 50% 94%);
 }
 
@@ -477,12 +468,12 @@ body.season3 #ovTitle .card {
    neither thumb should have to cover a hero, a lever or an exit. Remote
    controllers have their own layout and Season 1 keeps the original framing. */
 @media (pointer: coarse) {
-  :is(body.season2, body.season3):not(.net-single-pad) {
-    --pad-size: clamp(44px, 13.7vw, 66px);
+  body.campaign:not(.net-single-pad) {
+    --pad-size: min(calc(var(--pad-scale, 1) * clamp(44px, 13.7vw, 66px)), calc((100vw - 4 * var(--pad-gap) - 24px) / 6));
     --pad-gap: clamp(4px, 1.4vw, 10px);
     --hud-height: 48px;
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #stage:not(.menu) {
+  body.campaign:not(.net-single-pad) #stage:not(.menu) {
     box-sizing: border-box;
     width: 100vw;
     height: 100dvh;
@@ -491,7 +482,7 @@ body.season3 #ovTitle .card {
       linear-gradient(#061020f2, #0a1929bb 48%, #07101df5),
       var(--course-art, var(--realm-title-backdrop)) center / cover, #071120;
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #stage:not(.menu) #game {
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #game {
     inset: var(--field-top) auto auto 50%;
     transform: translateX(-50%);
     width: var(--field-width);
@@ -499,7 +490,7 @@ body.season3 #ovTitle .card {
     box-shadow: 0 0 0 1px var(--celestial-border), 0 8px 30px #0008;
     touch-action: none;
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud:not([inert]) {
+  body.campaign:not(.net-single-pad) #hud:not([inert]) {
     box-sizing: border-box;
     padding: 0 max(4px, env(safe-area-inset-right)) 0 max(4px, env(safe-area-inset-left)) !important;
     gap: 4px;
@@ -508,7 +499,7 @@ body.season3 #ovTitle .card {
     background: #081224dc;
     font-size: 13px !important;
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud .pill {
+  body.campaign:not(.net-single-pad) #hud .pill {
     padding: 0 !important;
     gap: 4px !important;
     background: none !important;
@@ -518,7 +509,7 @@ body.season3 #ovTitle .card {
     backdrop-filter: none;
     white-space: nowrap;
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud button {
+  body.campaign:not(.net-single-pad) #hud button {
     box-sizing: border-box;
     min-width: 44px !important;
     min-height: 44px !important;
@@ -526,17 +517,17 @@ body.season3 #ovTitle .card {
     border-radius: 10px;
     color: var(--celestial-ink);
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud button:is(:active, [aria-pressed="true"]) { background: #394856; }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud #btnMenu { font-size: 13px !important; }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud .pill:first-child { min-width: 0; }
-  :is(body.season2, body.season3):not(.net-single-pad) #lvlName {
+  body.campaign:not(.net-single-pad) #hud button:is(:active, [aria-pressed="true"]) { background: #394856; }
+  body.campaign:not(.net-single-pad) #hud #btnMenu { font-size: 13px !important; }
+  body.campaign:not(.net-single-pad) #hud .pill:first-child { min-width: 0; }
+  body.campaign:not(.net-single-pad) #lvlName {
     overflow: hidden; text-overflow: ellipsis; margin-left: 2px !important;
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud .gem { gap: 5px; margin-inline: 3px; }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud .gem i { height: 9px; width: 9px; border-radius: 2px; }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud #soloBadge { display: none; }
-  :is(body.season2, body.season3) #touch .touch-tools { display: none; }
-  :is(body.season2, body.season3) #touch .pad {
+  body.campaign:not(.net-single-pad) #hud .gem { gap: 5px; margin-inline: 3px; }
+  body.campaign:not(.net-single-pad) #hud .gem i { height: 9px; width: 9px; border-radius: 2px; }
+  body.campaign:not(.net-single-pad) #hud #soloBadge { display: none; }
+  body.campaign #touch .touch-tools { display: none; }
+  body.campaign #touch .pad {
     gap: var(--pad-gap);
     --pad-rim: #ffc98a;
     --pad-face: #ad4325;
@@ -544,14 +535,14 @@ body.season3 #ovTitle .card {
     --pad-light: #ff9850;
     color: var(--pad-rim);
   }
-  :is(body.season2, body.season3) #touch .pad.r,
-  :is(body.season2, body.season3):has(#soloBadge.w) #touch.solo .pad.l {
+  body.campaign #touch:not(.solo) .pad.r,
+  body.campaign:has(#soloBadge.w) #touch.solo .pad {
     --pad-rim: #b0eeff;
     --pad-face: #166696;
     --pad-base: #152c57;
     --pad-light: #3dc5f4;
   }
-  :is(body.season2, body.season3) #touch .pad::before {
+  body.campaign #touch .pad::before {
     color: var(--pad-rim);
     top: -24px;
     left: 0;
@@ -560,10 +551,13 @@ body.season3 #ovTitle .card {
     white-space: nowrap;
     letter-spacing: .6px;
   }
-  :is(body.season2, body.season3) #touch.solo .pad.l::before { content: "FIRE JAY"; color: var(--pad-rim); }
-  :is(body.season2, body.season3):has(#soloBadge.w) #touch.solo .pad.l::before { content: "WATER JAC"; }
-  :is(body.season2, body.season3) #touch.solo .pad.r::before { content: "SWAP"; }
-  :is(body.season2, body.season3) #touch .tb {
+  body.campaign #touch.solo .pad.l::before { content: "FIRE JAY"; color: var(--pad-rim); }
+  body.campaign:has(#soloBadge.w) #touch.solo .pad.l::before { content: "WATER JAC"; }
+  body.campaign #touch.solo .pad.r::before { content: "SWAP · JUMP"; color: var(--pad-rim); }
+  /* Solo: one thumb runs, the other jumps and swaps. Both key sets drive the active hero. */
+  body.campaign #touch.solo .pad.r [data-k="KeyW"] { display: flex; }
+  body.campaign #touch.solo .pad.l [data-k="ArrowUp"] { display: none; }
+  body.campaign #touch .tb {
     box-sizing: border-box;
     width: var(--pad-size);
     height: var(--pad-size);
@@ -575,33 +569,33 @@ body.season3 #ovTitle .card {
     background: linear-gradient(155deg, var(--pad-face), var(--pad-base));
     box-shadow: inset 0 2px 0 #ffffff42, inset 0 -4px 0 #060a243a, 0 3px 6px #0007;
   }
-  :is(body.season2, body.season3) #touch .tb:is([data-k="KeyW"], [data-k="ArrowUp"]) {
+  body.campaign #touch .tb:is([data-k="KeyW"], [data-k="ArrowUp"]) {
     border-radius: 50%;
     background: radial-gradient(ellipse at 45% 15%, var(--pad-light), var(--pad-face) 75%);
     border-color: var(--pad-rim);
   }
-  :is(body.season2, body.season3) #touch.solo [data-k="ShiftLeft"] {
+  body.campaign #touch.solo [data-k="ShiftLeft"] {
     background: linear-gradient(135deg, #a55030, #166691);
     border-color: #e1d9d0;
   }
-  :is(body.season2, body.season3) #touch .tb:active {
+  body.campaign #touch .tb:active {
     box-shadow: inset 0 0 0 2px white, inset 0 2px 6px #0005;
     filter: brightness(1.4);
   }
 }
 
 @media (pointer: coarse) and (orientation: portrait) {
-  :is(body.season2, body.season3):not(.net-single-pad) #app:has(.celestial-mobile-bar:not([hidden])) { padding-top: 0; }
-  :is(body.season2, body.season3):not(.net-single-pad) #stage:not(.menu) {
+  body.campaign:not(.net-single-pad) #app:has(.celestial-mobile-bar:not([hidden])) { padding-top: 0; }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) {
     --field-height: min(62.5vw, calc(100dvh - 266px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
     --field-width: calc(1.6 * var(--field-height));
     --field-top: max(calc(50% - var(--field-height) / 2),
       min(calc(244px + env(safe-area-inset-top)), calc(100dvh - var(--field-height) - var(--pad-size) - 58px - env(safe-area-inset-bottom))));
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #touch { bottom: max(16px, env(safe-area-inset-bottom)); }
-  :is(body.season2, body.season3):not(.net-single-pad) #touch .pad.l { left: max(7px, 2vw); }
-  :is(body.season2, body.season3):not(.net-single-pad) #touch .pad.r { right: max(7px, 2vw); }
-  :is(body.season2, body.season3):not(.net-single-pad) #stage:not(.menu) .celestial-course {
+  body.campaign:not(.net-single-pad) #touch { bottom: max(16px, env(safe-area-inset-bottom)); }
+  body.campaign:not(.net-single-pad) #touch .pad.l { left: max(7px, 2vw); }
+  body.campaign:not(.net-single-pad) #touch .pad.r { right: max(7px, 2vw); }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) .celestial-course {
     position: absolute;
     inset: calc(var(--field-top) + var(--field-height)) 8px calc(var(--pad-size) + 48px + env(safe-area-inset-bottom));
     overflow: hidden;
@@ -615,7 +609,7 @@ body.season3 #ovTitle .card {
     color: var(--celestial-ink);
     pointer-events: none;
   }
-  :is(body.season2, body.season3):not(.net-single-pad):not(:has(#toast.show)) #stage:not(.menu) .celestial-course-note:not(:empty) {
+  body.campaign:not(.net-single-pad):not(:has(#toast.show)) #stage:not(.menu) .celestial-course-note:not(:empty) {
     position: absolute; inset: calc(101px + env(safe-area-inset-top)) 6% auto;
     height: calc(var(--field-top) - 110px - env(safe-area-inset-top));
     display: flex; justify-content: center; align-items: center;
@@ -627,25 +621,25 @@ body.season3 #ovTitle .card {
   .celestial-course-title svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 }
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 650px) {
-  :is(body.season2, body.season3):not(.net-single-pad) .celestial-mobile-bar {
+  body.campaign:not(.net-single-pad) .celestial-mobile-bar {
     padding-top: env(safe-area-inset-top);
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud:not([inert]) {
+  body.campaign:not(.net-single-pad) #hud:not([inert]) {
     --hud-height: 94px;
     justify-content: space-between;
     align-content: center;
     flex-wrap: wrap;
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud .pill:first-child { flex: 1 1 0; }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud .pill:last-child {
+  body.campaign:not(.net-single-pad) #hud .pill:first-child { flex: 1 1 0; }
+  body.campaign:not(.net-single-pad) #hud .pill:last-child {
     flex: 1 0 100%;
     justify-content: space-between;
     gap: 0 !important;
     border-top: 1px solid #caf7ff21;
     border-radius: 0;
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud .pill:nth-child(2) { margin-right: 6px; }
-  :is(body.season2, body.season3):not(.net-single-pad) .celestial-mobile-bar #toast {
+  body.campaign:not(.net-single-pad) #hud .pill:nth-child(2) { margin-right: 6px; }
+  body.campaign:not(.net-single-pad) .celestial-mobile-bar #toast {
     margin-top: 6px;
     padding: 6px 8px;
     font-size: clamp(12px, 3.3vw, 15px);
@@ -655,43 +649,47 @@ body.season3 #ovTitle .card {
 }
 @media (pointer: coarse) and (max-width: 480px),
        (pointer: coarse) and (orientation: landscape) and (max-width: 850px) {
-  :is(body.season2, body.season3):not(.net-single-pad) #runGoal { display: none; }
+  body.campaign:not(.net-single-pad) #runGoal { display: none; }
 }
 @media (pointer: coarse) and (orientation: portrait) and (max-height: 615px) {
   .celestial-course-title { display: none; }
 }
 @media (pointer: coarse) and (orientation: portrait) and (max-height: 539px),
        (pointer: coarse) and (orientation: portrait) and (min-aspect-ratio: 7/9) {
-  :is(body.season2, body.season3):not(.net-single-pad) #stage:not(.menu) .celestial-course,
-  :is(body.season2, body.season3):not(.net-single-pad) #stage:not(.menu) .celestial-course-note { display: none !important; }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) .celestial-course,
+  body.campaign:not(.net-single-pad) #stage:not(.menu) .celestial-course-note { display: none !important; }
 }
 @media (pointer: coarse) and (max-width: 720px) {
-  :is(body.season2, body.season3):not(.net-single-pad) #hud .celestial-partner:not([hidden]) { font-size: 11px; }
-  :is(body.season2, body.season3):not(.net-single-pad) #hud .pill:has(.celestial-partner:not([hidden])) .celestial-seal-count { display: none; }
+  body.campaign:not(.net-single-pad) #hud .celestial-partner:not([hidden]) { font-size: 11px; }
+  body.campaign:not(.net-single-pad) #hud .pill:has(.celestial-partner:not([hidden])) .celestial-seal-count { display: none; }
 }
 @media (pointer: coarse) and (orientation: landscape) {
-  :is(body.season2, body.season3):not(.net-single-pad) {
-    --pad-size: clamp(44px, min(6.5vw, 14dvh), 66px);
+  body.campaign:not(.net-single-pad) {
+    --pad-size: calc(var(--pad-scale, 1) * clamp(44px, min(6.5vw, 14dvh), 66px));
     --pad-gap: clamp(5px, 1vw, 9px);
     --gutter: calc(2 * var(--pad-size) + var(--pad-gap) + 18px + max(env(safe-area-inset-left), env(safe-area-inset-right)));
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #stage:not(.menu) {
+  body.campaign:not(.net-single-pad) #stage:not(.menu) {
     --field-space: calc(100dvh - var(--hud-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     --field-width: min(calc(100vw - 2 * var(--gutter)), calc(1.6 * var(--field-space)));
     --field-height: min(calc(var(--field-width) * .625), var(--field-space));
     --field-top: calc(env(safe-area-inset-top) + var(--hud-height) + (var(--field-space) - var(--field-height)) / 2);
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #touch { bottom: max(14px, env(safe-area-inset-bottom)); }
-  :is(body.season2, body.season3):not(.net-single-pad) #touch .pad {
+  body.campaign:not(.net-single-pad) #touch { bottom: max(14px, env(safe-area-inset-bottom)); }
+  body.campaign:not(.net-single-pad) #touch .pad {
     display: grid;
     grid-template-columns: repeat(2, var(--pad-size));
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #touch .pad.l { left: calc(9px + env(safe-area-inset-left)); }
-  :is(body.season2, body.season3):not(.net-single-pad) #touch .pad.r { right: calc(9px + env(safe-area-inset-right)); }
-  :is(body.season2, body.season3):not(.net-single-pad) #touch .tb:is([data-k="KeyW"], [data-k="ArrowUp"], [data-k="ShiftLeft"]) {
+  body.campaign:not(.net-single-pad) #touch .pad.l { left: calc(9px + env(safe-area-inset-left)); }
+  body.campaign:not(.net-single-pad) #touch .pad.r { right: calc(9px + env(safe-area-inset-right)); }
+  body.campaign:not(.net-single-pad) #touch .tb:is([data-k="KeyW"], [data-k="ArrowUp"], [data-k="ShiftLeft"]) {
     grid-row: 1; grid-column: 1 / -1; justify-self: center;
   }
-  :is(body.season2, body.season3):not(.net-single-pad) #stage:not(.menu) #toast {
+  body.campaign:not(.net-single-pad) #touch.solo .pad.r [data-k="KeyW"] {
+    grid-row: 2; justify-self: end; --pad-size: calc(1.2 * min(calc(var(--pad-scale, 1) * clamp(44px, 13.7vw, 66px)), 66px));
+  }
+  body.campaign:not(.net-single-pad) #touch.solo .pad.r [data-k="ShiftLeft"] { justify-self: end; }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #toast {
     top: calc(env(safe-area-inset-top) + var(--hud-height) + 3px);
     max-width: 92vw;
     padding: 5px 10px;

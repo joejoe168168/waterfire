@@ -62,17 +62,9 @@ for(const [label,title,act]of [['Ⅱ','Pause game',()=>Game.togglePause()],['?',
 $('touch').appendChild(touchTools);
 const experienceStyle=document.createElement('style');
 experienceStyle.textContent=`
+/* Pinch zoom stays available in menus; double-tap zoom and scrolling never interrupt play. */
+#stage:not(.menu),#stage:not(.menu) *{touch-action:none}#touch,#netTouch,#ovGamepad{touch-action:none}
 #stage{flex-shrink:0}
-.node{font-family:var(--font)}.node .name{font-size:11px;top:67px;max-width:126px;white-space:normal;line-height:1.25}
-.node .medals{top:99px}.node:disabled{opacity:.65}
-.map.expanded .node{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:18px}
-.map.expanded .node .name{top:54px;width:108px;font-size:10px;line-height:1.2}
-.map.expanded .node .medals{top:82px;font-size:9px}
-.map.expanded .node .rank{top:0;right:-6px;width:22px;height:22px;font-size:11px}
-.map.dense .node{width:42px;height:42px;margin:-21px 0 0 -21px;font-size:15px}
-.map.dense .node .name{top:43px;width:86px;max-width:86px;font-size:9px;line-height:1.12}
-.map.dense .node .medals{top:64px;font-size:7.5px;letter-spacing:0}
-.map.dense .node .rank{width:16px;height:16px;font-size:9px;line-height:16px;top:-7px;right:-11px}
 #touch{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;z-index:5;height:90px}
 #touch .tb{width:50px;height:50px;font-size:20px;background:#0b293be8;box-shadow:0 3px 15px #0006}
 #touch .pad{bottom:0;gap:6px}#touch .pad.l{left:10px}#touch .pad.r{right:10px}
@@ -89,16 +81,6 @@ experienceStyle.textContent=`
  #stage.menu{width:100vw;height:100dvh;transform:none!important;border-radius:0;box-shadow:none}
  #stage.menu #game{opacity:.35}
  #stage.menu .overlay{padding:16px;box-sizing:border-box;gap:14px;overflow:auto;justify-content:flex-start}
- #stage.menu #ovTitle .card{width:100%;min-width:0!important;min-height:0;max-width:440px;padding:190px 20px 24px;margin:auto}
- #stage.menu .season-bar{margin:4px auto 8px}#stage.menu .season-tab{padding:5px 10px;font-size:12px}
- #stage.menu #titleArt{width:100%;height:175px!important;bottom:auto;background-position:center 58%;mask-image:linear-gradient(#000 75%,transparent)}
- #stage.menu #ovTitle h1.logo{font-size:27px;line-height:1.15}
- #stage.menu #ovTitle h1.logo span{display:inline}#stage.menu #ovTitle h1.logo .amp{font-size:16px;margin:0 4px}
- #stage.menu #ovTitle .sub{font-size:9px}#stage.menu #ovTitle .keys{margin-top:14px}
- #stage.menu #ovTitle .tip{font-size:11px}#stage.menu .credit{display:none}
- #stage.menu .map{width:100%;height:auto;min-height:600px;overflow:visible;display:grid;grid-template-columns:repeat(3,1fr);gap:42px 8px;padding:18px 0 44px;flex-shrink:0}
- #stage.menu .map svg{display:none}#stage.menu .node{position:relative;left:auto!important;top:auto!important;margin:0 auto;width:54px;height:54px;font-size:18px}
- #stage.menu .node .name{top:56px;font-size:9px;max-width:100px}#stage.menu .node .medals{top:83px}
  #stage.menu .card{min-width:0;max-width:100%;box-sizing:border-box;padding:24px 16px;margin:auto}
  #stage.menu .challenge-row{flex-wrap:wrap}#stage.menu .stat{gap:14px}
  #stage.menu .bigrank{font-size:72px}#stage.menu h2{font-size:22px;margin-top:8px}

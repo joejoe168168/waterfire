@@ -22,6 +22,17 @@
   const clientId = Math.random().toString(36).slice(2, 10);
   const newRemoteInput = () => ({ l: 0, r: 0, j: 0, jSeq: 0, lastSeq: 0 });
 
+  // Everything below arrives from another device: check the shape once, here, before it reaches the world.
+  const heroName = h => h === 'fire' || h === 'water';
+  const listOf = (v, ok) => v === undefined || (Array.isArray(v) && v.every(ok));
+  const nums = n => v => Array.isArray(v) && v.length >= n && v.every(Number.isFinite);
+  const bits = v => typeof v === 'string';
+  const validSnapshot = st => Number.isFinite(st.tm) && Number.isFinite(st.d) && nums(9)(st.f) && nums(9)(st.w) && bits(st.gm) &&
+    listOf(st.hc, Number.isFinite) && listOf(st.bx, nums(5)) && listOf(st.lv, Number.isFinite) && listOf(st.bt, Number.isFinite) &&
+    listOf(st.tr, Number.isFinite) && listOf(st.pl, nums(4)) && listOf(st.pu, Number.isFinite) && listOf(st.cr, nums(3)) &&
+    listOf(st.fr, bits) && listOf(st.fa, nums(4));
+  const REJOIN_DELAYS = [1800, 3000, 5000, 8000, 12000, 20000];
+
   const NetCoop = {
     active: false,
     role: null,          // 'host' | 'guest'
@@ -53,6 +64,24 @@
     snapshotSerial: 0,
     awaitingWorld: false,
     padResets: [],
+    rejoins: 0,          // Attempts made since the link to the host was lost
+
+    // Run a navigation change on the host's authority. Never leaves that authority switched on.
+    asHost(fn) {
+      this._applyingHost = true;
+      try { return fn(); } finally { this._applyingHost = false; }
+    },
+
+    // Levels both devices can open. An older cached copy may lack the host's newest season.
+    hasLevel(season, index) {
+      const pack = Game.seasonPack(season);
+      return !!pack && (index === undefined || (Number.isInteger(index) && index >= 0 && index < pack.length));
+    },
+
+    missingLevel() {
+      UI.toast('This phone has an older version of the game. Reload the page to play this level.', 4200);
+      this.setStatus('Reload this page: the host has a newer version of the game.', 'warn');
+    },
 
     otherHero(h) { return h === 'fire' ? 'water' : 'fire'; },
 
@@ -66,6 +95,20 @@
 
     haptic(ms = 10) {
       try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+    },
+
+    // A TV host receives no touches of its own; without this the screen dims mid-level.
+    keepAwake(on) {
+      if (on === !!this._wantAwake) return;
+      this._wantAwake = on;
+      if (!on) { try { this._wake?.release()?.catch?.(() => {}); } catch (_) {} this._wake = null; return; }
+      try {
+        navigator.wakeLock?.request('screen').then(lock => {
+          if (!this._wantAwake) { lock.release(); return; }
+          this._wake = lock;
+          lock.addEventListener?.('release', () => { this._wake = null; this._wantAwake = false; });
+        }).catch(() => {});
+      } catch (_) {}
     },
 
     ensurePeerLib() {
@@ -214,6 +257,16 @@
         this.bindIncomingPeerConn(conn);
       });
 
+      // Phones drop the signalling socket when they sleep. Without it nobody can join or rejoin.
+      let tries = 0;
+      peer.on('open', () => { tries = 0; });
+      peer.on('disconnected', () => {
+        setTimeout(() => {
+          if (this.peer !== peer || peer.destroyed || !peer.disconnected) return;
+          try { peer.reconnect(); } catch (_) {}
+        }, Math.min(15000, 1000 * 2 ** tries++));
+      });
+
       peer.on('error', err => {
         if (this.peer !== peer) return;
         if (err && err.type === 'unavailable-id') {
@@ -233,8 +286,15 @@
         if (this.generation !== generation || !msg || typeof msg.cid !== 'string') return;
         if (!bound) {
           if (msg.t !== (fast ? 'bind_fast' : 'hello')) return;
-          const existing = this.peers.get(msg.cid);
-          if (existing && (existing.viaBc || existing.peerId !== conn.peer)) return;
+          let existing = this.peers.get(msg.cid);
+          if (existing && (existing.viaBc || existing.peerId !== conn.peer)) {
+            if (fast) return;
+            // The same phone on a new connection (it changed network before the old link timed out).
+            const old = [existing.ctrl, existing.fast];
+            existing.ctrl = existing.fast = null;
+            existing.viaBc = false;
+            for (const link of old) try { link?.close(); } catch (_) {}
+          }
           bound = fast ? existing : (existing || this.registerGuest(msg.cid, !!msg.pad));
           if (!bound) {
             if (!fast) conn.send({ t: 'full' });
@@ -308,13 +368,17 @@
     },
 
     /* ---------------- Guest Room Join ---------------- */
-    async joinRoom(rawCode, wantPad = false) {
+    async joinRoom(rawCode, wantPad = false, again = false) {
+      if (!again) this.reconnecting = false;
+      this._rejoinFor = null;
       const code = String(rawCode || '').trim();
       if (!/^\d{5}$/.test(code)) {
         this.setStatus('Enter the 5-digit Room Code shown on Phone 1', 'warn');
         return;
       }
+      const rejoins = this.rejoins;
       this.disconnectAll(true);
+      this.rejoins = rejoins;
       const generation = this.generation;
       this.active = true;
       this.role = 'guest';
@@ -332,7 +396,7 @@
       this.openBroadcastChannel(code);
       this.sendBc({ t: 'hello', to: 'host', cid: clientId, pad: this.padView });
       setTimeout(() => {
-        if (this.generation === generation && !this.hostLink?.ready) {
+        if (this.generation === generation && !this.hostLink?.ready && !this.scheduleRejoin()) {
           this.setStatus('Could not connect to Room #' + code + '. Check the code and try again.', 'warn');
         }
       }, ROOM_TIMEOUT);
@@ -380,6 +444,7 @@
 
       peer.on('error', err => {
         if (this.peer !== peer || (this.hostLink && this.hostLink.viaBc)) return;
+        if (this.scheduleRejoin()) return;
         const msg = err?.type === 'peer-unavailable'
           ? 'Room #' + code + ' not found — check code on Host phone'
           : 'Network error (' + (err?.type || 'retry') + ')';
@@ -389,8 +454,10 @@
 
     retryGuest() {
       if (!this.hostLink) return;
-      const { code, padView, generation } = this;
+      const { code } = this;
       this.hostLink = null;
+      this.rejoins = 0;
+      this.reconnecting = true;
       this.peerTarget = null;
       this.resetInputs();
       Game.state = 'online';
@@ -398,9 +465,21 @@
       this.updateLobbyUI();
       this.setStatus('Connection lost — retrying #' + code + '…', 'warn');
       this.updateHudPill();
+      this.scheduleRejoin();
+    },
+
+    // After losing a working link, keep trying for a minute; the host may only have locked their phone.
+    scheduleRejoin() {
+      if (!this.reconnecting || this.rejoins >= REJOIN_DELAYS.length) { this.reconnecting = false; return false; }
+      const { code, padView, generation } = this;
+      if (this._rejoinFor === generation) return true;
+      this._rejoinFor = generation;
+      this.setStatus('Looking for room #' + code + ' again…', 'warn');
       setTimeout(() => {
-        if (this.generation === generation && !this.hostLink) this.joinRoom(code, padView);
-      }, 1800);
+        if (this.generation !== generation || this.hostLink?.ready) return;
+        this.joinRoom(code, padView, true);
+      }, REJOIN_DELAYS[this.rejoins++]);
+      return true;
     },
 
     /* ---------------- BroadcastChannel (Same-Device / Local Tab Instant Link) ---------------- */
@@ -502,7 +581,9 @@
     },
 
     onHostReceive(rec, msg) {
+      if (!msg || typeof msg !== 'object') return;
       if (msg.t === 'hello') {
+        rec.lastInputSerial = 0; // a rejoining phone counts its packets from one again
         if (typeof msg.pad === 'boolean' && this.mode !== 'tv') rec.pad = msg.pad;
         this.sendToGuest(rec, this.buildWelcome(rec), false);
         if (Game.level && (Game.state === 'play' || Game.state === 'win')) {
@@ -608,17 +689,20 @@
         return;
       }
       if (msg.t === 'welcome' || msg.t === 'role') {
+        if (!heroName(msg.hero) || !Number.isSafeInteger(msg.assignment)) return;
         if (msg.t === 'welcome') {
+          if (!Number.isSafeInteger(msg.round)) return;
           link.ready = true;
+          this.reconnecting = false;
           this.round = msg.round;
-          this.pauseEpoch = msg.pauseEpoch || 0;
+          this.pauseEpoch = Number.isSafeInteger(msg.pauseEpoch) ? msg.pauseEpoch : 0;
         }
         if (this.assignment !== msg.assignment || msg.t === 'welcome') this.resetInputs();
         this.assignment = msg.assignment;
         this.peerTarget = null;
-        this.mode = msg.mode || this.mode;
-        this.myHero = msg.hero || 'water';
-        this.hostHero = msg.hostHero || this.otherHero(this.myHero);
+        if (msg.mode === 'tv' || msg.mode === 'coop') this.mode = msg.mode;
+        this.myHero = msg.hero;
+        this.hostHero = heroName(msg.hostHero) ? msg.hostHero : this.otherHero(this.myHero);
         if (msg.mode === 'tv') this.padView = true;
         this.playTone([523.25, 659.25, 783.99], 0.12, 0.08);
         this.setStatus('Connected as ' + (this.myHero === 'fire' ? '🔥 Fire Jay' : '💧 Water Jac') + '!', 'ready');
@@ -627,88 +711,92 @@
         this.updateHudPill();
 
         // A partner can play the host's choice without importing the host's unlocks.
-        if (typeof msg.season === 'number' && Game.season !== msg.season) {
-          this._applyingHost = true;
-          Game.setSeason(msg.season);
-          this._applyingHost = false;
+        const playing = msg.state === 'play' || msg.state === 'win';
+        if (msg.season !== undefined && !this.hasLevel(msg.season, playing ? msg.current : undefined)) {
+          this.missingLevel();
+          return;
         }
-        if ((msg.state === 'play' || msg.state === 'win') && typeof msg.current === 'number') {
-          this._applyingHost = true;
+        if (msg.season !== undefined && Game.season !== msg.season) this.asHost(() => Game.setSeason(msg.season));
+        if (playing && msg.season !== undefined) {
           // Joining in progress starts at the local spawn. Do not feed that spawn
           // back to the host before receiving the actual position and puzzle state.
           this.awaitingWorld = true;
-          Game.startLevel(msg.current, false, 0);
-          if (msg.paused && !Game.paused) Game.togglePause();
-          this._applyingHost = false;
+          this.asHost(() => {
+            Game.startLevel(msg.current, false, 0);
+            if (msg.paused && !Game.paused) Game.togglePause();
+          });
         } else if (msg.state === 'map') {
-          this._applyingHost = true;
-          Game.toMap();
-          this._applyingHost = false;
+          this.asHost(() => Game.toMap());
         }
         this.syncGamepadVisibility();
         return;
       }
       if (msg.t === 'nav') {
+        if (msg.season !== undefined && !this.hasLevel(msg.season, msg.k === 'start' ? msg.i : undefined)) {
+          this.missingLevel();
+          return;
+        }
         if (msg.k === 'start') {
+          if (msg.season === undefined || !Number.isSafeInteger(msg.round)) return;
           this.round = msg.round;
           this.awaitingWorld = false;
           this.peerTarget = null;
           this.resetInputs();
         } else if (msg.round !== this.round) return;
-        this._applyingHost = true;
-        if (typeof msg.season === 'number' && Game.season !== msg.season) Game.setSeason(msg.season);
-        if (msg.k === 'start') {
-          this.peerTarget = null;
-          Game.startLevel(msg.i, !!msg.restart, msg.deaths || 0);
-        } else if (msg.k === 'map') {
-          Game.toMap();
-        } else if (msg.k === 'pause') {
-          if (Number.isSafeInteger(msg.pauseEpoch)) this.pauseEpoch = msg.pauseEpoch;
-          if (Game.state === 'play' && Game.paused !== !!msg.paused) Game.togglePause();
-        } else if (msg.k === 'season') {
-          if (Game.state === 'map') UI.buildMap();
-        } else if (msg.k === 'title') {
-          this.showTitle();
-        }
-        this._applyingHost = false;
+        this.asHost(() => {
+          if (msg.season !== undefined && Game.season !== msg.season) Game.setSeason(msg.season);
+          if (msg.k === 'start') {
+            Game.startLevel(msg.i, !!msg.restart, Number.isSafeInteger(msg.deaths) ? msg.deaths : 0);
+          } else if (msg.k === 'map') {
+            Game.toMap();
+          } else if (msg.k === 'pause') {
+            if (Number.isSafeInteger(msg.pauseEpoch)) this.pauseEpoch = msg.pauseEpoch;
+            if (Game.state === 'play' && Game.paused !== !!msg.paused) Game.togglePause();
+          } else if (msg.k === 'season') {
+            if (Game.state === 'map') UI.buildMap();
+          } else if (msg.k === 'title') {
+            this.showTitle();
+          }
+        });
         this.syncGamepadVisibility();
         this.updateGamepadHUD();
         return;
       }
       if (msg.t === 'ev') {
         const lv = Game.level;
-        if (!lv || msg.round !== this.round) return;
-        this._applyingHost = true;
-        if (msg.k === 'kill') {
-          const victim = msg.hero === 'fire' ? lv.fire : lv.water;
-          if (victim && !victim.dead) {
-            lv.deaths = Math.max(0, (msg.deaths || 1) - 1);
-            lv.kill(victim, msg.liq || 'goo');
+        if (!lv || msg.round !== this.round || Game.state !== 'play') return;
+        this.asHost(() => {
+          if (msg.k === 'kill' && heroName(msg.hero)) {
+            const victim = lv[msg.hero];
+            if (victim && !victim.dead && !lv.done) {
+              lv.deaths = Math.max(0, (Number.isSafeInteger(msg.deaths) ? msg.deaths : 1) - 1);
+              lv.kill(victim, typeof msg.liq === 'string' ? msg.liq : 'goo');
+            }
+            this.haptic(35);
+          } else if (msg.k === 'win') {
+            if (Number.isFinite(msg.tm)) lv.time = msg.tm;
+            if (Number.isSafeInteger(msg.deaths)) lv.deaths = msg.deaths;
+            if (bits(msg.gems)) {
+              for (let i = 0; i < lv.gems.length && i < msg.gems.length; i++) lv.gems[i].got = msg.gems[i] === '1';
+            }
+            if (!lv.done) lv.win();
+            this.haptic(25);
           }
-          this.haptic(35);
-        } else if (msg.k === 'win') {
-          if (typeof msg.tm === 'number') lv.time = msg.tm;
-          if (typeof msg.deaths === 'number') lv.deaths = msg.deaths;
-          if (msg.gems) {
-            for (let i = 0; i < lv.gems.length && i < msg.gems.length; i++) lv.gems[i].got = msg.gems[i] === '1';
-          }
-          if (!lv.done) lv.win();
-          this.haptic(25);
-        }
-        this._applyingHost = false;
+        });
         this.updateGamepadHUD();
         return;
       }
       if (msg.t === 'callout') {
         if (Game.state !== 'play' || Game.paused ||
             (msg.round !== undefined && msg.round !== this.round)) return;
-        this.spawnPing(msg.x, msg.y, msg.hero, msg.text, false);
+        if (!Number.isFinite(msg.x) || !Number.isFinite(msg.y) || typeof msg.text !== 'string') return;
+        this.spawnPing(clamp(msg.x, 28, W - 28), clamp(msg.y, 28, H - 28), heroName(msg.hero) ? msg.hero : 'fire', msg.text.slice(0, 60), false);
         return;
       }
       if (msg.t === 'st') {
         if (msg.round !== this.round || msg.assignment !== this.assignment ||
             (msg.pauseEpoch !== undefined && msg.pauseEpoch !== this.pauseEpoch) ||
-            !Number.isSafeInteger(msg.serial) || msg.serial <= this.snapshotSerial) return;
+            !Number.isSafeInteger(msg.serial) || msg.serial <= this.snapshotSerial || !validSnapshot(msg)) return;
         this.snapshotSerial = msg.serial;
         this.applyWorldSnapshot(msg);
       }
@@ -822,7 +910,7 @@
         w: packHero(lv.water),
         hc: [this.vPad.l || Input.down.ArrowLeft || Input.down.KeyA ? 1 : 0,
              this.vPad.r || Input.down.ArrowRight || Input.down.KeyD ? 1 : 0,
-             this.vPad.j || Input.down.ArrowUp || Input.down.KeyW ? 1 : 0],
+             this.vPad.j || Input.down.ArrowUp || Input.down.KeyW || Input.down.Space ? 1 : 0],
         bx: lv.boxes.map(b => [+b.x.toFixed(1), +b.y.toFixed(1), Math.round(b.vx), Math.round(b.vy), b.gravDir || 1]),
         lv: lv.levers.map(l => l.state ? 1 : 0),
         bt: lv.buttons.map(b => b.pressed ? 1 : 0),
@@ -832,7 +920,8 @@
         cr: crumb,
         gm: lv.gems.map(g => g.got ? '1' : '0').join(''),
         fr: lv.frosts.map(f => f.cells.map(c => c.frozen ? '1' : '0').join('')),
-        fa: lv.fairies.map(f => [+f.x.toFixed(1), +f.y.toFixed(1), +f.tx.toFixed(1), +f.ty.toFixed(1)])
+        fa: lv.fairies.map(f => [+f.x.toFixed(1), +f.y.toFixed(1), +f.tx.toFixed(1), +f.ty.toFixed(1)]),
+        el: lv.packStorm?.() // Season 4: thorns, leaves, fires, ice, water, obsidian
       };
     },
 
@@ -932,6 +1021,7 @@
       }
 
       // 4. Switches, Runes, Crumbles, Frost, Gems, Fairies
+      if (st.el) lv.applyStorm?.(st.el);
       if (st.lv) {
         for (let i = 0; i < lv.levers.length && i < st.lv.length; i++) {
           const l = lv.levers[i];
@@ -998,6 +1088,7 @@
     },
 
     tickNetwork(now, dt) {
+      this.keepAwake(this.active && Game.state === 'play' && !Game.paused);
       if (!this.active) return;
 
       // Update visual pings
@@ -1856,7 +1947,12 @@
       window.addEventListener('pagehide', release);
       window.addEventListener('orientationchange', release);
       window.screen?.orientation?.addEventListener?.('change', release);
-      document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) return;
+        release();
+        // A hidden tab stops simulating, so the partner would be left playing with a statue.
+        if (this.active && Game.state === 'play' && !Game.paused) Game.togglePause();
+      });
 
       const fit = Game.fit;
       Game.fit = function () {
@@ -2042,7 +2138,7 @@
       Game.loop = function (now) {
         const dt = Math.min(0.1, (now - (this._netLast || now)) / 1000);
         this._netLast = now;
-        NetCoop.tickNetwork(now, dt);
+        try { NetCoop.tickNetwork(now, dt); } catch (e) { console.error(e); }
         if (NetCoop.role === 'guest' && NetCoop.padView && Game.state === 'play' &&
             typeof window.requestAnimationFrame === 'function') {
           // A controller already has authoritative HUD updates and no visible world.

@@ -71,9 +71,9 @@ async function checkLocalPads(page, client, season) {
           return { x: b.x + b.width / 2, y: b.y + b.height / 2, id: id + 1 };
         }));
         await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points });
-        assert(await page.evaluate(() => Input.down.ArrowRight && Input.down.KeyW), label + ': simultaneous pads');
+        await page.waitForFunction(() => Input.down.ArrowRight && Input.down.KeyW, null, { timeout: 8000, polling: 50 }).catch(() => assert.fail(label + ': simultaneous pads'));
         await client.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
-        assert(await page.evaluate(() => !Input.down.ArrowRight && !Input.down.KeyW), label + ': cancel releases both pads');
+        await page.waitForFunction(() => !Input.down.ArrowRight && !Input.down.KeyW, null, { timeout: 8000, polling: 50 }).catch(() => assert.fail(label + ': cancel releases both pads'));
         if (previews) {
           const png = await page.screenshot({ animations: 'disabled' });
           assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
@@ -127,6 +127,7 @@ async function run(browser, origin, entry, season, phone) {
     await snap(page, 's' + season + '-atlas-' + (phone ? 'phone' : 'desktop'));
     // Opening everything is not the same as clearing anything.
     await page.locator('#btnUnlockAll').click();
+    await page.locator('#btnConfirmYes').click();
     assert.equal(await selected.getAttribute('data-level'), '0');
     assert.equal(await page.locator('#totalStars').innerText(), '0 / 60 cleared');
     if (phone) {
@@ -202,7 +203,7 @@ async function run(browser, origin, entry, season, phone) {
     assert.equal(seals[3], 'Seals 2/2');
     assert.match(seals[4], /Exit seals released/);
     await page.evaluate(() => { Game.toMap(); Game.setSeason(1); });
-    assert.equal(await page.locator('#map .node').count(), 60);
+    assert.equal(await page.locator('.celestial-level').count(), 19);
     assert.equal(await page.evaluate(() => Save.seasonData(1).unlocked), 1);
     assert.deepEqual(errors, []);
     console.log('PASS: ' + entry + ', Season ' + season + ', ' + (phone ? '360px phone + landscape' : '1366px desktop') + ', 60 hints, 4 realm renders.');
