@@ -1,5 +1,6 @@
 'use strict';
-// Optional. Run with playwright, express and peer installed on NODE_PATH and Edge available.
+// Optional. Run with playwright, express and peer installed on NODE_PATH and Edge available
+// (or PW_CHROMIUM pointing at another Chromium build).
 // Uses the shipped PeerJS bundle with local signaling; there is no public room or external relay.
 // Set WF_COOP_SHOTS to a temporary directory to save screenshots for visual review.
 const assert = require('node:assert/strict');
@@ -20,7 +21,7 @@ async function run() {
   });
   const port = server.address().port;
   const origin = 'http://127.0.0.1:' + port;
-  const browser = await chromium.launch({ channel: 'msedge', headless: true,
+  const browser = await chromium.launch({ ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : { channel: 'msedge' }), headless: true,
     args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
   const errors = [];
   const view = (width, height) => ({ width, height });

@@ -1,10 +1,36 @@
 # waterfire — Water Jac and Fire Jay
 
-A cooperative elemental puzzle platformer with **180 levels across three full seasons** (60 levels in Season 1 + 60 levels in Season 2 + 60 new levels in Season 3), switchable directly inside the game — plus **2-Phone Online Co-op & TV/Laptop Remote Gamepad mode** over WebRTC P2P.
-Open `index.html` in any modern browser or publish this folder as a GitHub Pages / Vercel static site.
-`ember-tide.html` is the source filename; run `node sync-entry.cjs` after editing it to update the identical GitHub entry point, `index.html`.
-Keep `levels-pack.js`, `season2-levels.js`, `season3-levels.js`, `forest-polish.js`, `player-experience.js`, `realm-polish.js`, `realm-polish.css`, `season3-effects.js`, `online-coop.js`, `online-coop.css`, `vendor/`, and the `assets` folder with the HTML files.
-No build step or server required; Google Fonts is optional.
+A cooperative elemental puzzle platformer with **200 levels across four seasons**, four arcade games, a level editor,
+a daily challenge and two-phone online co-op. It is a static site with no build step.
+
+Open `index.html` in a modern browser, or publish this folder with GitHub Pages or Vercel. Served over HTTPS it can be
+installed and played offline.
+
+## What's in it
+
+| Mode | What you do |
+|---|---|
+| **Seasons 1–3** | 60 levels each, co-op or solo |
+| **Season 4: The Storm Crown** | 20 levels where the elements act on the room: burn thorns, grow leaf lifts, light braziers, melt ice, cool lava, boil kettles, carry lightning |
+| **Rising Tide** (arcade) | Endless climb above a tide that turns from lava to water to goo |
+| **Crystal Rush** (arcade) | 90-second gem frenzy; take turns to build the chain |
+| **Splash Clash** (arcade) | Turf war, two players or against the computer |
+| **Guardians** (arcade) | Three bosses that need both elements |
+| **Workshop** | Build, test and share levels as a code, link or QR |
+| **Daily Trial** | Three levels a day with twists, the same for everyone |
+
+Also: ghosts of your best runs, instant replay, trophies, adaptive music, two gamepads, key remapping, assist options,
+colour-blind shapes, reduced motion, and save export and import.
+
+## Editing the code
+
+- `ember-tide.html` is the source of the page and engine. After any change, run `npm run sync`. It copies the file to
+  `index.html` and rebuilds the offline file list and version in `sw.js`.
+- `core-kit.js` holds what the other modules share: event bus, settings, screen effects and the arcade framework.
+- Feature modules are listed near the end of `ember-tide.html`: `arcade-*.js`, `workshop.js`, `daily.js`, `ghosts.js`,
+  `render-plus.js`, `music.js`, `gamepad.js`, `settings-panel.js`, `achievements.js`, `season4-*.js`.
+- `npm test` runs the checks that need only Node. `npm run test:browser` plays the game in a real browser; its setup
+  is described at the top of `test-browser.cjs`.
 
 ## Two-Phone Online Co-op & Remote Gamepad Mode
 
@@ -20,6 +46,21 @@ Tap **📱 2-Phone Online** on the title screen (or **📱 Online** inside the P
   - Open the game on a Laptop, iPad, or TV in **Screen + 2 Phone Gamepads** mode (`?room=12345&pad=1`), and scan the QR code with up to **two phones** to turn each phone into a full-screen tactile elemental controller (including a live **Fairy Touchpad** on fairy levels). Either phone in 2-Phone mode can also toggle **🎮 Pad** view anytime.
 
 For cross-device QR invites, open the game from an HTTP(S) address both devices can reach. The default internet connection uses STUN. A host deployment can set `window.WATERFIRE_ICE_SERVERS` before loading the game to provide a TURN relay for networks that block direct connections.
+
+## Season 4 — The Storm Crown (20 Levels)
+
+In earlier seasons the heroes differ in what kills them. Here the elements do the work. Season 4 keeps its own progress in `Save.data.s4`.
+
+- **Thorns** hold Jac and burn away under Jay. Flame runs along connected thorns and lights a brazier beside them. Jac regrows them from a bulb.
+- **Leaf lifts** grow when Jac waters the pot and fold when Jay touches it.
+- **Braziers** are switches with an opinion: Jay lights them, Jac puts them out. Hop over one to leave it alone.
+- **Ice, basins and obsidian**: Jay melts ice, meltwater fills basins and floats rafts, and cooled lava holds Jac until Jay stands on it.
+- **Kettles**: Jac fills one, Jay boils it, and steam lifts anyone over the grates until it runs dry.
+- **Lightning** leaps from rods to coils through iron orbs, relay posts, and Jac herself.
+
+Four realms of five levels: The Thornwood, The Sunken Cisterns, The Steamworks, The Storm Crown. Rules are in `season4-mechanics.js`, drawing in `season4-scenery.js`, levels in `season4-levels.js`.
+
+`node qa-season4.cjs` tests each rule, then replays a recorded clear of every level with the shipped physics (all crystals, no deaths, under par). It also checks that each clear fails without either hero and with any one element made inert, and runs seeded random play. `--solo` adds a long search of what one hero can reach alone. After editing a room, update its steps in `qa-season4-plans.cjs` and run `node qa-season4-record.cjs <level>`.
 
 ## Season 3 — The Astral Odyssey (60 Levels)
 
@@ -87,6 +128,16 @@ The illustrated hero panel introduces Water Jac and Fire Jay. Gameplay retains t
 characters, with running, jumping, blinking and squash/stretch animation, plus new elemental
 trails, drifting mist and ambient motes. New ambient motion respects reduced-motion settings.
 The original save key and level physics are preserved so existing progress continues to work.
+
+`render-plus.js` paints what every season and mode shares. Season 1 now moves through ten temple looks
+(forest, cinder, crystal, wind, elements, light, frost, fairy, dark and the grand finale), all graded in
+code from one painting. Pools are continuous bodies with one surface, masonry is joined, lifts show their
+route, and the heroes lean, push, worry, cheer and look for each other. Still scenery is flattened into a
+single image per room, so a frame costs one blit plus whatever moves.
+
+Two options live in `Settings`: `shapes` adds flame, drop and cross marks to crystals, exits, pools and
+element-only devices for players who cannot rely on colour, and `quality` is `auto`, `high` or `low`
+(`auto` lowers pixel density, then ambient light, when frames run long).
 
 Artwork and generation prompts are documented in `assets/PROMPTS.md`.
 `title-preview.png` and `game-preview.png` show the verified desktop layout.

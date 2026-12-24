@@ -18,8 +18,8 @@ async function capture(page, name) {
 
 async function open(page) {
   await page.goto(entry);
-  await page.waitForFunction(() => Art.pending === 0 && paintedS3.every(art => art.naturalWidth > 0));
   await page.locator('#ovTitle [data-season="3"]').click();
+  await page.waitForFunction(() => Art.pending === 0 && paintedS3.every(art => art.naturalWidth > 0));
   await page.waitForFunction(async () => {
     await Promise.all(['s3-heroes.webp', 's3-masonry.webp'].map(file => {
       const img = new Image();

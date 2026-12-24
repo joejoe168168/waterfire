@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Water Jac and Fire Jay</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;700;800&display=swap">
 <style>
@@ -23,29 +23,20 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;}
 .overlay.clear{background:transparent;backdrop-filter:none;}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(255,255,255,.08);border-radius:18px;
   padding:26px 34px;min-width:380px;max-width:900px;box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);text-align:center;}
-h1.logo{margin:0;font-size:64px;letter-spacing:3px;line-height:1;font-weight:900;font-family:var(--display);text-wrap:balance}
-h1.logo .f{color:var(--fire);text-shadow:0 0 22px rgba(255,122,45,.6),0 2px 0 #7a2a00;}
-h1.logo .w{color:var(--water);text-shadow:0 0 22px rgba(55,182,255,.6),0 2px 0 #003a66;}
-h1.logo .amp{color:var(--gold);font-size:44px;vertical-align:middle;margin:0 10px;}
 .sub{color:var(--muted);margin-top:8px;font-size:13px;letter-spacing:2.5px;text-transform:uppercase}
 h2{margin:0 0 6px;font-size:26px;letter-spacing:2px;font-family:var(--display);text-wrap:balance}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:none;border-radius:12px;padding:12px 22px;font:700 16px var(--font);color:#08140f;
   background:linear-gradient(180deg,#8be08f,#4fae5a);box-shadow:0 6px 0 #2c6d35, 0 10px 24px rgba(0,0,0,.4);transition:transform .08s, box-shadow .08s;letter-spacing:.5px}
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 #2c6d35, 0 14px 28px rgba(0,0,0,.45)}
 .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #2c6d35, 0 6px 14px rgba(0,0,0,.4)}
-.btn:focus-visible,.node:focus-visible,.hud button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.overlay,.btn,.node{transition:none}}
+.btn:focus-visible,.hud button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.overlay,.btn{transition:none}}
 .btn.ghost{background:linear-gradient(180deg,#26433c,#183129);color:var(--ink);box-shadow:0 6px 0 #0c1b17, 0 10px 24px rgba(0,0,0,.4)}
 .btn.ghost:hover{box-shadow:0 8px 0 #0c1b17, 0 14px 28px rgba(0,0,0,.45)}
 .btn.ghost:active{box-shadow:0 3px 0 #0c1b17}
 .btn.small{padding:8px 14px;font-size:14px;border-radius:10px}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
-.keys{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0 6px;text-align:left}
-.keys .col{background:rgba(0,0,0,.25);border-radius:14px;padding:14px 16px;border:1px solid rgba(255,255,255,.06)}
-.keys h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
-.keys h3.f{color:var(--fire)} .keys h3.w{color:var(--water)}
 kbd{display:inline-block;min-width:22px;padding:3px 7px;border-radius:6px;background:#1d2f2a;border:1px solid #395a50;border-bottom-width:3px;font:700 12px var(--font);color:#dff3e4;text-align:center;margin:1px}
-.keys p{margin:5px 0;color:var(--muted);font-size:13px}
 .hud{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none;
   font-weight:700;font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.7);background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0))}
 .hud .pill{display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;padding:5px 12px;border-radius:999px;background:rgba(6,16,14,.55);border:1px solid rgba(255,255,255,.08);pointer-events:auto}
@@ -57,17 +48,6 @@ kbd{display:inline-block;min-width:22px;padding:3px 7px;border-radius:6px;backgr
 .solo-badge{padding:3px 8px;border-radius:6px;font-size:12px;letter-spacing:.5px;background:#2a3a35;color:#cfe}
 .solo-badge.f{background:rgba(255,122,45,.25);color:#ffb36b;border:1px solid rgba(255,122,45,.4)}
 .solo-badge.w{background:rgba(55,182,255,.25);color:#9fe6ff;border:1px solid rgba(55,182,255,.4)}
-/* level select map */
-.map{position:relative;width:1000px;height:520px;border-radius:18px;overflow:hidden;
-  background:linear-gradient(180deg,#0d2620,#0a1a16);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 0 80px rgba(0,0,0,.6)}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
-.node{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;
-  background:radial-gradient(circle at 35% 30%,#7a9a86,#2b4a3f 70%);border:3px solid #cfe9d6;box-shadow:0 8px 20px rgba(0,0,0,.6), inset 0 -6px 12px rgba(0,0,0,.4);font-weight:900;font-size:22px;color:#0a1a16;transition:transform .12s}
-.node:hover{transform:scale(1.08)}
-.node.locked{filter:grayscale(1) brightness(.55);cursor:not-allowed}
-.node .rank{position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.5)}
-.rank.A{background:linear-gradient(180deg,#ffd76b,#d99a00)} .rank.B{background:linear-gradient(180deg,#c9d3dc,#7f8c98)} .rank.C{background:linear-gradient(180deg,#d9975a,#8a4b1c)}
-.node .name{position:absolute;top:70px;white-space:nowrap;font-size:12px;color:#cfe9d6;font-weight:700;text-shadow:0 2px 4px #000;letter-spacing:.3px}
 .stars{font-size:26px;letter-spacing:6px;color:#3a5048}
 .stars .on{color:var(--gold);text-shadow:0 0 14px rgba(245,197,66,.7)}
 .bigrank{font-size:96px;font-weight:900;line-height:1;font-family:var(--display);margin:6px 0;-webkit-text-stroke:2px rgba(0,0,0,.4)}
@@ -85,60 +65,36 @@ kbd{display:inline-block;min-width:22px;padding:3px 7px;border-radius:6px;backgr
 .hidden{display:none!important}
 .credit{position:absolute;bottom:10px;right:16px;font-size:11px;color:#5f7a70}
 .tip{font-size:13px;color:var(--muted);margin-top:8px}
-.ranktable{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:12px;color:var(--muted)}
-.ranktable span b{color:var(--ink)}
 /* Illustrated forest edition */
-#ovTitle{background:linear-gradient(90deg,rgba(3,13,19,.1),rgba(3,13,19,.35)),url('assets/forest-temple.png') center/cover;backdrop-filter:none}
-#ovTitle .card{width:1020px;max-width:none;min-height:540px;box-sizing:border-box;padding:42px 38px 34px 530px;position:relative;overflow:hidden;text-align:left;border-color:#7da69b55;background:linear-gradient(110deg,#092125ee,#071820f5);box-shadow:0 30px 100px #0009}
-#titleArt{position:absolute;left:0;top:0;bottom:0;width:490px;height:auto!important;margin:0!important;background:url('assets/jac-jay.png') 50% center/cover;mask-image:linear-gradient(90deg,#000 87%,transparent)}
-#ovTitle h1.logo{font-size:49px;letter-spacing:0;line-height:1.14}
-#ovTitle h1.logo span{display:block}
-#ovTitle h1.logo .amp{font:italic 20px Georgia,serif;margin:7px 0;color:#c7c3a7}
-#ovTitle .sub{font-size:10px;letter-spacing:2px;margin-top:15px}
-#ovTitle .keys{gap:8px;margin-top:24px}
-#ovTitle .keys .col{padding:12px 10px;background:#132d3580;border-color:#6c9c9c33}
-#ovTitle .keys h3{font-size:15px}
-#ovTitle .keys p{font-size:11px;line-height:1.6}
-#ovTitle .tip{font-size:12px;line-height:1.7;color:#b0c8c9}
-#ovTitle .row{justify-content:flex-start}
 .btn{background:linear-gradient(135deg,#b4e6cd,#65bea9);box-shadow:0 5px 0 #285e55,0 10px 28px #0006}
 .hud .pill{backdrop-filter:blur(12px);background:#071b26d9;border-color:#91c3cc44;box-shadow:0 4px 15px #0004}
-.map{background:linear-gradient(#061b2855,#061b2888),url('assets/forest-temple.png') center/cover}
-.node{background:radial-gradient(circle at 35% 25%,#b4e3ca,#437b73 65%,#1a3942);border-color:#cfeddf}
-#ovMap h2{text-shadow:0 3px 15px #000}
 /* Season Switcher & Season 2 / Season 3 Themes */
 .season-bar{display:inline-flex;gap:5px;padding:4px;border-radius:14px;background:rgba(5,16,22,.78);border:1px solid rgba(160,210,220,.25);box-shadow:0 6px 20px rgba(0,0,0,.4);margin-bottom:10px;flex-wrap:wrap;justify-content:center}
 .season-tab{cursor:pointer;border:none;border-radius:10px;padding:6px 12px;font:800 12.5px var(--font);letter-spacing:.35px;color:#9ebdb9;background:transparent;transition:all .15s ease;display:inline-flex;align-items:center;gap:5px}
 .season-tab:hover{color:#eefaf6;background:rgba(255,255,255,.07)}
 .season-tab.active{color:#08161a;background:linear-gradient(135deg,#b4e6cd,#65bea9);box-shadow:0 3px 12px rgba(101,190,169,.4)}
 .season-tab.s2.active{color:#170f04;background:linear-gradient(135deg,#ffe29a,#e5a23a);box-shadow:0 3px 14px rgba(245,197,66,.45)}
+.season-tab.s4.active{color:#100b24;background:linear-gradient(135deg,#ffe28a,#8f9dff);box-shadow:0 3px 14px rgba(170,160,255,.45)}
 .season-tab.s3.active{color:#071320;background:linear-gradient(135deg,#8af7eb,#9c82ff);box-shadow:0 3px 14px rgba(124,225,255,.45)}
 .map-header{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .map-header .season-bar{margin-bottom:0}
-body.season2 #ovTitle{background:linear-gradient(90deg,rgba(10,12,28,.16),rgba(10,12,28,.45)),url('assets/s2-sky-sanctum.png') center/cover}
-body.season2 #ovTitle .card{border-color:#e5b96255;background:linear-gradient(110deg,#12172dee,#0a0f22f5)}
-body.season2 #titleArt{background-image:url('assets/s2-heroes.png')}
 body.season2 .btn:not(.ghost){background:linear-gradient(135deg,#ffe29a,#df9d36);box-shadow:0 5px 0 #7b4e12,0 10px 28px #0006;color:#1a1004}
-body.season2 .map{background:linear-gradient(#0b0e2455,#090c1e99),url('assets/s2-eclipse-citadel.png') center/cover;border-color:#e5b96233}
-body.season2 .node{background:radial-gradient(circle at 35% 25%,#f7dc9b,#a66e2c 65%,#2b1c14);border-color:#ffe8b8}
-body.season2 .node.realm-2{background:radial-gradient(circle at 35% 25%,#f2b679,#9a4e26 65%,#2b1610);border-color:#ffd0a6}
-body.season2 .node.realm-3{background:radial-gradient(circle at 35% 25%,#cbb5ff,#5948a8 65%,#191438);border-color:#dfd2ff}
-body.season2 .node.realm-4{background:radial-gradient(circle at 35% 25%,#ff9bb8,#7a2658 65%,#1f0d24);border-color:#ffd0e2}
 body.season2 .credit{color:#dfd3ba;text-shadow:0 1px 4px rgba(0,0,0,.9)}
-body.season3 #ovTitle .card{border-color:#74ede455;background:linear-gradient(110deg,#08192dee,#0b0f2af5)}
-body.season3 #titleArt{background-image:url('assets/s3-heroes.webp')}
 body.season3 .btn:not(.ghost){background:linear-gradient(135deg,#8af7eb,#69b8ff);box-shadow:0 5px 0 #194d6e,0 10px 28px #0006;color:#061522}
-body.season3 .map{background:linear-gradient(#070d2455,#060b1e99),url('assets/s3-astral-nexus.webp') center/cover;border-color:#74ede433}
-body.season3 .node{background:radial-gradient(circle at 35% 25%,#8cf7ec,#1b7e8c 65%,#0c2636);border-color:#b8fff6}
-body.season3 .node.realm-2{background:radial-gradient(circle at 35% 25%,#ffb67a,#b8401e 65%,#2b1010);border-color:#ffd4ab}
-body.season3 .node.realm-3{background:radial-gradient(circle at 35% 25%,#d0a8ff,#633ca8 65%,#1b1038);border-color:#e6ccff}
-body.season3 .node.realm-4{background:radial-gradient(circle at 35% 25%,#8ff5ff,#8a3ca8 65%,#130b2c);border-color:#d6f7ff}
 body.season3 .credit{color:#c9f0ef;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+body.season4 .btn:not(.ghost){background:linear-gradient(135deg,#ffd9a6,#b79dff);box-shadow:0 5px 0 #4b3590,0 10px 28px #0006;color:#150d30}
+body.season4 .credit{color:#ddd3f7;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 </style>
 <link rel="stylesheet" href="realm-polish.css">
 <link rel="stylesheet" href="online-coop.css">
+<link rel="stylesheet" href="workshop.css">
+<link rel="stylesheet" href="menus.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#07110f">
 </head>
-<body>
+<body class="campaign season1">
 <div id="app">
  <div id="stage">
   <canvas id="game" width="1152" height="720"></canvas>
@@ -160,39 +116,16 @@ body.season3 .credit{color:#c9f0ef;text-shadow:0 1px 4px rgba(0,0,0,.9)}
   </div>
 
   <div class="overlay show" id="ovTitle">
-    <div class="card" style="min-width:560px">
-      <div id="titleArt" style="height:150px;margin:-10px 0 4px"></div>
-      <div class="season-bar" role="tablist" aria-label="Choose Season">
-        <button type="button" class="season-tab s1 active" data-season="1" role="tab" aria-selected="true">🌿 Season 1</button>
-        <button type="button" class="season-tab s2" data-season="2" role="tab" aria-selected="false">✨ Season 2</button>
-        <button type="button" class="season-tab s3" data-season="3" role="tab" aria-selected="false">🌌 Season 3</button>
-      </div>
+    <div class="card">
+      <div id="titleArt"></div>
+      <div class="season-bar" role="tablist" aria-label="Choose season" data-season-tabs></div>
       <h1 class="logo"><span class="w">Water Jac</span><span class="amp">and</span><span class="f">Fire Jay</span></h1>
-      <div class="sub" id="titleSub">A FOREST TEMPLE CO-OP PLATFORMER</div>
-      <div class="mobile-hero-guide" id="mobileHeroGuide" aria-label="How to Play">
-        <div class="mhg-card fire">
-          <div class="mhg-vis">🔥<span>➔</span>🌋<b>✓</b></div>
-          <div class="mhg-lbl"><b>Fire Jay</b><span>Lava safe · 💧✕</span></div>
-        </div>
-        <div class="mhg-card water">
-          <div class="mhg-vis">💧<span>➔</span>🌊<b>✓</b></div>
-          <div class="mhg-lbl"><b>Water Jac</b><span>Water safe · 🔥✕</span></div>
-        </div>
-        <div class="mhg-card goal">
-          <div class="mhg-vis">💎<span>+</span>🚪🚪</div>
-          <div class="mhg-lbl"><b>Team Goal</b><span>Avoid 🧪 · Both Doors</span></div>
-        </div>
-      </div>
-      <div class="keys">
-        <div class="col"><h3 class="f">🔥 Fire Jay</h3><p><kbd>←</kbd><kbd>→</kbd> move &nbsp; <kbd>↑</kbd> jump</p><p>Walks through lava. Water is deadly.</p></div>
-        <div class="col"><h3 class="w">💧 Water Jac</h3><p><kbd>A</kbd><kbd>D</kbd> move &nbsp; <kbd>W</kbd> jump</p><p>Swims through water. Lava is deadly.</p></div>
-      </div>
-      <p class="tip" id="titleTip">Green goo kills both. Collect your colour of gems, push levers by walking into them, stand on buttons, and get <b>both</b> heroes to their doors.<br>
-      Solo? Press <kbd>Shift</kbd> to swap heroes — either key set moves the active one. <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>H</kbd> hints · <kbd>M</kbd> mute<br>
-      Fairies (from level 50): drag one with the mouse or a finger, or steer it with <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> — <kbd>U</kbd> switches fairy.</p>
-      <div class="row" style="margin-top:14px">
-        <button class="btn" id="btnPlay">▶ Play Co-op</button>
-        <button class="btn ghost" id="btnSolo">Play Solo</button>
+      <div class="sub" id="titleSub"></div>
+      <p class="tip" id="titleTip"></p>
+      <div class="row title-main">
+        <button class="btn" id="btnContinue" type="button" hidden><span>▶ Continue</span><small id="continueLabel"></small></button>
+        <button class="btn" id="btnPlay" type="button">Play Co-op</button>
+        <button class="btn ghost" id="btnSolo" type="button">Play Solo</button>
       </div>
     </div>
   </div>
@@ -200,39 +133,29 @@ body.season3 .credit{color:#c9f0ef;text-shadow:0 1px 4px rgba(0,0,0,.9)}
   <div class="overlay" id="ovMap">
     <div class="map-header">
       <h2 id="mapTitle" style="letter-spacing:3px;margin:0">THE FOREST TEMPLE</h2>
-      <div class="season-bar" role="tablist" aria-label="Switch Season">
-        <button type="button" class="season-tab s1 active" data-season="1" role="tab" aria-selected="true">🌿 Season 1 (60)</button>
-        <button type="button" class="season-tab s2" data-season="2" role="tab" aria-selected="false">✨ Season 2 (60)</button>
-        <button type="button" class="season-tab s3" data-season="3" role="tab" aria-selected="false">🌌 Season 3 (60)</button>
-      </div>
+      <div class="season-bar" role="tablist" aria-label="Switch season" data-season-tabs="count"></div>
     </div>
     <div class="map" id="map"></div>
-    <div class="row"><button class="btn ghost small" id="btnBackTitle">◀ Title</button><span class="tip" id="totalStars"></span><button class="btn ghost small" id="btnUnlockAll" title="Unlock all 60 levels in this season">🔓 Unlock all</button><button class="btn ghost small" id="btnResetSave">Reset progress</button></div>
+    <div class="row"><button class="btn ghost small" id="btnBackTitle">◀ Title</button><span class="tip" id="totalStars"></span><button class="btn ghost small" id="btnUnlockAll">🔓 Unlock all</button><button class="btn ghost small" id="btnResetSave">Reset progress</button></div>
   </div>
 
   <div class="overlay" id="ovWin">
     <div class="card">
       <div class="sub" id="winName">LEVEL COMPLETE</div>
-      <h2>Temple Cleared!</h2>
-      <div class="bigrank A" id="winRank">A</div>
-      <div class="stars" id="winStars">★★★</div>
-      <div class="stat"><span>Time<b id="winTime">0:00</b></span><span>Par<b id="winPar">0:00</b></span><span>Gems<b id="winGems">0/0</b></span><span>Deaths<b id="winDeaths">0</b></span></div>
-      <div class="ranktable"><span><b>A</b> all gems &amp; under par</span><span><b>B</b> one of the two</span><span><b>C</b> made it</span></div>
+      <h2 id="winTitle">Temple Cleared!</h2>
+      <div class="win-grade"><div class="bigrank A" id="winRank">A</div><div class="stars" id="winStars">★★★</div></div>
+      <div class="stat"><span>Time<b id="winTime">0:00</b></span><span>Par<b id="winPar">0:00</b></span><span>Best<b id="winBest">0:00</b></span><span>Gems<b id="winGems">0/0</b></span><span>Deaths<b id="winDeaths">0</b></span></div>
+      <p class="win-advice" id="winAdvice"></p>
       <div class="row" style="margin-top:16px"><button class="btn ghost" id="btnWinRetry">↻ Retry</button><button class="btn ghost" id="btnWinMap">Map</button><button class="btn" id="btnWinNext">Next ▶</button></div>
     </div>
   </div>
 
   <div class="overlay" id="ovPause">
     <div class="card"><h2>Paused</h2><p class="tip">Press <kbd>P</kbd> or <kbd>Esc</kbd> to resume</p>
-      <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnPauseMap">Map</button><button class="btn ghost" id="btnPauseRestart">↻ Restart</button><button class="btn" id="btnResume">Resume</button></div>
-      <div class="season-bar" style="margin-top:12px;margin-bottom:0" role="tablist" aria-label="Jump to Season">
-        <button type="button" class="season-tab s1 active" data-season="1" data-jump-map="1" role="tab">🌿 S1</button>
-        <button type="button" class="season-tab s2" data-season="2" data-jump-map="1" role="tab">✨ S2</button>
-        <button type="button" class="season-tab s3" data-season="3" data-jump-map="1" role="tab">🌌 S3</button>
-      </div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnPauseMap">Map</button><button class="btn ghost" id="btnPauseSettings">⚙ Settings</button><button class="btn ghost" id="btnPauseRestart">↻ Restart</button><button class="btn" id="btnResume">Resume</button></div>
       <p class="tip" id="pauseMode"></p></div>
   </div>
-  <div class="credit" id="creditLine">Water Jac and Fire Jay · The Forest Temple</div>
+  <div class="credit" id="creditLine">Water Jac and Fire Jay</div>
  </div>
 </div>
 
@@ -255,25 +178,35 @@ const $ = id => document.getElementById(id);
 const Save = {
   key: 'ember-tide-v1',
   data: { ranks: {}, times: {}, unlocked: 1, muted: false },
-  load() { try { const s = localStorage.getItem(this.key); if (s) Object.assign(this.data, JSON.parse(s)); } catch (e) { } },
+  load() { try { const s = localStorage.getItem(this.key), d = s && JSON.parse(s); if (d && typeof d === 'object' && !Array.isArray(d)) Object.assign(this.data, d); } catch (e) { } this.clean(); },
+  // A damaged or hand-edited save must cost at most the damaged entries, never the whole game.
+  // Fields owned by other features only have to be plain objects; each feature checks its own contents.
+  clean() {
+    const plain = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+    const only = (v, ok) => Object.fromEntries(Object.entries(plain(v)).filter(([k, x]) => /^\d+$/.test(k) && ok(x)));
+    const pack = p => Object.assign(p, {
+      ranks: only(p.ranks, x => x === 'A' || x === 'B' || x === 'C'),
+      times: only(p.times, x => Number.isFinite(x) && x >= 0),
+      medals: only(p.medals, Array.isArray),
+      unlocked: Number.isInteger(p.unlocked) && p.unlocked >= 1 && p.unlocked <= 200 ? p.unlocked : 1
+    });
+    pack(this.data); this.data.muted = this.data.muted === true;
+    for (const k of ['settings', 'arcade', 'workshop', 'daily', 'achievements', 'stats']) if (k in this.data && plain(this.data[k]) !== this.data[k]) delete this.data[k];
+    const s = this.data.settings; if (s && 'keys' in s) s.keys = Object.fromEntries(Object.entries(plain(s.keys)).filter(([, v]) => typeof v === 'string'));
+    for (const k of Object.keys(this.data)) if (/^s\d+$/.test(k)) this.data[k] = pack(plain(this.data[k]));
+  },
   save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) { } },
+  // Season 1 lives at the top level of the save; later seasons sit under s2, s3, s4...
   seasonData(s) {
     const id = s || (typeof Game !== 'undefined' ? Game.season : 1);
-    if (id === 2) {
-      if (!this.data.s2) this.data.s2 = { ranks: {}, times: {}, medals: {}, unlocked: 1 };
-      return this.data.s2;
-    }
-    if (id === 3) {
-      if (!this.data.s3) this.data.s3 = { ranks: {}, times: {}, medals: {}, unlocked: 1 };
-      return this.data.s3;
-    }
-    return this.data;
+    if (id === 1) return this.data;
+    return this.data['s' + id] || (this.data['s' + id] = { ranks: {}, times: {}, medals: {}, unlocked: 1 });
   },
   resetSeason(s) {
     const id = s || (typeof Game !== 'undefined' ? Game.season : 1);
-    if (id === 2) { this.data.s2 = { ranks: {}, times: {}, medals: {}, unlocked: 1 }; this.save(); }
-    else if (id === 3) { this.data.s3 = { ranks: {}, times: {}, medals: {}, unlocked: 1 }; this.save(); }
-    else { const keepS2 = this.data.s2, keepS3 = this.data.s3; this.reset(); if (keepS2) this.data.s2 = keepS2; if (keepS3) this.data.s3 = keepS3; this.save(); }
+    if (id !== 1) { this.data['s' + id] = { ranks: {}, times: {}, medals: {}, unlocked: 1 }; this.save(); return; }
+    const later = Object.entries(this.data).filter(([k]) => /^s\d+$/.test(k));
+    this.reset(); for (const [k, v] of later) this.data[k] = v; this.save();
   },
   reset() { this.data = { ranks: {}, times: {}, unlocked: 1, muted: this.data.muted }; this.save(); }
 };
@@ -291,19 +224,26 @@ const Audio = {
   },
   resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
   setMuted(m) { this.muted = m; Save.data.muted = m; Save.save(); if (this.master) this.master.gain.value = m ? 0 : 0.5; },
+  // A crate rattling on a switch or many pickups at once must not stack hundreds of nodes.
+  voices: 0, maxVoices: 40,
+  claim(source) { this.voices++; source.onended = () => { this.voices--; }; },
   tone(freq, dur, type = 'sine', vol = 0.3, slide = 0, delay = 0) {
-    if (!this.ctx) return;
+    if (!this.ctx || this.voices >= this.maxVoices) return;
     const t0 = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t0); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq + slide), t0 + dur);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    o.connect(g); g.connect(this.master); o.start(t0); o.stop(t0 + dur + 0.02);
+    o.connect(g); g.connect(this.master); this.claim(o); o.start(t0); o.stop(t0 + dur + 0.02);
   },
   noise(dur, vol = 0.2, delay = 0, lp = 1200) {
-    if (!this.ctx) return;
-    const n = Math.floor(this.ctx.sampleRate * dur), buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    const s = this.ctx.createBufferSource(); s.buffer = buf; const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp;
-    const g = this.ctx.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(this.master); s.start(this.ctx.currentTime + delay);
+    if (!this.ctx || this.voices >= this.maxVoices) return;
+    if (!this.hiss) { // one second of noise, shared by every effect
+      const n = this.ctx.sampleRate; this.hiss = this.ctx.createBuffer(1, n, n); const d = this.hiss.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const t0 = this.ctx.currentTime + delay, s = this.ctx.createBufferSource(); s.buffer = this.hiss; s.loop = true;
+    const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp;
+    const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.linearRampToValueAtTime(0, t0 + dur);
+    s.connect(f); f.connect(g); g.connect(this.master); this.claim(s); s.start(t0, Math.random()); s.stop(t0 + dur);
   },
   jump(fire) { this.tone(fire ? 320 : 380, 0.18, 'square', 0.08, 260); },
   land() { this.noise(0.08, 0.12, 0, 600); },
@@ -326,15 +266,18 @@ const Audio = {
 // Every sprite is authored as SVG markup and rasterised once at 2x.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const Art = { img: {}, pending: 0 };
-const paintedForest = new Image();
-paintedForest.onload = () => { Render.bgCache = null; };
-paintedForest.src = 'assets/forest-temple.png';
-const paintedS2 = ['s2-sky-sanctum.png', 's2-clockwork-forge.png', 's2-prism-observatory.png', 's2-eclipse-citadel.png'].map(file => {
-  const im = new Image(); im.onload = () => { Render.bgCache = null; }; im.src = 'assets/' + file; return im;
-});
-const paintedS3 = ['s3-coral-abyss.webp', 's3-magma-caldera.webp', 's3-gravity-spire.webp', 's3-astral-nexus.webp'].map(file => {
-  const im = new Image(); im.onload = () => { Render.bgCache = null; }; im.src = 'assets/' + file; return im;
-});
+// Painted backdrops download only when a level of their season is first drawn.
+const painting = file => {
+  const im = new Image(), url = 'assets/' + file; im.file = url; im.onload = () => { Render.bgCache = null; };
+  im.fetch = () => { if (im.file) { im.file = null; im.setAttribute('src', url); } return im; }; // reuse elsewhere: paintedS2[0].fetch()
+  return im;
+};
+const paintedForest = painting('forest-temple.webp');
+const paintedS2 = ['s2-sky-sanctum.webp', 's2-clockwork-forge.webp', 's2-prism-observatory.webp', 's2-eclipse-citadel.webp'].map(painting);
+const paintedS3 = ['s3-coral-abyss.webp', 's3-magma-caldera.webp', 's3-gravity-spire.webp', 's3-astral-nexus.webp'].map(painting);
+function loadPaintings(season) {
+  for (const im of season === 2 ? paintedS2 : season === 3 ? paintedS3 : season === 4 ? (typeof paintedS4 === 'undefined' ? [] : paintedS4) : [paintedForest]) im.fetch();
+}
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 function svgImage(name, w, h, body, defs = '') {
   const s = `<svg xmlns="${SVG_NS}" viewBox="0 0 ${w} ${h}" width="${w * 2}" height="${h * 2}">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>`;
@@ -351,33 +294,6 @@ function rgrad(id, stops, cx = 0.5, cy = 0.5, r = 0.5) {
 }
 
 function buildArt() {
-  // --- stone block variants (36x36) ---
-  const stoneDefs = grad('st', [[0, '#6f8478'], [0.5, '#56695f'], [1, '#3f5048']]) + grad('bev', [[0, '#ffffff', .22], [1, '#ffffff', 0]]);
-  const cracks = [
-    '<path d="M6 8 L12 14 L10 20" /><path d="M26 22 L30 27" /><circle cx="22" cy="9" r="1.2"/>',
-    '<path d="M20 4 L18 12 L24 18" /><path d="M8 26 L14 30" /><circle cx="9" cy="13" r="1"/>',
-    '<path d="M28 6 L22 12" /><path d="M6 20 L12 24 L10 30" /><circle cx="27" cy="26" r="1.3"/>',
-    '<path d="M14 6 L16 12" /><path d="M24 20 L20 26 L26 30" /><circle cx="8" cy="9" r="1"/>'
-  ];
-  cracks.forEach((c, i) => svgImage('stone' + i, 36, 36,
-    `<rect width="36" height="36" fill="url(#st)"/>
-     <rect x="1.5" y="1.5" width="33" height="33" rx="2" fill="none" stroke="#2c3a33" stroke-width="1.5"/>
-     <rect x="2.5" y="2.5" width="31" height="6" fill="url(#bev)"/>
-     <path d="M3 33 L33 33 L33 30 L3 30Z" fill="#2c3a33" opacity=".5"/>
-     <path d="M33 3 L33 33 L30 33 L30 3Z" fill="#2c3a33" opacity=".35"/>
-     <g fill="none" stroke="#2a3630" stroke-width="1.3" stroke-linecap="round" opacity=".8">${c}</g>
-     <g fill="#8aa08f" opacity=".35"><circle cx="15" cy="27" r=".9"/><circle cx="29" cy="14" r=".8"/></g>`, stoneDefs));
-  // moss cap (exposed top edge)
-  svgImage('mossTop', 36, 14,
-    `<path d="M0 6 Q4 0 9 5 Q13 9 17 4 Q21 0 26 5 Q30 9 36 4 L36 10 Q32 13 27 11 Q22 9 18 12 Q13 14 9 11 Q4 9 0 12Z" fill="url(#mg)"/>
-     <path d="M0 6 Q4 0 9 5 Q13 9 17 4 Q21 0 26 5 Q30 9 36 4" fill="none" stroke="#a6e07a" stroke-width="1.6"/>
-     <g fill="#cff59a"><circle cx="7" cy="4" r="1.1"/><circle cx="24" cy="3.5" r="1"/></g>`,
-    grad('mg', [[0, '#7fd06a'], [1, '#3d8a45']]));
-  svgImage('mossSide', 12, 36,
-    `<path d="M0 0 Q6 4 3 10 Q0 16 5 22 Q8 28 2 36 L0 36Z" fill="#4c9a4f" opacity=".85"/>
-     <circle cx="4" cy="8" r="1.1" fill="#b8ec8a"/><circle cx="3" cy="24" r="1" fill="#b8ec8a"/>`);
-  svgImage('drip', 36, 20,
-    `<path d="M4 0 L4 8 Q4 12 6 12 Q8 12 8 8 L8 0Z M16 0 L16 14 Q16 18 18.5 18 Q21 18 21 14 L21 0Z M29 0 L29 6 Q29 9 31 9 Q33 9 33 6 L33 0Z" fill="#4c9a4f" opacity=".8"/>`);
   // background bricks
   svgImage('bgBrick', 72, 72,
     `<rect width="72" height="72" fill="#1a2c27"/>
@@ -417,38 +333,6 @@ function buildArt() {
      <rect x="1" y="1" width="34" height="34" rx="2" fill="none" stroke="#3b2510" stroke-width="1.5"/>
      <g fill="#2a1a0a"><circle cx="5" cy="5" r="1.3"/><circle cx="31" cy="5" r="1.3"/><circle cx="5" cy="31" r="1.3"/><circle cx="31" cy="31" r="1.3"/></g>`,
     grad('wd', [[0, '#c48b4a'], [1, '#8a5a28']]));
-  // platform slab pieces (left, mid, right), 36x14
-  const slab = (d) => `<path d="${d}" fill="url(#pl)" stroke="#1f2b27" stroke-width="1.3"/><rect x="0" y="2" width="36" height="3" fill="#fff" opacity=".18"/>`;
-  svgImage('platL', 36, 14, slab('M4 0 H36 V14 H4 Q0 14 0 10 V4 Q0 0 4 0Z') + `<path d="M8 4 L14 4 M8 9 L11 9" stroke="#2f3f38" stroke-width="1.2"/>`, grad('pl', [[0, '#8e9f93'], [1, '#556a5e']]));
-  svgImage('platM', 36, 14, slab('M0 0 H36 V14 H0Z') + `<path d="M12 4 L24 4 M6 9 L10 9 M26 9 L30 9" stroke="#2f3f38" stroke-width="1.2"/>`, grad('pl', [[0, '#8e9f93'], [1, '#556a5e']]));
-  svgImage('platR', 36, 14, slab('M0 0 H32 Q36 0 36 4 V10 Q36 14 32 14 H0Z') + `<path d="M22 4 L28 4 M25 9 L28 9" stroke="#2f3f38" stroke-width="1.2"/>`, grad('pl', [[0, '#8e9f93'], [1, '#556a5e']]));
-  svgImage('platMoss', 36, 8, `<path d="M0 3 Q5 0 10 3 Q15 6 20 3 Q25 0 30 3 Q33 5 36 3 L36 6 Q30 8 24 6 Q18 4 12 7 Q6 9 0 6Z" fill="#6cc46a"/>`);
-  // doors (72 wide x 90 tall): frame + slab + emblem
-  const doorFrame = (c1, c2, glow) => `
-     <path d="M6 90 L6 34 Q6 4 36 4 Q66 4 66 34 L66 90Z" fill="url(#df)" stroke="#1d2723" stroke-width="2"/>
-     <path d="M0 90 L0 82 L72 82 L72 90Z" fill="#3c4b44" stroke="#1d2723" stroke-width="1.5"/>
-     <path d="M10 82 L10 34 Q10 8 36 8 Q62 8 62 34 L62 82Z" fill="#0c1512"/>
-     <g fill="none" stroke="#1d2723" stroke-width="1.2" opacity=".7"><path d="M6 60 H10 M62 60 H66 M6 45 H10 M62 45 H66 M20 4 L20 8 M52 4 L52 8"/></g>
-     <circle cx="36" cy="-4" r="9" fill="${c2}" stroke="#1d2723" stroke-width="1.5"/>`;
-  const doorDefs = grad('df', [[0, '#7c8f85'], [1, '#495b53']]);
-  svgImage('doorFrameF', 72, 96, `<g transform="translate(0,6)">${doorFrame('#ff7a2d', '#c8401a')}</g>`, doorDefs);
-  svgImage('doorFrameW', 72, 96, `<g transform="translate(0,6)">${doorFrame('#37b6ff', '#1a6fc8')}</g>`, doorDefs);
-  const slabDoor = (c1, c2, emblem) => `
-     <path d="M0 74 L0 26 Q0 0 26 0 Q52 0 52 26 L52 74Z" fill="url(#ds)" stroke="#1d2723" stroke-width="1.5"/>
-     <path d="M4 70 L4 27 Q4 4 26 4 Q48 4 48 27 L48 70Z" fill="none" stroke="#fff" stroke-width="1" opacity=".15"/>
-     <g fill="#1d2723" opacity=".5"><path d="M0 40 H52 M0 56 H52" stroke="#1d2723" stroke-width="1.5"/></g>
-     <circle cx="26" cy="30" r="11" fill="#0e1714" stroke="${c1}" stroke-width="2"/>${emblem}`;
-  svgImage('doorSlabF', 52, 74, slabDoor('#ff7a2d', '#c8401a', `<path d="M26 21 C30 26 32 29 30 34 C29 37 24 38 22 34 C20 30 24 28 24 26 C24 29 22 30 22 32 C21 28 24 25 26 21Z" fill="#ff9a3d"/>`), grad('ds', [[0, '#6b4a3a'], [1, '#3f2a22']]));
-  svgImage('doorSlabW', 52, 74, slabDoor('#37b6ff', '#1a6fc8', `<path d="M26 21 C30 27 32 30 32 33 A6 6 0 0 1 20 33 C20 30 22 27 26 21Z" fill="#6fd0ff"/><circle cx="23.5" cy="32" r="1.4" fill="#fff" opacity=".8"/>`), grad('ds', [[0, '#2e4a5e'], [1, '#1c2f3c']]));
-  // torch
-  svgImage('torch', 16, 40, `<path d="M6 40 L6 16 L10 16 L10 40Z" fill="#5a3a1a" stroke="#2a1a0a" stroke-width="1"/><path d="M3 18 L13 18 L11 12 L5 12Z" fill="#3a3a3a" stroke="#1a1a1a"/>`);
-  // far trees (240x200) tiling silhouette
-  svgImage('trees', 240, 200,
-    `<g fill="#0b1b17">
-      <path d="M0 200 V90 Q10 60 20 90 V200Z"/><path d="M-20 100 Q20 20 60 100Z"/><path d="M40 200 V80 Q46 50 52 80 V200Z"/><path d="M10 95 Q46 10 90 95Z"/>
-      <path d="M110 200 V100 Q118 70 126 100 V200Z"/><path d="M80 110 Q118 30 160 110Z"/><path d="M170 200 V85 Q178 55 186 85 V200Z"/><path d="M140 100 Q178 15 220 100Z"/>
-      <path d="M220 200 V95 Q228 65 236 95 V200Z"/><path d="M200 105 Q238 25 280 105Z"/></g>
-     <g fill="#0f2420" opacity=".9"><path d="M-10 130 Q30 70 70 130Z"/><path d="M60 140 Q100 85 140 140Z"/><path d="M130 135 Q170 75 210 135Z"/><path d="M190 145 Q230 95 270 145Z"/></g>`);
 }
 buildArt();
 
@@ -3347,19 +3231,26 @@ const ICE_FIRE = { acc: 0.32, fric: 0.1, max: 1.4 }, ICE_WATER = { acc: 0.8, fri
 /* ------------------------- input ------------------------- */
 const Input = {
   down: {}, pressed: {},
+  // Physical key -> game code. The settings panel replaces these when keys are remapped.
+  press(e) { return e.code; }, release(e) { return e.code; },
   init() {
     addEventListener('keydown', e => {
-      if (e.target instanceof Element && e.target.closest('button,input,select,textarea') && ['Enter','Space'].includes(e.code)) return;
-      if (e.code === 'Tab' && (Game.season > 1 || Game.state === 'online' || window.NetCoop?.active) &&
-          (Game.state !== 'play' || Game.paused)) return;
-      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
-      if (e.repeat) return;
-      const fresh = !this.down[e.code];
-      if (fresh) this.pressed[e.code] = true;
-      this.down[e.code] = true;
-      if (fresh) Game.onKey(e.code);
+      // Ctrl/Cmd combinations belong to the browser, and macOS never sends the keyup of a key held with Cmd.
+      if (e.ctrlKey || e.metaKey) return;
+      const el = e.target instanceof Element ? e.target : null;
+      if (el && e.code !== 'Escape' && el.closest('input,select,textarea')) return; // typing or moving a slider
+      if (el && el.closest('button') && ['Enter', 'Space'].includes(e.code)) return;
+      const code = this.press(e);
+      const menu = document.querySelector('.overlay.show');
+      if (e.code === 'Tab' && (menu || !((Game.state === 'play' && !Game.paused) || (Game.state === 'arcade' && !Arcade.paused && !Arcade.over)))) return; // Tab moves focus in menus and swaps heroes in play
+      if (!menu && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
+      if (e.repeat || !code) return;
+      const fresh = !this.down[code];
+      if (fresh) this.pressed[code] = true;
+      this.down[code] = true;
+      if (fresh) Game.onKey(code);
     });
-    addEventListener('keyup', e => { this.down[e.code] = false; });
+    addEventListener('keyup', e => { const code = this.release(e); if (e.code.startsWith('Meta')) this.down = {}; else this.down[code] = false; });
     const suspend = () => { this.down = {}; this.pressed = {}; if (!window.NetCoop?.active && Game.state === 'play' && !Game.paused) Game.togglePause(); };
     addEventListener('blur', suspend);
     document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
@@ -3384,6 +3275,7 @@ class Level {
     this.torches = []; this.vines = []; this.timers = []; this.crumbles = []; this.fans = []; this.portals = [];
     this.emitters = []; this.mirrors = []; this.sensors = []; this.beams = []; this.frosts = []; this.fairies = []; this.rings = [];
     this.springs = []; this.bridges = []; this.belts = [];
+    this.sources = []; // extra producers a season module adds: anything with { id, on }
     this.gpads = []; this.cannons = []; this.currents = []; this.barriers = []; this.phases = [];
     this.season = typeof Game !== 'undefined' ? (Game.season || 1) : 1;
     this.dark = def.dark || 0;
@@ -3427,6 +3319,7 @@ class Level {
       else if (e.t === 'box') this.boxes.push({ x: e.x * T + (T - BOX) / 2, y: (e.y + 1) * T - BOX, w: BOX, h: BOX, vx: 0, vy: 0, gravDir: 1, gLock: 0, cannon: null, cannonCd: 0, on: null, isBox: true, mirror: e.mirror || null });
       else if (e.t === 'pulley') { const p = new Pulley(e); this.pulleys.push(p); this.plats.push(p.a, p.b); }
     }
+    this.extend(def);
     // decorations, deterministic per level
     for (let x = 1; x < COLS - 1; x++) for (let y = 0; y < ROWS - 1; y++) {
       if (this.solid(x, y) && !this.solid(x, y + 1) && hash(x * 7 + index, y * 13) < 0.18 && !this.solid(x, y + 2)) this.vines.push({ x: x * T + 6 + hash(x, y) * 12, y: (y + 1) * T, len: 0.5 + hash(y, x) * 0.6 });
@@ -3434,6 +3327,8 @@ class Level {
     for (const d of this.doors) { this.torches.push({ x: d.x - 10, y: d.y + 10, kind: d.kind }, { x: d.x + d.w + 10, y: d.y + 10, kind: d.kind }); }
     this.spawnAmbient(true);
   }
+  /* season modules add their own entities here (see season4-mechanics.js) */
+  extend() { }
   solid(x, y) {
     if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
     const c = this.grid[y][x];
@@ -3499,6 +3394,14 @@ class Level {
       if (!overlap(m, s)) continue;
       // ignore thin slabs when hitting from below / passing through sideways slightly
       if (dy > 0) { if (m.y + m.h - dy <= s.y + 2) { m.y = s.y - m.h; hit = s; } else if (!s.thin) { m.y = s.y - m.h; hit = s; } }
+      else if (s.isBox && !m.isBox && m.y - dy < s.y + s.h - 8) {
+        // A crate slid sideways into a rising hero (belts, currents, a partner's push): step aside,
+        // because snapping to its underside would drive the hero into the floor.
+        const right = m.x + m.w / 2 > s.x + s.w / 2;
+        const x = m.x, step = right ? s.x + s.w - m.x : s.x - (m.x + m.w);
+        this.moveX(m, step, false, s);
+        if (Math.abs(m.x - x) > Math.abs(step) + 1) m.x = x;
+      }
       else { if (!s.thin || m.y - dy >= s.y + s.h - 2) { m.y = s.y + s.h; hit = 'tile'; } }
     }
     return hit;
@@ -3527,6 +3430,7 @@ class Level {
     for (const tm of this.timers) if (tm.left > 0) st[tm.id] = true;
     for (const sn of this.sensors) if (sn.lit) st[sn.id] = true;
     for (const rg of this.rings) if (rg.held) st[rg.id] = true;
+    for (const s of this.sources) if (s.on) st[s.id] = true;
     this.states = st;
     // powered hardware that is not a platform
     for (const m of this.mirrors) m.a = m.id && this.trigger(m.id) ? (m.a0 === '/' ? '\\' : '/') : m.a0;
@@ -3707,6 +3611,9 @@ class Level {
         if (!overlap(m, pt) || mc < pt.x || mc > pt.x + pt.w) continue;
         const to = pt.to;
         m.x = to.cx - m.w / 2; m.y = Math.min(m.y + (to.floor - pt.floor), to.floor - m.h);
+        // Entering high up must not come out inside the stone above a lower twin.
+        const hitsRoof = () => { const row = Math.floor(m.y / T); return this.solid(Math.floor((m.x + 0.5) / T), row) || this.solid(Math.floor((m.x + m.w - 0.5) / T), row); };
+        while (m.y < to.floor - m.h && hitsRoof()) m.y = Math.min((Math.floor(m.y / T) + 1) * T, to.floor - m.h);
         m.portalLock = to;
         this.burst(pt.cx, pt.y + T, '#e6d2ff', 12, 90, true); this.burst(to.cx, to.y + T, '#e6d2ff', 16, 120, true);
         Audio.door();
@@ -4098,6 +4005,21 @@ function img(name, x, y, w, h) { const im = Art.img[name]; if (im && im.complete
 const Render = {
   t: 0,
   bgCache: null, bgLevel: -1,
+  // Soft round light from a pre-rendered sprite: far cheaper than shadowBlur or a gradient per frame.
+  glows: new Map(),
+  glow(x, y, r, color, alpha = 1, squash = 1) {
+    if (alpha <= 0.01) return;
+    let c = this.glows.get(color);
+    if (!c) {
+      c = document.createElement('canvas'); c.width = c.height = 64;
+      const g = c.getContext('2d'), fade = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      fade.addColorStop(0, 'rgba(0,0,0,.85)'); fade.addColorStop(0.35, 'rgba(0,0,0,.38)'); fade.addColorStop(0.7, 'rgba(0,0,0,.1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = fade; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, 64, 64);
+      this.glows.set(color, c);
+    }
+    const was = ctx.globalAlpha; ctx.globalAlpha = was * Math.min(1, alpha);
+    ctx.drawImage(c, x - r, y - r * squash, r * 2, r * 2 * squash); ctx.globalAlpha = was;
+  },
   frame(level, dt) {
     this.t += dt;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -4109,6 +4031,7 @@ const Render = {
     this.crumbles(level);
     this.fans(level);
     this.portals(level);
+    this.torches(level);
     this.doors(level);
     this.buttons(level);
     this.levers(level);
@@ -4125,21 +4048,29 @@ const Render = {
     this.optics(level);
     this.gems(level);
     this.rings(level);
+    this.connections(level);
     for (const p of level.players) this.player(level, p);
     this.particles(level);
-    this.torches(level);
-    this.fairyLights(level);
     this.darkness(level);
     this.fairies(level);
     this.vignette(level);
   },
   /* static background cached to an offscreen canvas per level */
   background(level) {
+    if (this.scene(level)) return this.atmosphere(level); // render-plus.js: backdrop, masonry, pools and shade in one blit
+    this.backdrop(level);
+    ctx.drawImage(this.bgCache, 0, 0, W, H);
+    this.atmosphere(level);
+  },
+  backdrop(level) {
     const bgKey = level.season + ':' + level.index;
-    if (this.bgLevel !== bgKey || !this.bgCache) {
+    loadPaintings(level.season);
+    if (this.bgLevel !== bgKey || !this.bgCache || this.bgDef !== level.def) {
+      this.bgDef = level.def;
       const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR; const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (this.isTemple(level)) this.paintTemple(g, level); else {
       const isS2 = level.season === 2, isS3 = level.season === 3;
-      const realm = Math.min(3, Math.floor(level.index / 15));
+      const realm = Math.min(3, Math.max(0, Math.floor((level.index || 0) / 15)));
       const sky = g.createLinearGradient(0, 0, 0, H);
       if (isS3) {
         const pals = [['#072538','#0b3144','#061420'],['#261214','#2e1812','#120a0d'],['#171036','#241646','#0c0a1e'],['#09102e','#161238','#060718']][realm];
@@ -4148,7 +4079,7 @@ const Render = {
         const pals = [['#16283b','#1f2d38','#101824'],['#1f1924','#241c1a','#100e14'],['#141936','#1d1a3a','#0c0d20'],['#18102b','#221226','#090814']][realm];
         sky.addColorStop(0, pals[0]); sky.addColorStop(0.5, pals[1]); sky.addColorStop(1, pals[2]);
       } else {
-        sky.addColorStop(0, '#0d2a2a'); sky.addColorStop(0.5, '#0f2b22'); sky.addColorStop(1, '#0a1611');
+        sky.addColorStop(0, '#0d2a2a'); sky.addColorStop(1, '#0a1611');
       }
       g.fillStyle = sky; g.fillRect(0, 0, W, H);
       const art = isS3 ? paintedS3[realm] : isS2 ? paintedS2[realm] : paintedForest;
@@ -4159,9 +4090,7 @@ const Render = {
           g.fillStyle = ['rgba(4,20,34,.22)','rgba(22,10,12,.26)','rgba(14,10,36,.24)','rgba(6,8,26,.24)'][realm];
         } else if (isS2) {
           g.fillStyle = ['rgba(12,24,38,.26)','rgba(24,14,12,.30)','rgba(14,14,42,.28)','rgba(12,8,26,.32)'][realm];
-        } else {
-          g.fillStyle = level.index<7?'rgba(3,17,24,.24)':level.index<14?'rgba(8,32,75,.34)':'rgba(63,27,9,.32)';
-        }
+        } else g.fillStyle = 'rgba(8,16,32,.28)';
         g.fillRect(0, 0, W, H);
       }
       // god rays
@@ -4171,8 +4100,6 @@ const Render = {
         : isS2 ? ['rgba(255,224,150,0.09)','rgba(255,180,100,0.08)','rgba(180,190,255,0.09)','rgba(255,170,210,0.08)'][realm] : 'rgba(140,220,170,0.10)';
       for (let i = 0; i < 6; i++) { const x = 120 + i * 190 + hash(i, level.index) * 80; const gr = g.createLinearGradient(x, 0, x + 260, H); gr.addColorStop(0, rayCol); gr.addColorStop(1, 'rgba(140,220,170,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 70, 0); g.lineTo(x + 330, H); g.lineTo(x + 180, H); g.closePath(); g.fill(); }
       g.restore();
-      // far trees
-      const tr = Art.img.trees; if (!painted && !isS2 && !isS3 && tr && tr.complete) { for (let x = -60 + (level.index * 37) % 120; x < W; x += 240) g.drawImage(tr, x, H - 200 - 120, 240, 200); }
       // mist
       const mist = g.createLinearGradient(0, H * 0.5, 0, H); mist.addColorStop(0, 'rgba(90,140,120,0)'); mist.addColorStop(1, isS3 ? 'rgba(60,125,160,0.20)' : isS2 ? 'rgba(90,100,150,0.22)' : 'rgba(90,140,120,0.25)'); g.fillStyle = mist; g.fillRect(0, 0, W, H);
       // temple back wall inside the play area
@@ -4187,140 +4114,9 @@ const Render = {
         if (level.solid(x - 1, y)) { const sh = g.createLinearGradient(x * T, 0, x * T + 12, 0); sh.addColorStop(0, 'rgba(0,0,0,.3)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(x * T, y * T, 12, T); }
         if (level.solid(x + 1, y)) { const sh = g.createLinearGradient(x * T + T, 0, x * T + T - 12, 0); sh.addColorStop(0, 'rgba(0,0,0,.3)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(x * T + T - 12, y * T, 12, T); }
       }
-      // Sky Sanctum's painted foliage replaces the fallback vines.
-      if (!isS3 && (!isS2 || (realm === 0 && !painted))) for (const v of level.vines) { const im = Art.img.vine; if (im && im.complete) g.drawImage(im, v.x, v.y - 4, 24, 96 * v.len); }
-      this.bgCache = c; this.bgLevel = bgKey;
-    }
-    ctx.drawImage(this.bgCache, 0, 0, W, H);
-    this.atmosphere(level);
-  },
-  atmosphere() {
-    const t = motionPreference.matches ? 0 : this.t;
-    ctx.save();
-    // Broad, slow layers of mist sit behind all collision surfaces.
-    for (let i = 0; i < 3; i++) {
-      const x = W * (.2 + i * .34) + Math.sin(t * .12 + i) * 75;
-      const y = 260 + i * 150;
-      const fog = ctx.createRadialGradient(x,y,5,x,y,310);
-      fog.addColorStop(0,'rgba(128,204,209,.07)');fog.addColorStop(1,'rgba(128,204,209,0)');
-      ctx.fillStyle=fog;ctx.fillRect(x-310,y-310,620,620);
-    }
-    ctx.globalCompositeOperation = 'lighter';
-    for(let i=0;i<36;i++) {
-      const x=(hash(i,83)*W+Math.sin(t*.24+i)*23+W)%W;
-      const y=(hash(i,91)*H-t*(3+hash(i,52)*5)%H+H)%H;
-      ctx.globalAlpha=.22+.25*(.5+.5*Math.sin(t*1.4+i));
-      ctx.fillStyle=i%3?'#9debdc':'#ffd18a';
-      ctx.beginPath();ctx.arc(x,y,1+hash(i,3)*1.3,0,Math.PI*2);ctx.fill();
-    }
-    ctx.restore();
-  },
-  tiles(level) {
-    const isS2 = level.season === 2, isS3 = level.season === 3;
-    const realm = Math.min(3, Math.floor(level.index / 15));
-    const tint = isS3
-      ? ['rgba(40,175,185,.26)', 'rgba(180,75,45,.28)', 'rgba(135,85,220,.28)', 'rgba(65,120,235,.30)'][realm]
-      : ['rgba(235,214,165,.22)', 'rgba(180,110,60,.24)', 'rgba(110,120,235,.26)', 'rgba(90,45,125,.32)'][realm];
-    const trim = isS3
-      ? ['#68f5e8', '#ff9f5a', '#cda6ff', '#8cf0ff'][realm]
-      : ['#f3d68a', '#e69f55', '#a8b8ff', '#e089c0'][realm];
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      if (!level.solid(x, y)) continue;
-      const v = Math.floor(hash(x, y) * 4);
-      img('stone' + v, x * T, y * T, T, T);
-      if (isS2 || isS3) {
-        ctx.fillStyle = tint; ctx.fillRect(x * T, y * T, T, T);
       }
-      const up = !level.solid(x, y - 1), left = !level.solid(x - 1, y), right = !level.solid(x + 1, y), down = !level.solid(x, y + 1);
-      if (isS2 || isS3) {
-        if (up && y > 0) {
-          ctx.fillStyle = trim; ctx.fillRect(x * T, y * T, T, 3.5);
-          ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x * T + 2, y * T, T - 4, 1.2);
-          if (isS2 && realm === 0) img('mossTop', x * T, y * T - 6, T, 14);
-        }
-        if (isS3 && down && y < ROWS - 1) {
-          ctx.fillStyle = trim; ctx.globalAlpha = 0.55; ctx.fillRect(x * T, y * T + T - 2.5, T, 2.5); ctx.globalAlpha = 1;
-        }
-      } else {
-        if (up && y > 0) img('mossTop', x * T, y * T - 6, T, 14);
-        if (left && hash(x + 3, y) < 0.5) img('mossSide', x * T - 2, y * T, 12, T);
-        if (right && hash(x, y + 5) < 0.5) { ctx.save(); ctx.translate(x * T + T + 2, y * T); ctx.scale(-1, 1); img('mossSide', 0, 0, 12, T); ctx.restore(); }
-        if (down && y < ROWS - 1 && hash(x + 9, y) < 0.35) img('drip', x * T, y * T + T - 1, T, 20);
-      }
+      this.bgCache = c; this.bgLevel = bgKey; this.sceneKey = null;
     }
-  },
-  liquids(level) {
-    const t = this.t;
-    for (const l of level.liquids) {
-      const x = l.x * T, y = l.y * T, top = y + T * 0.5;
-      const curtain = level.liquidAt(l.x, l.y - 1) === l.kind;
-      const c = l.kind === 'lava' ? ['#ff9a3d', '#e0401a', '#8a1d0a', 'rgba(255,140,60,'] : l.kind === 'water' ? ['#9fe6ff', '#2a8fe0', '#0d3f8a', 'rgba(80,180,255,'] : ['#c8ff6a', '#6fbf2a', '#2f6a12', 'rgba(150,255,90,'];
-      if (curtain) {
-        // falling column: full tile, vertical streaks, soft glow
-        const cg = ctx.createLinearGradient(x, 0, x + T, 0); cg.addColorStop(0, c[2]); cg.addColorStop(0.35, c[1]); cg.addColorStop(0.65, c[1]); cg.addColorStop(1, c[2]);
-        ctx.fillStyle = cg; ctx.fillRect(x + 3, y - 1, T - 6, T + 2);
-        ctx.strokeStyle = c[0]; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.7;
-        for (let k = 0; k < 3; k++) { const sx = x + 8 + k * 10 + Math.sin(t * 2 + k) * 1.5, off = ((t * (90 + k * 25)) % T); ctx.beginPath(); ctx.moveTo(sx, y + off - 10); ctx.lineTo(sx, y + off + 4); ctx.stroke(); }
-        ctx.globalAlpha = 1;
-        const gl2 = ctx.createLinearGradient(x - T / 2, 0, x + T * 1.5, 0); gl2.addColorStop(0, c[3] + '0)'); gl2.addColorStop(0.5, c[3] + '0.22)'); gl2.addColorStop(1, c[3] + '0)');
-        ctx.fillStyle = gl2; ctx.fillRect(x - T / 2, y, T * 2, T);
-        continue;
-      }
-      // glow
-      const gl = ctx.createRadialGradient(x + T / 2, top, 4, x + T / 2, top, T * 1.3); gl.addColorStop(0, c[3] + '0.35)'); gl.addColorStop(1, c[3] + '0)');
-      ctx.fillStyle = gl; ctx.fillRect(x - T / 2, y - T, T * 2, T * 2);
-      // body
-      const g = ctx.createLinearGradient(0, top, 0, y + T); g.addColorStop(0, c[1]); g.addColorStop(1, c[2]);
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(x, y + T);
-      for (let i = 0; i <= 6; i++) { const px = x + i * T / 6; const wave = Math.sin(t * 3 + (l.x * 6 + i) * 0.9) * 2.2 + Math.sin(t * 5.3 + (l.x * 6 + i) * 1.7) * 1.2; ctx.lineTo(px, top + wave); }
-      ctx.lineTo(x + T, y + T); ctx.closePath(); ctx.fill();
-      // highlight line
-      ctx.strokeStyle = c[0]; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.9; ctx.beginPath();
-      for (let i = 0; i <= 6; i++) { const px = x + i * T / 6; const wave = Math.sin(t * 3 + (l.x * 6 + i) * 0.9) * 2.2 + Math.sin(t * 5.3 + (l.x * 6 + i) * 1.7) * 1.2; i ? ctx.lineTo(px, top + wave) : ctx.moveTo(px, top + wave); }
-      ctx.stroke(); ctx.globalAlpha = 1;
-      // bubbles / sparkles
-      const ph = (t * (l.kind === 'lava' ? 0.6 : 1.1) + hash(l.x, l.y) * 3) % 1;
-      ctx.fillStyle = l.kind === 'lava' ? 'rgba(255,220,120,.85)' : l.kind === 'goo' ? 'rgba(220,255,160,.8)' : 'rgba(255,255,255,.7)';
-      ctx.beginPath(); ctx.arc(x + 8 + hash(l.y, l.x) * 20, y + T - 4 - ph * 14, 1.5 + (1 - ph) * 1.5, 0, 6.283); ctx.fill();
-    }
-  },
-  platforms(level) {
-    for (const p of level.plats) {
-      // chains / rails for movers
-      if (p.chain || (!p.auto && p.id) || p.auto) {
-        ctx.strokeStyle = 'rgba(40,60,52,.7)'; ctx.lineWidth = 3;
-        if (p.pulley || p.by !== p.ay) { for (let i = 0; i < p.wT; i++) { const cx = p.x + i * T + T / 2; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, p.y); ctx.stroke(); } }
-      }
-      if (p.gate) {
-        // thick gate: stone column with runes
-        for (let i = 0; i < p.hT; i++) for (let j = 0; j < p.wT; j++) img('stone' + ((i + j) % 4), p.x + j * T, p.y + i * T, T, T);
-        ctx.fillStyle = level.trigger(p.id) ? 'rgba(140,255,160,.35)' : 'rgba(255,120,80,.3)';
-        ctx.fillRect(p.x + 8, p.y + 8, p.w - 16, p.h - 16);
-        ctx.strokeStyle = level.trigger(p.id) ? '#8fe08f' : '#ff9a6a'; ctx.lineWidth = 2; ctx.strokeRect(p.x + 8, p.y + 8, p.w - 16, p.h - 16);
-      } else {
-        for (let i = 0; i < p.wT; i++) img(p.wT === 1 ? 'platM' : i === 0 ? 'platL' : i === p.wT - 1 ? 'platR' : 'platM', p.x + i * T, p.y, T, SLAB);
-        for (let i = 0; i < p.wT; i++) if (hash(i, p.ax + p.ay) < 0.6) img('platMoss', p.x + i * T, p.y - 4, T, 8);
-        if (p.pulley) { ctx.fillStyle = 'rgba(232,180,80,.30)'; ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, SLAB - 4); ctx.strokeStyle = 'rgba(120,80,20,.8)'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x + 1, p.y + 1, p.w - 2, SLAB - 2); }
-        if (p.moving) { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(p.x, p.y + SLAB, p.w, 6); }
-      }
-      if (p.id && p.id.includes('&')) this.lockBadge(level, p.id, p.x + p.w / 2, p.y + p.h / 2);
-    }
-  },
-  lockBadge(level, id, cx, cy) {
-    const grp = id.split('|').find(g => g.includes('&')) || id;
-    const parts = grp.split('&');
-    const override = id.includes('|') && id.split('|').some(g => !g.includes('&') && level.trigger(g));
-    ctx.save();
-    const w = parts.length * 10 + 8;
-    ctx.fillStyle = 'rgba(8,14,22,.82)'; ctx.strokeStyle = override ? '#8effb2' : '#f5c542'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - 7, w, 14, 7); ctx.fill(); ctx.stroke();
-    parts.forEach((k, i) => {
-      const lit = override || !!level.states[k];
-      ctx.fillStyle = lit ? '#8effb2' : '#ff865c';
-      ctx.beginPath(); ctx.arc(cx - w / 2 + 9 + i * 10, cy, 3.2, 0, 6.283); ctx.fill();
-    });
-    ctx.restore();
   },
   springs(level) {
     for (const sp of level.springs || []) {
@@ -4339,9 +4135,9 @@ const Render = {
       ctx.stroke();
       // launch cap
       ctx.fillStyle = sp.on ? col : '#4a5a5c';
-      if (sp.on) { ctx.shadowColor = col; ctx.shadowBlur = 10 + sp.anim * 10; }
+      if (sp.on) this.glow(cx, topY - 1, 24, col, 0.45 + sp.anim * 0.5, 0.6);
+      ctx.fillStyle = sp.on ? col : '#4a5a5c';
       ctx.beginPath(); ctx.roundRect(sp.x + 3, topY - 4, T - 6, 6, 3); ctx.fill();
-      ctx.shadowBlur = 0;
       // upward (or angled) chevron
       if (sp.on) {
         const py = topY - 10 - ((this.t * 24) % 10);
@@ -4365,11 +4161,11 @@ const Render = {
       ctx.fillRect(br.x + br.w - 4, br.y - 1, 6, SLAB + 2); ctx.strokeRect(br.x + br.w - 4, br.y - 1, 6, SLAB + 2);
       if (br.anim > 0.05) {
         ctx.globalAlpha = 0.2 + br.anim * 0.8;
-        ctx.fillStyle = col[2] + '0.35)'; ctx.shadowColor = col[0]; ctx.shadowBlur = 12 * br.anim;
+        this.glow(br.x + br.w / 2, br.y + SLAB / 2, br.w * 0.62, col[0], 0.4 * br.anim, 30 / br.w);
+        ctx.fillStyle = col[2] + '0.35)';
         ctx.fillRect(br.x + 3, br.y + 1, br.w - 6, SLAB - 2);
         ctx.fillStyle = col[1]; ctx.fillRect(br.x + 3, br.y, br.w - 6, 3);
         ctx.fillStyle = col[0]; ctx.fillRect(br.x + 3, br.y + SLAB - 2, br.w - 6, 2);
-        ctx.shadowBlur = 0;
         // shimmer ticks
         ctx.strokeStyle = col[1]; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.45 * br.anim;
         for (let sx = br.x + 10 + ((this.t * 28) % 16); sx < br.x + br.w - 6; sx += 16) {
@@ -4444,8 +4240,8 @@ const Render = {
       if (level.season === 3 ? ph.active : ph.anim > 0.08) {
         ctx.globalAlpha = level.season === 3 ? 1 : 0.25 + ph.anim * 0.75;
         const g = ctx.createLinearGradient(ph.x, ph.y, ph.x, ph.y + ph.h); g.addColorStop(0, c1); g.addColorStop(1, c2);
-        ctx.fillStyle = g; ctx.shadowColor = c1; ctx.shadowBlur = 10 * ph.anim;
-        ctx.beginPath(); ctx.roundRect(ph.x + 1, ph.y + 1, ph.w - 2, ph.h - 2, 5); ctx.fill(); ctx.shadowBlur = 0;
+        this.glow(ph.x + ph.w / 2, ph.y + ph.h / 2, ph.w * 0.68, c1, 0.4 * ph.anim, (ph.h + 26) / (ph.w * 1.36)); ctx.fillStyle = g;
+        ctx.beginPath(); ctx.roundRect(ph.x + 1, ph.y + 1, ph.w - 2, ph.h - 2, 5); ctx.fill();
         ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 1.5; ctx.strokeRect(ph.x + 3, ph.y + 3, ph.w - 6, ph.h - 6);
         // emblem (sun circle or crescent moon) in each tile
         ctx.fillStyle = 'rgba(255,255,255,.78)';
@@ -4492,13 +4288,14 @@ const Render = {
       }
       if (level.season === 3 ? ba.active : ba.anim > 0.05) {
         ctx.globalAlpha = level.season === 3 ? 1 : 0.25 + ba.anim * 0.75;
-        ctx.fillStyle = col[2] + '0.32)'; ctx.shadowColor = col[0]; ctx.shadowBlur = 14 * ba.anim;
+        this.glow(ba.x + ba.w / 2, ba.y + ba.h / 2, ba.w / 2 + 16, col[0], 0.5 * ba.anim, (ba.h + 24) / (ba.w + 32));
+        ctx.fillStyle = col[2] + '0.32)';
         ctx.fillRect(ba.x + 2, ba.y + 2, ba.w - 4, ba.h - 4);
         ctx.strokeStyle = col[1]; ctx.lineWidth = 2.4;
         ctx.beginPath();
         if (vert) { ctx.moveTo(ba.x + ba.w / 2, ba.y + 6); ctx.lineTo(ba.x + ba.w / 2, ba.y + ba.h - 6); }
         else { ctx.moveTo(ba.x + 6, ba.y + ba.h / 2); ctx.lineTo(ba.x + ba.w - 6, ba.y + ba.h / 2); }
-        ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.stroke();
         // badge in middle
         const cx = ba.x + ba.w / 2, cy = ba.y + ba.h / 2;
         if (level.season === 3) {
@@ -4526,9 +4323,9 @@ const Render = {
       const col = gp.dir < 0 ? '#d88aff' : gp.dir > 0 ? '#68f5e8' : '#b89eff';
       ctx.save();
       ctx.fillStyle = '#1e2538'; ctx.strokeStyle = gp.on ? col : '#56647a'; ctx.lineWidth = 1.6;
-      if (gp.on) { ctx.shadowColor = col; ctx.shadowBlur = 10 + gp.anim * 12; }
+      if (gp.on) this.glow(cx, by + 5, 28, col, 0.45 + gp.anim * 0.5, 0.6);
+      ctx.fillStyle = '#1e2538';
       ctx.beginPath(); ctx.roundRect(gp.x + 3, by, T - 6, 10, 4); ctx.fill(); ctx.stroke();
-      ctx.shadowBlur = 0;
       if (gp.on) {
         const up = gp.dir < 0 || (gp.dir === 0 && !gp.ceil);
         const shift = ((this.t * 22) % 10) * (up ? -1 : 1);
@@ -4564,7 +4361,7 @@ const Render = {
       const kick = cn.recoil * 6;
       // barrel
       ctx.fillStyle = '#253142'; ctx.strokeStyle = cn.on ? col : '#596b7a'; ctx.lineWidth = 2;
-      if (cn.on) { ctx.shadowColor = col; ctx.shadowBlur = 10 + cn.recoil * 12; }
+      if (cn.on) { this.glow(0, 0, 30, col, 0.5 + cn.recoil * 0.5); ctx.fillStyle = '#253142'; }
       ctx.beginPath(); ctx.roundRect(-14 - kick, -11, 28, 22, 6); ctx.fill(); ctx.stroke();
       // muzzle ring
       ctx.fillStyle = cn.on ? col : '#6d7f8d'; ctx.fillRect(10 - kick, -12, 5, 24);
@@ -4579,12 +4376,12 @@ const Render = {
     for (const b of level.boxes) {
       if (b.cannon) continue;
       if ((b.gravDir || 1) < 0) {
-        ctx.save(); ctx.strokeStyle = '#d88aff'; ctx.lineWidth = 2; ctx.shadowColor = '#d88aff'; ctx.shadowBlur = 10;
+        ctx.save(); ctx.strokeStyle = '#d88aff'; ctx.lineWidth = 2; this.glow(b.x + b.w / 2, b.y + b.h / 2, 34, '#d88aff', 0.6);
         ctx.strokeRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.restore();
       }
       img('box', b.x, b.y, b.w, b.h);
       if (b.mirror) { // a mirror set into the crate
-        ctx.save(); ctx.strokeStyle = '#e9f7ff'; ctx.lineWidth = 4; ctx.shadowColor = '#bfe9ff'; ctx.shadowBlur = 6;
+        ctx.save(); ctx.strokeStyle = '#e9f7ff'; ctx.lineWidth = 4;
         ctx.beginPath(); if (b.mirror === '/') { ctx.moveTo(b.x + 5, b.y + b.h - 5); ctx.lineTo(b.x + b.w - 5, b.y + 5); } else { ctx.moveTo(b.x + 5, b.y + 5); ctx.lineTo(b.x + b.w - 5, b.y + b.h - 5); }
         ctx.stroke(); ctx.restore();
       }
@@ -4610,7 +4407,8 @@ const Render = {
     for (const em of level.emitters) {
       ctx.save(); ctx.translate(em.cx, em.cy); ctx.rotate({ r: 0, d: Math.PI / 2, l: Math.PI, u: -Math.PI / 2 }[em.dir]);
       ctx.fillStyle = '#3b2f1d'; ctx.fillRect(-14, -11, 18, 22); ctx.fillStyle = '#c9a45a'; ctx.fillRect(-14, -11, 18, 3); ctx.fillRect(-14, 8, 18, 3);
-      ctx.fillStyle = em.on ? '#fff3c4' : '#6b6450'; ctx.shadowColor = '#ffe38a'; ctx.shadowBlur = em.on ? 14 : 0;
+      if (em.on) this.glow(6, 0, 26, '#ffe38a', 0.8);
+      ctx.fillStyle = em.on ? '#fff3c4' : '#6b6450';
       ctx.beginPath(); ctx.arc(4, 0, 7, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.restore();
     }
     // mirrors
@@ -4618,14 +4416,14 @@ const Render = {
       m.anim = lerp(m.anim, m.a === '/' ? 0 : 1, 0.25);
       const ang = -Math.PI / 4 + m.anim * Math.PI / 2;
       ctx.save(); ctx.translate(m.cx, m.cy); ctx.fillStyle = '#4a3a22'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 6.283); ctx.fill();
-      ctx.rotate(ang); ctx.fillStyle = 'rgba(210,240,255,.9)'; ctx.strokeStyle = '#8a6a36'; ctx.lineWidth = 2; ctx.shadowColor = '#cdf0ff'; ctx.shadowBlur = 6;
+      ctx.rotate(ang); ctx.fillStyle = 'rgba(210,240,255,.9)'; ctx.strokeStyle = '#8a6a36'; ctx.lineWidth = 2;
       ctx.fillRect(-17, -2.5, 34, 5); ctx.strokeRect(-17, -2.5, 34, 5); ctx.restore();
       if (m.id) { ctx.fillStyle = level.trigger(m.id) ? '#9df0b4' : '#c9a45a'; ctx.beginPath(); ctx.arc(m.cx, m.cy, 2, 0, 6.283); ctx.fill(); }
     }
     // light crystals (sensors)
     for (const sn of level.sensors) {
       ctx.save(); ctx.translate(sn.cx, sn.cy);
-      if (sn.glow > 0.05) { const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 30); g.addColorStop(0, 'rgba(255,240,170,' + 0.6 * sn.glow + ')'); g.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = g; ctx.fillRect(-30, -30, 60, 60); }
+      if (sn.glow > 0.05) { this.glow(0, 0, 32, '#fff0aa', 0.8 * sn.glow); }
       ctx.fillStyle = sn.lit ? '#fff1b0' : '#7f8f8f'; ctx.strokeStyle = '#3b2f1d'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(9, 0); ctx.lineTo(0, 12); ctx.lineTo(-9, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore();
@@ -4636,21 +4434,19 @@ const Render = {
     for (const rg of level.rings) {
       ctx.save(); ctx.translate(rg.cx, rg.cy);
       const pulse = 1 + Math.sin(Render.t * 3) * 0.06;
-      ctx.strokeStyle = rg.held ? 'rgba(255,215,255,.95)' : 'rgba(220,190,255,.55)'; ctx.lineWidth = 2.4; ctx.shadowColor = '#f0c8ff'; ctx.shadowBlur = rg.held ? 14 : 4;
+      ctx.strokeStyle = rg.held ? 'rgba(255,215,255,.95)' : 'rgba(220,190,255,.55)'; ctx.lineWidth = 2.4; this.glow(0, 0, 30, '#f0c8ff', rg.held ? 0.7 : 0.25);
       ctx.beginPath(); ctx.arc(0, 0, 15 * pulse, 0, 6.283); ctx.stroke();
       ctx.setLineDash([2, 5]); ctx.lineDashOffset = -Render.t * 12; ctx.beginPath(); ctx.arc(0, 0, 10, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
       for (let k = 0; k < 4; k++) { const a = Render.t * (rg.held ? 2.5 : 0.6) + k * Math.PI / 2; ctx.fillStyle = 'rgba(255,230,255,.8)'; ctx.beginPath(); ctx.arc(Math.cos(a) * 15 * pulse, Math.sin(a) * 15 * pulse, 2, 0, 6.283); ctx.fill(); }
       ctx.restore();
     }
   },
-  fairyLights(level) { },
   fairies(level) {
     const sel = Math.min(level.fairies.length - 1, Game.fairySel || 0);
     level.fairies.forEach((f, i) => {
       const bob = Math.sin(f.ph * 4) * 2.5, x = f.x, y = f.y + bob;
       ctx.save();
-      const g = ctx.createRadialGradient(x, y, 1, x, y, 26); g.addColorStop(0, 'rgba(255,240,255,.9)'); g.addColorStop(0.4, 'rgba(240,190,255,.35)'); g.addColorStop(1, 'rgba(240,190,255,0)');
-      ctx.fillStyle = g; ctx.fillRect(x - 26, y - 26, 52, 52);
+      this.glow(x, y, 28, '#f2c6ff', 0.95);
       const flap = Math.abs(Math.sin(f.ph * 22));
       ctx.fillStyle = 'rgba(235,225,255,.75)';
       ctx.beginPath(); ctx.ellipse(x - 6, y - 3, 7, 3 + flap * 3, -0.5, 0, 6.283); ctx.fill();
@@ -4660,46 +4456,6 @@ const Render = {
       if (Math.hypot(f.tx - f.x, f.ty - f.y) > 4) { ctx.strokeStyle = 'rgba(255,220,255,.35)'; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(f.tx, f.ty); ctx.stroke(); ctx.setLineDash([]); }
       ctx.restore();
     });
-  },
-  darkness(level) {
-    if (!level.dark) return;
-    const c = this.darkC || (this.darkC = document.createElement('canvas'));
-    if (c.width !== W * DPR) { c.width = W * DPR; c.height = H * DPR; }
-    const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
-    g.fillStyle = 'rgba(3,7,12,' + level.dark + ')'; g.fillRect(0, 0, W, H);
-    g.globalCompositeOperation = 'destination-out';
-    const hole = (x, y, r, a = 1) => { const rg = g.createRadialGradient(x, y, r * 0.15, x, y, r); rg.addColorStop(0, 'rgba(0,0,0,' + a + ')'); rg.addColorStop(0.6, 'rgba(0,0,0,' + a * 0.6 + ')'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); };
-    for (const p of level.players) if (!p.dead) hole(p.x + p.w / 2, p.y + p.h / 2, 150 + Math.sin(this.t * 7 + (p.kind === 'fire' ? 0 : 2)) * 4);
-    for (const f of level.fairies) hole(f.x, f.y, 95, 0.9);
-    for (const d of level.doors) hole(d.x + d.w / 2, d.y + d.h / 2, 70, 0.85);
-    for (const l of level.liquids) if (l.kind === 'lava') hole(l.x * T + T / 2, l.y * T + T / 2, 46, 0.45);
-    for (const tm of level.timers || []) if (tm.left > 0) hole(tm.x + T / 2, tm.y + T / 2, 44, 0.7);
-    for (const sn of level.sensors) if (sn.lit) hole(sn.cx, sn.cy, 60, 0.8);
-    for (const em of level.emitters) if (em.on) hole(em.cx, em.cy, 50, 0.8);
-    for (const gm of level.gems) if (!gm.got) hole(gm.x, gm.y, 18, gm.kind === 'white' ? 0.7 : 0.4);
-    for (const rg of level.rings) hole(rg.cx, rg.cy, rg.held ? 55 : 34, 0.6);
-    for (const pt of level.portals || []) hole(pt.cx, pt.y + T, 44, 0.55);
-    for (const sp of level.springs || []) if (sp.on) hole(sp.x + T / 2, sp.y + T / 2, 42, 0.55);
-    for (const br of level.bridges || []) if (br.active) { for (let bx = br.x + T / 2; bx < br.x + br.w; bx += T) hole(bx, br.y + SLAB / 2, 44, 0.55); }
-    for (const gp of level.gpads || []) if (gp.on) hole(gp.x + T / 2, gp.y + T / 2, 46, 0.65);
-    for (const cn of level.cannons || []) if (cn.on) hole(cn.cx, cn.cy, 54, 0.7);
-    for (const ba of level.barriers || []) if (ba.active) hole(ba.x + ba.w / 2, ba.y + ba.h / 2, 52, 0.6);
-    for (const ph of level.phases || []) if (ph.active) hole(ph.x + ph.w / 2, ph.y + ph.h / 2, 48, 0.55);
-    g.lineCap = 'round';
-    for (const pts of level.beams) { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 34; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) g.lineTo(p[0], p[1]); g.stroke(); }
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, 0, 0); ctx.restore();
-  },
-  ice(level) {
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      if (level.grid[y][x] !== ICE) continue;
-      const px = x * T, py = y * T;
-      const g = ctx.createLinearGradient(0, py, 0, py + T); g.addColorStop(0, 'rgba(210,245,255,.78)'); g.addColorStop(1, 'rgba(120,190,230,.55)');
-      ctx.fillStyle = g; ctx.fillRect(px, py, T, T);
-      if (!level.solid(x, y - 1)) { ctx.fillStyle = 'rgba(245,253,255,.95)'; ctx.fillRect(px, py, T, 4); }
-      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(px + 6, py + 10); ctx.lineTo(px + 14, py + 18); ctx.moveTo(px + 20, py + 8); ctx.lineTo(px + 30, py + 20); ctx.stroke();
-    }
   },
   fans(level) {
     for (const f of level.fans || []) {
@@ -4725,59 +4481,29 @@ const Render = {
     for (const pt of level.portals || []) {
       const cx = pt.cx, cy = pt.y + T, hue = 270 + pt.hue * 55;
       ctx.save();
-      const g = ctx.createRadialGradient(cx, cy, 3, cx, cy, 30); g.addColorStop(0, 'hsla(' + hue + ',90%,85%,.75)'); g.addColorStop(1, 'hsla(' + hue + ',90%,60%,0)');
-      ctx.fillStyle = g; ctx.fillRect(cx - 30, cy - 34, 60, 68);
-      ctx.strokeStyle = 'hsla(' + hue + ',85%,80%,.95)'; ctx.lineWidth = 3; ctx.shadowColor = 'hsl(' + hue + ',90%,70%)'; ctx.shadowBlur = 12;
+      this.glow(cx, cy, 34, 'hsl(' + hue + ',90%,76%)', 0.8, 1.35);
+      ctx.strokeStyle = 'hsla(' + hue + ',85%,80%,.95)'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(cx, cy, 13, 32 + Math.sin(Render.t * 3) * 1.5, 0, 0, 6.283); ctx.stroke();
-      ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.strokeStyle = 'hsla(' + hue + ',90%,92%,.6)';
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'hsla(' + hue + ',90%,92%,.6)';
       for (let i = 0; i < 3; i++) { const a = Render.t * 2 + i * 2.1; ctx.beginPath(); ctx.ellipse(cx, cy, 8 * Math.abs(Math.cos(a)), 24, 0, 0, 6.283); ctx.stroke(); }
-      ctx.restore();
-    }
-  },
-  crumbles(level) {
-    for (const k of level.crumbles || []) {
-      const px = k.x * T, py = k.y * T;
-      if (k.broken > 0) {
-        // an empty socket, with a bar showing how soon the stone knits back together
-        ctx.save();
-        ctx.strokeStyle = 'rgba(200,180,140,.30)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
-        ctx.strokeRect(px + 2.5, py + 2.5, T - 5, T - 5); ctx.setLineDash([]);
-        const f = 1 - Math.min(1, k.broken / CRUMBLE_BACK);
-        ctx.fillStyle = 'rgba(230,200,150,.45)'; ctx.fillRect(px + 4, py + T - 6, (T - 8) * f, 3);
-        ctx.restore();
-        continue;
-      }
-      // intact: cracked, mossless stone that rattles as it takes weight
-      const sh = k.shake > 0.05 ? Math.sin(Render.t * 60) * k.shake * 1.8 : 0;
-      ctx.save(); ctx.translate(sh, 0);
-      ctx.fillStyle = 'rgba(24,16,10,.34)'; ctx.fillRect(px, py, T, T);
-      ctx.strokeStyle = k.shake > 0.05 ? 'rgba(255,180,110,' + (0.35 + k.shake * 0.55) + ')' : 'rgba(226,206,168,.42)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(px + 4, py + 3); ctx.lineTo(px + 14, py + 15); ctx.lineTo(px + 8, py + T - 3);
-      ctx.moveTo(px + 14, py + 15); ctx.lineTo(px + T - 4, py + 11);
-      ctx.moveTo(px + 18, py + T - 3); ctx.lineTo(px + 24, py + 20); ctx.lineTo(px + T - 3, py + 26);
-      ctx.stroke();
-      if (k.pop > 0) { ctx.strokeStyle = 'rgba(255,240,200,' + k.pop * 0.8 + ')'; ctx.lineWidth = 2.5; ctx.strokeRect(px + 1, py + 1, T - 2, T - 2); }
       ctx.restore();
     }
   },
   timers(level) {
     for (const tm of level.timers || []) {
       const cx = tm.x + T / 2, cy = tm.y + T / 2, live = tm.left > 0, f = tm.left / tm.dur;
-      const col = !live ? '#6f8c8c' : tm.left <= 1.5 ? '#ff8a5c' : '#9df0b4';
+      const col = !live ? '#b4cdc6' : tm.left <= 1.5 ? '#ff8a5c' : '#9df0b4';
       ctx.save();
       // socket
       ctx.fillStyle = 'rgba(10,22,26,.75)'; ctx.beginPath(); ctx.arc(cx, cy, 13, 0, 6.283); ctx.fill();
-      ctx.strokeStyle = 'rgba(215,190,130,.55)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(232,206,142,.8)'; ctx.lineWidth = 2; ctx.stroke();
       // draining ring
       if (live) {
-        ctx.strokeStyle = col; ctx.lineWidth = 3.4; ctx.shadowColor = col; ctx.shadowBlur = 10;
+        this.glow(cx, cy, 28, col, 0.5); ctx.strokeStyle = col; ctx.lineWidth = 3.4;
         ctx.beginPath(); ctx.arc(cx, cy, 11, -Math.PI / 2, -Math.PI / 2 + 6.283 * f); ctx.stroke();
-        ctx.shadowBlur = 0;
       }
       // rune
-      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = live ? 1 : 0.65;
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = live ? 1 : 0.8;
       ctx.beginPath(); ctx.moveTo(cx, cy - 6); ctx.lineTo(cx, cy + 1); ctx.lineTo(cx + 4.5, cy + 4.5); ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, 6.283); ctx.stroke();
       ctx.globalAlpha = 1;
@@ -4792,10 +4518,10 @@ const Render = {
   elemSigil(only, cx, cy) {
     ctx.save();
     if (only === 'fire') {
-      ctx.fillStyle = '#ff8a3d'; ctx.shadowColor = '#ff7a2d'; ctx.shadowBlur = 8;
+      this.glow(cx, cy, 14, '#ff7a2d', 0.7); ctx.fillStyle = '#ff8a3d';
       ctx.beginPath(); ctx.moveTo(cx, cy - 7); ctx.quadraticCurveTo(cx + 6, cy - 1, cx, cy + 5); ctx.quadraticCurveTo(cx - 6, cy - 1, cx, cy - 7); ctx.fill();
     } else if (only === 'water') {
-      ctx.fillStyle = '#5cd4ff'; ctx.shadowColor = '#37b6ff'; ctx.shadowBlur = 8;
+      this.glow(cx, cy, 14, '#37b6ff', 0.7); ctx.fillStyle = '#5cd4ff';
       ctx.beginPath(); ctx.moveTo(cx, cy - 7); ctx.quadraticCurveTo(cx + 6, cy + 1, cx, cy + 5); ctx.quadraticCurveTo(cx - 6, cy + 1, cx, cy - 7); ctx.fill();
     }
     ctx.restore();
@@ -4821,9 +4547,9 @@ const Render = {
       if (b.only) {
         const fire = b.only === 'fire';
         ctx.save();
+        this.glow(b.x + T / 2, b.y + T - 8, 28, fire ? '#ff7a2d' : '#37b6ff', b.pressed ? 0.75 : 0.35, 0.6);
         ctx.fillStyle = fire ? '#ff7a2d' : '#37b6ff';
         ctx.strokeStyle = fire ? '#ffd18a' : '#b8f0ff'; ctx.lineWidth = 1.5;
-        ctx.shadowColor = fire ? '#ff7a2d' : '#37b6ff'; ctx.shadowBlur = b.pressed ? 14 : 6;
         ctx.beginPath(); ctx.roundRect(b.x + 4, b.y + T - 14 + b.anim * 5, T - 8, 10, 4); ctx.fill(); ctx.stroke();
         ctx.restore();
       } else {
@@ -4831,51 +4557,6 @@ const Render = {
       }
       ctx.restore();
       if (b.only) this.elemSigil(b.only, b.x + T / 2, b.ceil ? b.y + 22 : b.y + T - 22);
-    }
-  },
-  doors(level) {
-    for (const d of level.doors) {
-      const f = d.kind === 'fire';
-      // light spill when open
-      if (d.open > 0) { const g = ctx.createRadialGradient(d.x + d.w / 2, d.y + d.h / 2, 5, d.x + d.w / 2, d.y + d.h / 2, 90); g.addColorStop(0, f ? `rgba(255,170,80,${0.55 * d.open})` : `rgba(120,200,255,${0.55 * d.open})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(d.x - 60, d.y - 60, d.w + 120, d.h + 120); }
-      img(f ? 'doorFrameF' : 'doorFrameW', d.x, d.y - 24, d.w, 96);
-      // glowing interior
-      const gi = ctx.createLinearGradient(0, d.y, 0, d.y + d.h); gi.addColorStop(0, f ? '#3a1408' : '#08243a'); gi.addColorStop(1, f ? `rgba(255,140,50,${0.4 + 0.5 * d.open})` : `rgba(80,190,255,${0.4 + 0.5 * d.open})`);
-      ctx.save(); ctx.beginPath(); ctx.rect(d.x + 10, d.y - 16, d.w - 20, d.h + 16); ctx.clip(); ctx.fillStyle = gi; ctx.fillRect(d.x + 10, d.y - 16, d.w - 20, d.h + 16);
-      // slab slides up when open
-      img(f ? 'doorSlabF' : 'doorSlabW', d.x + 10, d.y - 16 - d.open * 78, d.w - 20, 74);
-      ctx.restore();
-      // emblem glow above
-      ctx.fillStyle = f ? 'rgba(255,150,60,.9)' : 'rgba(90,200,255,.9)'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 12 + Math.sin(this.t * 4) * 4;
-      ctx.beginPath(); ctx.arc(d.x + d.w / 2, d.y - 22, 4, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
-    }
-  },
-  gems(level) {
-    for (const g of level.gems) {
-      if (g.got) continue;
-      const bob = Math.sin(this.t * 3 + g.ph) * 3;
-      if (g.kind === 'white') {
-        const yy = g.y + bob, gw = ctx.createRadialGradient(g.x, yy, 2, g.x, yy, 30); gw.addColorStop(0, 'rgba(255,255,255,.7)'); gw.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = gw; ctx.fillRect(g.x - 30, yy - 30, 60, 60);
-        ctx.fillStyle = '#f4f8ff'; ctx.strokeStyle = '#9fb4d8'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(g.x, yy - 13); ctx.lineTo(g.x + 10, yy - 3); ctx.lineTo(g.x, yy + 13); ctx.lineTo(g.x - 10, yy - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(g.x - 10, yy - 3); ctx.lineTo(g.x + 10, yy - 3); ctx.moveTo(g.x, yy - 13); ctx.lineTo(g.x - 4, yy - 3); ctx.lineTo(g.x, yy + 13); ctx.stroke();
-        continue;
-      }
-      const f = g.kind === 'fire';
-      const gl = ctx.createRadialGradient(g.x, g.y + bob, 2, g.x, g.y + bob, 22); gl.addColorStop(0, f ? 'rgba(255,160,80,.45)' : 'rgba(100,200,255,.45)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = gl; ctx.fillRect(g.x - 22, g.y + bob - 22, 44, 44);
-      img(f ? 'gemF' : 'gemW', g.x - 9, g.y + bob - 11, 18, 22);
-      // sparkle
-      const sp = (this.t * 1.3 + g.ph) % 2; if (sp < 0.4) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; const s = 5 * Math.sin(sp / 0.4 * Math.PI); ctx.beginPath(); ctx.moveTo(g.x - 6 - s, g.y + bob - 6); ctx.lineTo(g.x - 6 + s, g.y + bob - 6); ctx.moveTo(g.x - 6, g.y + bob - 6 - s); ctx.lineTo(g.x - 6, g.y + bob - 6 + s); ctx.stroke(); }
-    }
-  },
-  torches(level) {
-    for (const tr of level.torches) {
-      img('torch', tr.x - 8, tr.y - 10, 16, 40);
-      const fl = Math.sin(this.t * 13 + tr.x) * 1.5;
-      const g = ctx.createRadialGradient(tr.x, tr.y - 10, 2, tr.x, tr.y - 10, 60); g.addColorStop(0, 'rgba(255,190,90,.35)'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect(tr.x - 60, tr.y - 70, 120, 120);
-      this.flame(tr.x, tr.y - 8, 7 + fl, 16 + fl * 2, this.t * 9 + tr.x, '#ffd166', '#ff7a2d');
     }
   },
   flame(x, y, w, h, t, c1, c2) {
@@ -4889,96 +4570,9 @@ const Render = {
       ctx.closePath(); ctx.fill();
     }
     ctx.restore();
-  },
-  /* -------- characters: drawn as vector shapes so they can animate -------- */
-  player(level, p) {
-    if (p.dead || p.cannon) return;
-    const fire = p.kind === 'fire', inv = (p.gravDir || 1) < 0;
-    const cx = p.x + p.w / 2, base = inv ? p.y : p.y + p.h;
-    const sx = 1 + p.squash * 0.25 - p.stretch * 0.12, sy = 1 - p.squash * 0.22 + p.stretch * 0.15;
-    const run = Math.abs(p.vx) > 20 && p.onGround;
-    const bounce = run ? Math.abs(Math.sin(p.anim)) * 3 : (p.idle > 0.2 ? Math.sin(this.t * 3) * 1.2 : 0);
-    const active = !Game.solo || Game.active === p.kind;
-    if (!motionPreference.matches) {
-      ctx.save();ctx.globalCompositeOperation='lighter';
-      for(let i=0;i<7;i++) {
-        const phase=(this.t*(fire?1.2:.8)+i/7)%1;
-        const px=cx-p.face*phase*(run?34:7)+Math.sin(i*3+this.t*2)*5;
-        const py=base-18-phase*(fire?51:32);
-        ctx.globalAlpha=(1-phase)*.55;
-        ctx.fillStyle=fire?'#ffc36d':'#8ae7ff';
-        ctx.beginPath();ctx.arc(px,py,(1-phase)*2+.5,0,Math.PI*2);ctx.fill();
-      }
-      ctx.restore();
-    }
-    // shadow
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx, base - 1, 13 * sx, 3.5, 0, 0, 6.283); ctx.fill();
-    // element glow
-    const gl = ctx.createRadialGradient(cx, base - 26, 4, cx, base - 26, 46); gl.addColorStop(0, fire ? 'rgba(255,140,50,.35)' : 'rgba(80,190,255,.35)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = gl; ctx.fillRect(cx - 46, base - 72, 92, 92);
-    ctx.save(); ctx.translate(cx, base); ctx.scale(sx * (p.face < 0 ? -1 : 1), sy * (inv ? -1 : 1)); ctx.translate(0, -bounce);
-    const body1 = fire ? '#ff7a2d' : '#37b6ff', body2 = fire ? '#c8401a' : '#1a6fc8', body3 = fire ? '#ffb36b' : '#9fe6ff', dark = fire ? '#7a1a10' : '#0d3f8a';
-    // legs
-    const legA = run ? Math.sin(p.anim) * 9 : 0, legB = run ? -Math.sin(p.anim) * 9 : 0;
-    const airL = !p.onGround ? (p.vy < 0 ? -6 : 4) : 0;
-    ctx.fillStyle = body2; ctx.strokeStyle = dark; ctx.lineWidth = 1.5;
-    const leg = (dx, lift) => { ctx.beginPath(); ctx.roundRect(dx - 4, -14 - lift, 8, 14 + lift, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(dx + 1, -1, 6, 3, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = body2; };
-    leg(-6 + legA * 0.5, Math.max(0, legA * 0.5) + (airL > 0 ? airL : 0)); leg(6 + legB * 0.5, Math.max(0, legB * 0.5) + (airL < 0 ? -airL : 0));
-    // body
-    const bg = ctx.createLinearGradient(0, -44, 0, -10); bg.addColorStop(0, body3); bg.addColorStop(0.35, body1); bg.addColorStop(1, body2);
-    ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(-11, -12); ctx.bezierCurveTo(-13, -30, -9, -40, 0, -41); ctx.bezierCurveTo(9, -40, 13, -30, 11, -12); ctx.bezierCurveTo(6, -8, -6, -8, -11, -12); ctx.closePath(); ctx.fill(); ctx.strokeStyle = dark; ctx.stroke();
-    // belly highlight
-    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(-3, -30, 4, 8, 0.2, 0, 6.283); ctx.fill();
-    // arms
-    const armSwing = run ? Math.sin(p.anim + Math.PI) * 0.6 : (!p.onGround ? -1.6 : 0.15);
-    ctx.fillStyle = body1; ctx.strokeStyle = dark;
-    ctx.save(); ctx.translate(-10, -30); ctx.rotate(-0.3 + armSwing); ctx.beginPath(); ctx.roundRect(-3, 0, 6, 13, 3); ctx.fill(); ctx.stroke(); ctx.restore();
-    ctx.save(); ctx.translate(10, -30); ctx.rotate(0.3 - armSwing); ctx.beginPath(); ctx.roundRect(-3, 0, 6, 13, 3); ctx.fill(); ctx.stroke(); ctx.restore();
-    // head
-    const hg = ctx.createRadialGradient(-3, -50, 2, 0, -46, 14); hg.addColorStop(0, body3); hg.addColorStop(1, body1);
-    ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(0, -46, 12.5, 11.5, 0, 0, 6.283); ctx.fill(); ctx.strokeStyle = dark; ctx.stroke();
-    // hair: flames or water
-    if (fire) {
-      ctx.save(); ctx.translate(0, -55);
-      for (let i = -1; i <= 1; i++) { const t = p.hairT * 9 + i * 1.3; const h = 14 + Math.sin(t) * 3 + Math.abs(p.vx) * 0.02; this.flame(i * 6, 2, 5 + Math.sin(t * 0.7) * 0.8, h * (i === 0 ? 1.3 : 1), t, '#ffd166', '#ff7a2d'); }
-      ctx.restore();
-    } else {
-      ctx.save(); ctx.translate(0, -55);
-      ctx.fillStyle = '#5fc8ff'; ctx.strokeStyle = '#1a6fc8'; ctx.lineWidth = 1.2;
-      for (let i = -1; i <= 1; i++) { const t = p.hairT * 5 + i; const h = 12 + Math.sin(t) * 2, wob = Math.sin(t * 1.3) * 2; ctx.beginPath(); ctx.moveTo(i * 6 - 4, 2); ctx.bezierCurveTo(i * 6 - 5 + wob, -h * 0.5, i * 6 + wob * 0.5, -h * (i === 0 ? 1.4 : 1), i * 6 + wob, -h * (i === 0 ? 1.4 : 1)); ctx.bezierCurveTo(i * 6 + wob, -h * 0.5, i * 6 + 5 + wob, -h * 0.5, i * 6 + 4, 2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-4, -8, 1.6, 3, -0.3, 0, 6.283); ctx.fill();
-      ctx.restore();
-    }
-    // face
-    const look = p.onGround ? 0 : (p.vy < 0 ? -2 : 2);
-    const eyeH = p.blink > 0 ? 0.8 : 5.5;
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(3, -47 + look * 0.4, 4.5, eyeH, 0, 0, 6.283); ctx.ellipse(-5, -47 + look * 0.4, 3.6, eyeH * 0.9, 0, 0, 6.283); ctx.fill();
-    if (p.blink <= 0) { ctx.fillStyle = '#1a1a2a'; ctx.beginPath(); ctx.ellipse(4.5, -46.5 + look, 2.3, 3.2, 0, 0, 6.283); ctx.ellipse(-4, -46.5 + look, 1.9, 2.8, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(5.3, -48 + look, 0.9, 0, 6.283); ctx.arc(-3.3, -48 + look, 0.8, 0, 6.283); ctx.fill(); }
-    // mouth
-    ctx.strokeStyle = dark; ctx.lineWidth = 1.4; ctx.beginPath();
-    if (!p.onGround) ctx.arc(2, -39, 2.4, 0, 6.283); else ctx.arc(1, -41, 3.5, 0.25, 2.9);
-    ctx.stroke();
-    // cheeks
-    ctx.fillStyle = fire ? 'rgba(255,90,60,.45)' : 'rgba(255,120,160,.35)'; ctx.beginPath(); ctx.ellipse(7, -41, 2.4, 1.4, 0, 0, 6.283); ctx.ellipse(-8, -41, 2, 1.3, 0, 0, 6.283); ctx.fill();
-    ctx.restore();
-    // solo indicator
-    if (Game.solo && active) { ctx.fillStyle = fire ? '#ffd166' : '#9fe6ff'; ctx.beginPath(); const ay = p.y - 16 + Math.sin(this.t * 6) * 2; ctx.moveTo(cx - 6, ay - 8); ctx.lineTo(cx + 6, ay - 8); ctx.lineTo(cx, ay); ctx.closePath(); ctx.fill(); }
-    if (Game.solo && !active) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(cx, base - 24, 16, 28, 0, 0, 6.283); ctx.fill(); }
-  },
-  particles(level) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const p of level.particles) {
-      const a = 1 - p.t / p.life; ctx.globalAlpha = p.firefly ? (0.35 + 0.35 * Math.sin(p.t * 4 + p.r * 10)) * Math.min(1, a * 3) : a;
-      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (p.firefly ? 1 : (0.5 + a * 0.5)), 0, 6.283); ctx.fill();
-      if (p.glow) { ctx.globalAlpha *= 0.35; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.6, 0, 6.283); ctx.fill(); }
-    }
-    ctx.restore(); ctx.globalAlpha = 1;
-  },
-  vignette(level) {
-    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    if (level.dying > 0) { ctx.fillStyle = `rgba(120,0,0,${Math.min(0.45, (1.1 - level.dying) * 0.6)})`; ctx.fillRect(0, 0, W, H); }
-    if (level.done) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.5, level.winT * 0.5)})`; ctx.fillRect(0, 0, W, H); }
   }
+  // tiles, liquids, ice, crumbles, platforms, heroes, particles, light and wipes: render-plus.js
+  // gems, doors, torches, lock badges and realm masonry: realm-polish.js
 };
 
 /* ------------------------- UI ------------------------- */
@@ -4987,34 +4581,7 @@ const UI = {
   hideAll() { document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show')); },
   toastT: null,
   toast(msg, ms = 1800) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(this.toastT); this.toastT = setTimeout(() => t.classList.remove('show'), ms); },
-  buildMap() {
-    const map = $('map'); map.innerHTML = '';
-    const lvls = Game.seasonLevels(), sd = Save.seasonData();
-    const n = lvls.length, isS2 = Game.season === 2, isS3 = Game.season === 3;
-    $('mapTitle').textContent = isS3 ? 'SEASON 3 · THE ASTRAL ODYSSEY' : isS2 ? 'SEASON 2 · CELESTIAL SANCTUM' : 'THE FOREST TEMPLE';
-    // winding path across the temple
-    const rows=n>40?Math.ceil(n/10):Math.max(2,Math.ceil(n/8)), perRow=Math.ceil(n/rows);
-    map.classList.toggle('expanded',n>24);
-    map.classList.toggle('dense',n>40);
-    const y0=n>40?27:35,ySpan=n>40?440:400;
-    const pts=lvls.map((L,i)=>{const row=Math.floor(i/perRow),k=i%perRow,col=row%2?perRow-1-k:k;return{x:(n>40?70:90)+col*((n>40?860:820)/Math.max(1,perRow-1)),y:y0+row*ySpan/(rows-1)};});
-    const strokeMain = isS3 ? '#2c4c6e' : isS2 ? '#6b4f36' : '#3e5b4e', strokeDash = isS3 ? '#7cf7ed' : isS2 ? '#e6c27a' : '#89a894';
-    let path = `<path d="M${pts.map(p => p.x + ' ' + p.y).join(' L')}" fill="none" stroke="${strokeMain}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
-    path += `<path d="M${pts.map(p => p.x + ' ' + p.y).join(' L')}" fill="none" stroke="${strokeDash}" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round"/>`;
-    let deco = '';
-    for (let i = 0; i < 26; i++) { const x = hash(i, 3) * 1000, y = 60 + hash(i, 7) * 420; deco += (isS2 || isS3) ? `<circle cx="${x}" cy="${y}" r="${1.2 + hash(i, 9) * 1.8}" fill="${isS3 ? '#a4f8ff' : '#ffe9b0'}" opacity=".5"/>` : `<g opacity=".5"><path d="M${x} ${y + 30} L${x - 16} ${y + 30} L${x} ${y} L${x + 16} ${y + 30}Z" fill="#12312a"/><path d="M${x} ${y + 44} L${x - 22} ${y + 44} L${x} ${y + 10} L${x + 22} ${y + 44}Z" fill="#0f2822"/></g>`; }
-    map.innerHTML = `<svg viewBox="0 0 1000 520" preserveAspectRatio="none"><rect width="1000" height="520" fill="url(#mg)" opacity=".25"/><defs>${rgrad('mg', isS3 ? [[0, '#10284c'], [1, '#070a1c']] : isS2 ? [[0, '#2a2244'], [1, '#0d0b1a']] : [[0, '#17382f'], [1, '#0a1b17']], .5, .4, .7)}</defs>${deco}${path}</svg>`;
-    pts.forEach((p, i) => {
-      const unlocked = i < (sd.unlocked || 1), rank = sd.ranks && sd.ranks[i];
-      const realmCls = (isS2 || isS3) ? ' realm-' + (Math.min(3, Math.floor(i / 15)) + 1) : '';
-      const d = document.createElement('button'); d.type='button'; d.disabled=!unlocked; d.setAttribute('aria-label',`Season ${Game.season} Level ${i+1}: ${lvls[i].name}${unlocked?'':' (locked)'}`); d.className = 'node' + realmCls + (unlocked ? '' : ' locked'); d.style.left = p.x / 10 + '%'; d.style.top = p.y / 5.2 + '%';
-      d.innerHTML = `${unlocked ? i + 1 : '🔒'}${rank ? `<span class="rank ${rank}">${rank}</span>` : ''}<span class="name">${lvls[i].name}</span>`;
-      if (unlocked) d.onclick = () => { Audio.click(); Game.startLevel(i); };
-      map.appendChild(d);
-    });
-    const stars = Object.values(sd.ranks || {}).reduce((a, r) => a + (r === 'A' ? 3 : r === 'B' ? 2 : 1), 0);
-    $('totalStars').textContent = `★ ${stars} / ${n * 3}`;
-  },
+  buildMap() { }, // drawn by realm-polish.js
   hud(level) {
     $('timer').textContent = fmtTime(level.time);
     const [gf, tf] = level.gemCount('fire'), [gw, tw] = level.gemCount('water');
@@ -5029,49 +4596,63 @@ const UI = {
 };
 
 /* ------------------------- game controller ------------------------- */
+const SEASON_TABS = [{ id: 1, icon: '🌿' }, { id: 2, icon: '✨' }, { id: 3, icon: '🌌' }, { id: 4, icon: '⛈️' }];
 const Game = {
   state: 'title', season: 1, level: null, solo: false, active: 'fire', current: 0, last: 0, acc: 0, paused: false,
-  seasonLevels() {
-    if (this.season === 3 && typeof SEASON3_LEVELS !== 'undefined' && SEASON3_LEVELS.length) return SEASON3_LEVELS;
-    if (this.season === 2 && typeof SEASON2_LEVELS !== 'undefined' && SEASON2_LEVELS.length) return SEASON2_LEVELS;
-    return LEVELS;
+  seasonPack(s) {
+    if (s === 4) return typeof SEASON4_LEVELS !== 'undefined' ? SEASON4_LEVELS : null;
+    if (s === 3) return typeof SEASON3_LEVELS !== 'undefined' ? SEASON3_LEVELS : null;
+    if (s === 2) return typeof SEASON2_LEVELS !== 'undefined' ? SEASON2_LEVELS : null;
+    return s === 1 ? LEVELS : null;
+  },
+  seasonLevels() { const pack = this.seasonPack(this.season); return pack && pack.length ? pack : LEVELS; },
+  // Leaving during the short victory pause must not throw the win away.
+  settleWin() {
+    const lv = this.level;
+    if (this.state === 'play' && lv && lv.done && lv.season === this.season && lv.index === this.current) this.levelComplete(lv);
+  },
+  // Every season that ships levels, in order. Menus are built from this list.
+  seasons() { return SEASON_TABS.filter(t => { const pack = this.seasonPack(t.id); return pack && pack.length; }); },
+  buildSeasonTabs() {
+    document.querySelectorAll('[data-season-tabs]').forEach(bar => bar.replaceChildren(...this.seasons().map(t => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'season-tab s' + t.id; b.dataset.season = t.id; b.setAttribute('role', 'tab');
+      b.innerHTML = `<span class="tab-icon" aria-hidden="true">${t.icon}</span> Season ${t.id}` + (bar.dataset.seasonTabs === 'count' ? ` <span class="tab-count">(${this.seasonPack(t.id).length})</span>` : '');
+      return b;
+    })));
   },
   setSeason(s) {
-    const next = s === 3 && typeof SEASON3_LEVELS !== 'undefined' && SEASON3_LEVELS.length ? 3
-      : s === 2 && typeof SEASON2_LEVELS !== 'undefined' && SEASON2_LEVELS.length ? 2 : 1;
+    this.settleWin();
+    const pack = this.seasonPack(s), next = pack && pack.length ? s : 1;
     this.season = next;
-    document.body.classList.toggle('season2', next === 2);
-    document.body.classList.toggle('season3', next === 3);
+    document.body.className = document.body.className.replace(/\bseason\d+\b/g, '').trim() + ' season' + next;
     document.querySelectorAll('.season-tab').forEach(btn => {
       const active = Number(btn.dataset.season) === next;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
-    $('titleSub').textContent = next === 3 ? 'SEASON 3 · THE ASTRAL ODYSSEY (60 NEW LEVELS)'
-      : next === 2 ? 'SEASON 2 · CELESTIAL SANCTUM (60 NEW LEVELS)' : 'A FOREST TEMPLE CO-OP PLATFORMER';
-    $('titleTip').innerHTML = next === 3
-      ? '<b>Season 3 Physics:</b> Gravity-flip pads &amp; ceiling switches, launch cannons, tidal jet streams, elemental forcefields &amp; Sun/Moon phase blocks — Coral Abyss to Astral Nexus!<br>Solo? Press <kbd>Shift</kbd> to swap heroes — either key set moves the active one. <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>H</kbd> hints · <kbd>M</kbd> mute<br>Fairies (from level 46): drag one with the mouse or a finger, or steer it with <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> — <kbd>U</kbd> switches fairy.'
-      : next === 2
-      ? '<b>Season 2 Co-op:</b> Elemental switches, dual-lock gates, steam springs, hard-light bridges &amp; reversible conveyor belts — from Sky Sanctum to Eclipse Citadel!<br>Solo? Press <kbd>Shift</kbd> to swap heroes — either key set moves the active one. <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>H</kbd> hints · <kbd>M</kbd> mute<br>Fairies (from level 46): drag one with the mouse or a finger, or steer it with <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> — <kbd>U</kbd> switches fairy.'
-      : 'Green goo kills both. Collect your colour of gems, push levers by walking into them, stand on buttons, and get <b>both</b> heroes to their doors.<br>Solo? Press <kbd>Shift</kbd> to swap heroes — either key set moves the active one. <kbd>R</kbd> restart · <kbd>Esc</kbd> pause · <kbd>H</kbd> hints · <kbd>M</kbd> mute<br>Fairies (from level 50): drag one with the mouse or a finger, or steer it with <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> — <kbd>U</kbd> switches fairy.';
-    $('creditLine').textContent = next === 3 ? 'Water Jac and Fire Jay · Season 3 · The Astral Odyssey'
-      : next === 2 ? 'Water Jac and Fire Jay · Season 2 · The Celestial Sanctum' : 'Water Jac and Fire Jay · The Forest Temple';
     this.preview = null; Render.bgLevel = -1; Render.bgCache = null;
     if (this.state === 'map') UI.buildMap();
   },
   init() {
-    setupCanvas(); Input.init(); this.setSeason(1); UI.buildMap(); UI.titleArt();
+    setupCanvas(); Input.init(); this.buildSeasonTabs(); this.setSeason(1); UI.buildMap(); UI.titleArt();
     const start = solo => { Audio.init(); Audio.resume(); this.solo = solo; Audio.click(); this.toMap(); };
     $('btnPlay').onclick = () => start(false); $('btnSolo').onclick = () => start(true);
     document.querySelectorAll('.season-tab').forEach(btn => {
       btn.onclick = () => { Audio.init(); Audio.click(); this.setSeason(Number(btn.dataset.season)); if (btn.dataset.jumpMap) this.toMap(); };
     });
     $('btnBackTitle').onclick = () => { this.state = 'title'; UI.show('ovTitle'); };
-    $('btnUnlockAll').onclick = () => { const sd = Save.seasonData(); sd.unlocked = this.seasonLevels().length; Save.save(); Audio.click(); UI.buildMap(); UI.toast('All 60 levels unlocked for Season ' + this.season + '!', 2000); };
-    $('btnResetSave').onclick = () => { if (confirm(`Reset progress for Season ${this.season}?`)) { Save.resetSeason(this.season); UI.buildMap(); } };
+    $('btnUnlockAll').onclick = async () => {
+      const count = this.seasonLevels().length;
+      if (!await Screens.confirm({ title: 'Unlock every level?', text: `All ${count} levels in Season ${this.season} open now. Your ranks and medals stay as they are.`, yes: 'Unlock all' })) return;
+      const sd = Save.seasonData(); sd.unlocked = count; Save.save(); UI.buildMap(); UI.toast('All ' + count + ' levels unlocked for Season ' + this.season + '!', 2000);
+    };
+    $('btnResetSave').onclick = async () => {
+      if (!await Screens.confirm({ title: `Reset Season ${this.season}?`, text: `This erases every rank, medal and best time in Season ${this.season}. Other seasons and your settings are kept. You can't undo it.`, yes: 'Reset season', danger: true })) return;
+      Save.resetSeason(this.season); UI.buildMap();
+    };
     $('btnMenu').onclick = () => this.toMap(); $('btnRestart').onclick = () => this.startLevel(this.current, true, this.level ? this.level.deaths : 0);
     $('btnMute').onclick = () => this.toggleMute();
-    $('btnWinRetry').onclick = () => this.startLevel(this.current); $('btnWinMap').onclick = () => this.toMap(); $('btnWinNext').onclick = () => this.startLevel(Math.min(this.seasonLevels().length - 1, this.current + 1));
+    $('btnWinRetry').onclick = () => this.startLevel(this.current); $('btnWinMap').onclick = () => this.toMap(); $('btnWinNext').onclick = () => { if (this.current + 1 < this.seasonLevels().length) this.startLevel(this.current + 1); else this.toMap(); };
     $('btnResume').onclick = () => this.togglePause(); $('btnPauseMap').onclick = () => this.toMap(); $('btnPauseRestart').onclick = () => { this.togglePause(); this.startLevel(this.current, true, this.level ? this.level.deaths : 0); };
     $('btnMute').textContent = Audio.muted ? '🔇' : '🔊';
     addEventListener('resize', () => this.fit()); this.fit();
@@ -5098,27 +4679,35 @@ const Game = {
     const s = Math.min(innerWidth / W, innerHeight / H) * 0.98;
     $('stage').style.transform = `scale(${s})`;
   },
-  toMap() { this.state = 'map'; this.paused = false; $('hud').style.display = 'none'; UI.buildMap(); UI.show('ovMap'); },
+  toMap() { this.settleWin(); this.state = 'map'; this.paused = false; $('hud').style.display = 'none'; UI.buildMap(); UI.show('ovMap'); },
   startLevel(i, isRestart = false, deaths = 0) {
+    this.settleWin();
     const lvls = this.seasonLevels();
-    this.fairySel = 0; this.fairyDrag = null;
+    if (!isRestart) { this.fairySel = 0; this.active = 'fire'; } // a restart keeps the hero you were playing
+    this.fairyDrag = null;
     Audio.init(); Audio.resume();
     this.acc=0; Input.down={}; Input.flush();
-    this.current = i; this.level = new Level(lvls[i], i); this.level.deaths = deaths; this.state = 'play'; this.paused = false; this.active = 'fire';
+    this.current = i; this.level = new Level(lvls[i], i); this.level.deaths = deaths; this.state = 'play'; this.paused = false;
     UI.hideAll(); $('hud').style.display = 'flex'; $('lvlName').textContent = (this.season > 1 ? 'S' + this.season + ' · ' : '') + (i + 1) + '. ' + lvls[i].name; $('pauseMode').textContent = `Season ${this.season} · ` + (this.solo ? 'Solo mode — Shift swaps heroes' : 'Co-op mode');
     if (!isRestart) UI.toast(lvls[i].hint + (this.level.fairies.length ? '  (Fairy: drag it, or I J K L' + (this.level.fairies.length > 1 ? ', U to switch' : '') + ')' : ''), this.level.fairies.length ? 5200 : 3200);
     Render.bgLevel = -1;
   },
   levelComplete(level) {
     if (this.state !== 'play') return;
-    this.state = 'win';
+    this.state = 'win'; this.paused = false;
     const lvls = this.seasonLevels(), sd = Save.seasonData();
     const L = lvls[this.current], [gf, tf] = level.gemCount('fire'), [gw, tw] = level.gemCount('water');
     const allGems = gf + gw === tf + tw, fast = level.time <= L.par;
     const rank = allGems && fast ? 'A' : (allGems || fast) ? 'B' : 'C';
     const order = { C: 1, B: 2, A: 3 }; const prev = sd.ranks[this.current];
-    if (!prev || order[rank] > order[prev]) sd.ranks[this.current] = rank;
-    if (!sd.times[this.current] || level.time < sd.times[this.current]) sd.times[this.current] = level.time;
+    if (level.assisted) {
+      // An assisted clear opens the next level but never sets a rank above C, a time or a medal.
+      if (!prev) { sd.ranks[this.current] = 'C'; (sd.assisted = sd.assisted || {})[this.current] = true; }
+    } else {
+      if (!prev || order[rank] > order[prev]) sd.ranks[this.current] = rank;
+      if (!sd.times[this.current] || level.time < sd.times[this.current]) sd.times[this.current] = level.time;
+      if (sd.assisted) delete sd.assisted[this.current];
+    }
     sd.unlocked = Math.max(sd.unlocked || 1, Math.min(lvls.length, this.current + 2)); Save.save();
     $('winName').textContent = (this.season > 1 ? 'SEASON ' + this.season + ' · ' : '') + 'LEVEL ' + (this.current + 1) + ' · ' + L.name.toUpperCase();
     $('winRank').textContent = rank; $('winRank').className = 'bigrank ' + rank;
@@ -5135,7 +4724,7 @@ const Game = {
     if (this.state === 'play') {
       if (code === 'KeyR') this.startLevel(this.current, true, this.level.deaths);
       if (code === 'KeyP' || code === 'Escape') this.togglePause();
-      if ((code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Tab') && this.solo) { this.active = this.active === 'fire' ? 'water' : 'fire'; Audio.swap(); }
+      if ((code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Tab') && this.solo && !this.paused) { this.active = this.active === 'fire' ? 'water' : 'fire'; Audio.swap(); }
     } else if (this.state === 'win') {
       if (code === 'Enter' || code === 'Space') $('btnWinNext').click();
       if (code === 'KeyR') this.startLevel(this.current);
@@ -5146,6 +4735,7 @@ const Game = {
     }
   },
   loop(now) {
+    requestAnimationFrame(t => this.loop(t)); // first, so one bad frame cannot freeze the game
     const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
     if (this.level && (this.state === 'play' || this.state === 'win') && !this.paused) {
       this.acc += dt; const step = 1 / 120; let n = 0;
@@ -5161,7 +4751,6 @@ const Game = {
       else Render.frame(this.level, 0);
       Input.flush();
     }
-    requestAnimationFrame(t => this.loop(t));
   }
 };
 window.addEventListener('load', () => Game.init());
@@ -5169,10 +4758,32 @@ window.addEventListener('load', () => Game.init());
 </script>
 <script src="season2-levels.js"></script>
 <script src="season3-levels.js"></script>
+<script src="season4-levels.js"></script>
 <script src="forest-polish.js"></script>
 <script src="player-experience.js"></script>
 <script src="realm-polish.js"></script>
 <script src="season3-effects.js"></script>
+<script src="core-kit.js"></script>
+<!-- feature modules: one line each, any order -->
+<script src="arcade-ascent.js"></script>
+<script src="arcade-rush.js"></script>
+<script src="level-tools.js"></script>
+<script src="ghosts.js"></script>
+<script src="custom-run.js"></script>
+<script src="daily.js"></script>
+<script src="workshop.js"></script>
+<script src="arcade-scene.js"></script>
+<script src="arcade-clash.js"></script>
+<script src="arcade-boss.js"></script>
+<script src="menus.js"></script>
+<script src="settings-panel.js"></script>
+<script src="gamepad.js"></script>
+<script src="music.js"></script>
+<script src="achievements.js"></script>
+<script src="render-plus.js"></script>
+<script src="season4-mechanics.js"></script>
+<script src="season4-scenery.js"></script>
+<!-- /feature modules -->
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/peerjs.min.js"></script>
 <script src="online-coop.js"></script>

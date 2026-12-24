@@ -54,13 +54,13 @@ function readImageDims(absPath) {
 }
 
 const EXPECTED_ASSETS = {
-  'assets/forest-temple.png': [1536, 1024],
-  'assets/jac-jay.png': [1536, 1024],
-  'assets/s2-heroes.png': [1536, 1024],
-  'assets/s2-sky-sanctum.png': [1536, 1024],
-  'assets/s2-clockwork-forge.png': [1536, 1024],
-  'assets/s2-prism-observatory.png': [1536, 1024],
-  'assets/s2-eclipse-citadel.png': [1536, 1024],
+  'assets/forest-temple.webp': [1536, 1024],
+  'assets/jac-jay.webp': [1536, 1024],
+  'assets/s2-heroes.webp': [1536, 1024],
+  'assets/s2-sky-sanctum.webp': [1536, 1024],
+  'assets/s2-clockwork-forge.webp': [1536, 1024],
+  'assets/s2-prism-observatory.webp': [1536, 1024],
+  'assets/s2-eclipse-citadel.webp': [1536, 1024],
   'assets/s2-celestial-atlas.webp': [1535, 864],
   'assets/s2-masonry.webp': [768, 768],
   'assets/s3-heroes.webp': [1536, 1024],
@@ -68,7 +68,12 @@ const EXPECTED_ASSETS = {
   'assets/s3-magma-caldera.webp': [1536, 1024],
   'assets/s3-gravity-spire.webp': [1536, 1024],
   'assets/s3-astral-nexus.webp': [1536, 1024],
-  'assets/s3-masonry.webp': [768, 768]
+  'assets/s3-masonry.webp': [768, 768],
+  'assets/s4-heroes.webp': [1536, 1024],
+  'assets/s4-thornwood.webp': [1536, 1024],
+  'assets/s4-cistern.webp': [1536, 1024],
+  'assets/s4-steamworks.webp': [1536, 1024],
+  'assets/s4-crown.webp': [1536, 1024]
 };
 for (const [rel, [ew, eh]] of Object.entries(EXPECTED_ASSETS)) {
   const full = path.join(ROOT, rel);
@@ -81,10 +86,11 @@ for (const [rel, [ew, eh]] of Object.entries(EXPECTED_ASSETS)) {
 const forestPolish = read('forest-polish.js');
 const playerExp = read('player-experience.js');
 const realmPolish = read('realm-polish.js');
+const renderPlus = read('render-plus.js');
 ok(emberHtml.includes("key: 'ember-tide-v1'"), "Save.key must remain 'ember-tide-v1' to preserve existing saves");
 ok(emberHtml.includes('prefers-reduced-motion'), 'ember-tide.html must respect prefers-reduced-motion');
-ok(forestPolish.includes('p.gravDir') && forestPolish.includes('p.cannon'),
-  'forest-polish.js Render.player override must preserve gravDir flip and cannon hide parity');
+ok(renderPlus.includes('p.gravDir') && renderPlus.includes('p.cannon'),
+  'render-plus.js Render.player override must preserve gravDir flip and cannon hide parity');
 
 /* ---------------- 3. Type Definition <-> Engine <-> Schema Parity ---------------- */
 const dts = read('types/level-schema.d.ts');
@@ -95,7 +101,16 @@ const dtsTypes = new Set([...dtsTypeBlock[1].matchAll(/'([^']+)'/g)].map(m => m[
 const mLevel = emberHtml.indexOf('/* ------------------------- level runtime');
 const mRender = emberHtml.indexOf('/* ------------------------- rendering');
 const levelClassSrc = emberHtml.slice(mLevel, emberHtml.indexOf('solid(x, y)', mLevel));
-const engineTypes = new Set([...levelClassSrc.matchAll(/e\.t\s*===\s*'([^']+)'/g)].map(m => m[1]));
+// A season module may add entities through Level.extend(); its handlers count as engine handlers,
+// but must not quietly shadow a type the constructor already owns.
+const typesIn = src => new Set([...src.matchAll(/e\.t\s*===\s*'([^']+)'/g)].map(m => m[1]));
+const s4Mechanics = read('season4-mechanics.js');
+const engineTypes = typesIn(levelClassSrc);
+for (const t of typesIn(s4Mechanics)) {
+  ok(!engineTypes.has(t), `season4-mechanics.js redefines engine entity '${t}'`);
+  engineTypes.add(t);
+}
+const season4Only = typesIn(s4Mechanics);
 
 const ENTITY_SCHEMAS = {
   plat:    { req: ['t', 'x', 'y'], opt: ['w', 'h', 'to', 'id', 'auto', 'speed', 'pause'], role: 'cons' },
@@ -119,7 +134,18 @@ const ENTITY_SCHEMAS = {
   cannon:  { req: ['t', 'x', 'y'], opt: ['vx', 'vy', 'hold', 'id', 'only'], role: 'cons' },
   current: { req: ['t', 'x', 'y'], opt: ['w', 'h', 'fx', 'fy', 'id', 'rev', 'only'], role: 'cons' },
   barrier: { req: ['t', 'x', 'y'], opt: ['w', 'h', 'elem', 'id', 'flip'], role: 'cons' },
-  phase:   { req: ['t', 'x', 'y', 'id'], opt: ['w', 'h', 'state'], role: 'cons' }
+  phase:   { req: ['t', 'x', 'y', 'id'], opt: ['w', 'h', 'state'], role: 'cons' },
+  // Season 4 (season4-mechanics.js)
+  bramble: { req: ['t', 'x', 'y'], opt: ['w', 'h', 'seed'], role: 'none' },
+  plant:   { req: ['t', 'x', 'y'], opt: ['w', 'h', 'id', 'grown', 'speed'], role: 'prod' },
+  brazier: { req: ['t', 'x', 'y', 'id'], opt: ['lit'], role: 'prod' },
+  iceblock:{ req: ['t', 'x', 'y'], opt: ['w', 'h', 'id', 'back'], role: 'prod' },
+  basin:   { req: ['t', 'x', 'y', 'w', 'h', 'id'], opt: ['flip'], role: 'cons' },
+  crust:   { req: ['t', 'x', 'y', 'w', 'id'], opt: ['h', 'flip'], role: 'cons' },
+  kettle:  { req: ['t', 'x', 'y', 'id'], opt: ['dur'], role: 'prod' },
+  rod:     { req: ['t', 'x', 'y'], opt: ['id', 'relay'], role: 'cons' },
+  coil:    { req: ['t', 'x', 'y', 'id'], opt: [], role: 'prod' },
+  orb:     { req: ['t', 'x', 'y'], opt: [], role: 'none' }
 };
 const schemaTypes = new Set(Object.keys(ENTITY_SCHEMAS));
 
@@ -164,16 +190,19 @@ const vmSrc = [
   read('levels-pack.js'),
   read('season2-levels.js'),
   read('season3-levels.js'),
-  `globalThis.__eng = { T, COLS, ROWS, Level, Platform, Pulley, Player, Input, Game, overlap, LEVELS, SEASON2_LEVELS, SEASON3_LEVELS };`
+  s4Mechanics,
+  read('season4-levels.js'),
+  `globalThis.__eng = { T, COLS, ROWS, Level, Platform, Pulley, Player, Input, Game, overlap, LEVELS, SEASON2_LEVELS, SEASON3_LEVELS, SEASON4_LEVELS };`
 ].join('\n');
 
 const ctx = vm.createContext({ Math, Object, Array, Set, Map, Number, String, Boolean, Error, Proxy, console, setTimeout: () => {}, clearTimeout: () => {} });
 vm.runInContext(vmSrc, ctx);
-const { T, COLS, ROWS, Level, Input, Game, overlap, LEVELS, SEASON2_LEVELS, SEASON3_LEVELS } = ctx.__eng;
+const { T, COLS, ROWS, Level, Input, Game, overlap, LEVELS, SEASON2_LEVELS, SEASON3_LEVELS, SEASON4_LEVELS } = ctx.__eng;
 
 ok(LEVELS.length >= 60, `Season 1 expected >= 60 levels, got ${LEVELS.length}`);
 ok(SEASON2_LEVELS.length >= 60, `Season 2 expected >= 60 levels, got ${SEASON2_LEVELS.length}`);
 ok(SEASON3_LEVELS.length >= 60, `Season 3 expected >= 60 levels, got ${SEASON3_LEVELS.length}`);
+ok(SEASON4_LEVELS.length === 20, `Season 4 expected 20 levels, got ${SEASON4_LEVELS.length}`);
 
 const VALID_TILES = new Set([...'#.xiL~GFWfwr b*'.replace(' ', '')]);
 function inWall(l, p) {
@@ -183,7 +212,7 @@ function inWall(l, p) {
   return false;
 }
 
-const SEASONS = [[1, LEVELS], [2, SEASON2_LEVELS], [3, SEASON3_LEVELS]];
+const SEASONS = [[1, LEVELS], [2, SEASON2_LEVELS], [3, SEASON3_LEVELS], [4, SEASON4_LEVELS]];
 for (const [sNum, list] of SEASONS) {
   Game.season = sNum;
   list.forEach((def, idx) => {
@@ -209,6 +238,7 @@ for (const [sNum, list] of SEASONS) {
     for (const e of def.ents) {
       const sc = ENTITY_SCHEMAS[e.t];
       ok(!!sc, `${tag}: unknown entity type '${e.t}'`);
+      ok(sNum === 4 || !season4Only.has(e.t), `${tag}: '${e.t}' needs Season 4's module`);
       for (const reqKey of sc.req) ok(e[reqKey] !== undefined, `${tag}: ${e.t} missing required '${reqKey}'`);
       const allowed = new Set([...sc.req, ...sc.opt]);
       for (const k of Object.keys(e)) ok(allowed.has(k), `${tag}: ${e.t} has unknown field '${k}'`);

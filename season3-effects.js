@@ -59,10 +59,7 @@
       ctx.stroke();
       const badgeY = y + (pad.ceil ? 21 : -11);
       ctx.strokeStyle = pad.on ? color : '#b4bece';
-      if (pad.on) {
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 5 + pad.anim * 8;
-      }
+      if (pad.on) this.glow(cx, badgeY, 18, color, .4 + pad.anim * .5);
       ctx.beginPath();
       for (const direction of pad.dir ? [pad.dir] : [-1, 1]) {
         const offset = pad.dir ? 0 : 4 * direction;

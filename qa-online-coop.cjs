@@ -80,7 +80,9 @@ class SimNetBus {
   }
 }
 
-function createPhoneInstance(bus, search = '') {
+function createPhoneInstance(bus, search = '', Peer = undefined) {
+  const listeners = {};
+  const listen = (k, fn) => (listeners[k] = listeners[k] || []).push(fn);
   const els = new Map();
   const makeEl = (id = '') => {
     const el = {
@@ -164,10 +166,10 @@ function createPhoneInstance(bus, search = '') {
     setTimeout: (fn, ms = 0) => { bus.queue.push({ at: bus.now + Math.max(1, ms), fn }); return 1; },
     clearTimeout: () => {},
     BroadcastChannel: bus.makeBroadcastChannelClass(),
-    Peer: undefined, // Exercises BroadcastChannel + fallback cleanly without external network sockets
+    Peer, // Left undefined this exercises BroadcastChannel + fallback cleanly without external network sockets
     navigator: { vibrate() {}, clipboard: { writeText: async () => {} } },
     matchMedia: () => ({ matches: true, addEventListener() {} }),
-    addEventListener: () => {},
+    addEventListener: listen,
     document: {
       readyState: 'complete',
       body: makeEl('body'),
@@ -182,7 +184,7 @@ function createPhoneInstance(bus, search = '') {
         ];
         return [];
       },
-      addEventListener: () => {}
+      addEventListener: listen
     }
   };
   sandbox.window = sandbox;
@@ -205,6 +207,7 @@ function createPhoneInstance(bus, search = '') {
     s3Src,
     `const Game = {
       state: 'title', season: 1, level: null, solo: false, active: 'fire', current: 0, paused: false, fairySel: 0, fairyDrag: null,
+      seasonPack(s) { return { 1: LEVELS, 2: SEASON2_LEVELS, 3: SEASON3_LEVELS }[s] || null; },
       seasonLevels() { return this.season === 3 ? SEASON3_LEVELS : this.season === 2 ? SEASON2_LEVELS : LEVELS; },
       setSeason(s) { this.season = s; },
       fit() {},
@@ -232,14 +235,16 @@ function createPhoneInstance(bus, search = '') {
   const ctx = vm.createContext(sandbox);
   vm.runInContext(bootCode, ctx);
   bus.advance(5); // trigger boot()
-  return { ...ctx.__api, getEl };
+  return { ...ctx.__api, getEl, sandbox, emit: (type, e = {}) => { for (const fn of listeners[type] || []) fn(e); } };
 }
 
 function assert(cond, msg) {
   if (!cond) throw new Error('ASSERTION FAILED: ' + msg);
 }
 
-(async () => {
+module.exports = { SimNetBus, createPhoneInstance };
+
+if (require.main === module) (async () => {
   const bus = new SimNetBus(35); // 35ms one-way (70ms RTT) internet simulation!
   const phone1 = createPhoneInstance(bus);
   const phone2 = createPhoneInstance(bus);
