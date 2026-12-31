@@ -63,6 +63,43 @@ const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
       assert.equal(r, 0);
     });
     await p.context().close();
+    await check('Daily player buttons pick Solo or Co-op and leave the season alone', async () => {
+      const q = await open(), state = () => q.evaluate(() => [Save.data.daily.solo, Game.season, $('btnDailySolo').classList.contains('active'), $('btnDailyCoop').classList.contains('active')]);
+      await q.click('#ovTitle .season-tab.s3'); await q.click('#btnDaily'); await q.click('#btnDailySolo'); assert.deepEqual(await state(), [true, 3, true, false]);
+      await q.locator('#ovDaily .dt-grid button').first().click(); await q.waitForFunction(() => Game.state === 'play'); assert.equal(await q.evaluate(() => Game.solo), true);
+      await q.evaluate(() => CustomRun.leave()); await q.click('#btnDailyCoop'); assert.deepEqual(await state(), [false, 3, false, true]); await q.context().close();
+    });
+    await check('Ctrl and Alt cannot be bound, and an old binding to them falls back', async () => {
+      const q = await open({ unlocked: 1, settings: { keys: { KeyW: 'ControlRight' } } });
+      assert.equal(await q.evaluate(() => Keys.keyOf('KeyW')), 'KeyW');
+      await q.click('#btnSettings'); await q.click('#tab-keys'); await q.click('[data-code="ArrowUp"]');
+      for (const key of ['ControlLeft', 'AltLeft']) { await q.keyboard.press(key); assert.match(await q.textContent('#keyNote'), /reserved/); }
+      await q.keyboard.press('KeyT'); assert.equal(await q.evaluate(() => Keys.keyOf('ArrowUp')), 'KeyT'); await q.context().close();
+    });
+    await check('an old save with clashing keys still gives every action a key of its own', async () => {
+      const q = await open({ unlocked: 1, settings: { keys: { KeyW: 'ControlLeft', KeyR: 'KeyW' } } });
+      await q.evaluate(() => { Game.startLevel(0); window.__lv = Game.level; });
+      await q.keyboard.down('KeyW'); assert.deepEqual(await q.evaluate(() => [!!Input.down.KeyW, Game.level === window.__lv]), [true, true], 'W must jump, not restart'); await q.keyboard.up('KeyW');
+      await q.keyboard.press('KeyR'); assert(await q.evaluate(() => Game.level !== window.__lv), 'R must restart');
+      const settle = keys => q.evaluate(keys => {
+        Settings.set('keys', keys); Keys.rebuild(); const codes = Keys.groups.flatMap(([, rows]) => rows.map(([code]) => code)), used = codes.map(c => Keys.keyOf(c)); Panel.draw('keys');
+        const works = codes.every((c, i) => Keys.translate(used[i]) === c && !Keys.reserved.test(used[i]) && $('ovSettings').querySelector(`[data-code="${c}"]`).textContent === keyFor(c));
+        const spareKeys = [...codes, ...Object.values(keys), 'ShiftRight'].filter(k => !used.includes(k) && codes.includes(Keys.translate(k)));
+        return { works, distinct: new Set(used).size === codes.length, spareKeys, map: Object.fromEntries(codes.map((c, i) => [c, used[i]]).filter(([c, k]) => c !== k)) };
+      }, keys);
+      const cases = [
+        [{ KeyW: 'ControlLeft', KeyR: 'KeyW' }, {}, ['ShiftRight']],
+        [{ KeyW: 'ControlLeft', KeyR: 'KeyW', KeyP: 'KeyR' }, { KeyR: 'KeyT', KeyP: 'KeyR' }, ['ShiftRight']], // R's default is in use
+        [{ KeyW: 'AltLeft', KeyA: 'ControlLeft', KeyR: 'KeyW', KeyP: 'KeyA', KeyH: 'KeyR', KeyM: 'KeyP', KeyU: 'KeyT' }, { KeyR: 'KeyY', KeyP: 'KeyG', KeyH: 'KeyR', KeyM: 'KeyP', KeyU: 'KeyT' }, ['ShiftRight']],
+        [{ KeyI: 'KeyT', KeyR: 'KeyT' }, { KeyR: 'KeyT' }, ['ShiftRight']], // two actions on one key
+        [{ ShiftLeft: 'ControlLeft', KeyR: 'ShiftLeft', KeyH: 'ShiftRight' }, { KeyH: 'ShiftRight' }, []],
+        [{ ShiftLeft: 'KeyT', KeyR: 'ShiftLeft' }, { ShiftLeft: 'KeyT', KeyR: 'ShiftLeft' }, []], // Right Shift follows the swap key
+        [{ KeyW: 'KeyR', KeyR: 'KeyW', ArrowUp: 'Space' }, { KeyW: 'KeyR', KeyR: 'KeyW', ArrowUp: 'Space' }, ['ShiftRight']]
+      ];
+      for (const [keys, map, spareKeys] of cases) assert.deepEqual(await settle(keys), { works: true, distinct: true, spareKeys, map }, JSON.stringify(keys));
+      await settle(cases[1][0]); // changing a key afterwards swaps from what the panel shows
+      assert.deepEqual(await q.evaluate(() => [Keys.bind('KeyW', 'KeyT'), Settings.get('keys'), Keys.translate('KeyW'), Keys.reset(), Keys.keyOf('KeyP')]), ['KeyR', { KeyW: 'KeyT', KeyR: 'KeyW', KeyP: 'KeyR' }, 'KeyR', undefined, 'KeyP']); await q.context().close();
+    });
     await check('a damaged save costs only the damaged part', async () => {
       const q = await open({ unlocked: 9, ranks: { 0: 'A' }, times: { 0: 20 }, settings: { keys: null, music: 'loud', sfx: 0.3 }, arcade: 'x', stats: [], daily: 3 });
       await q.click('#btnSettings'); assert(await q.locator('#tab-save').isVisible());

@@ -51,13 +51,26 @@ const Keys = {
     ['Game', [['ShiftLeft', 'Swap hero'], ['KeyR', 'Restart'], ['KeyP', 'Pause'], ['KeyH', 'Show links'], ['KeyM', 'Mute']]],
     ['Fairies', [['KeyI', 'Up'], ['KeyK', 'Down'], ['KeyJ', 'Left'], ['KeyL', 'Right'], ['KeyU', 'Next fairy']]]
   ],
-  held: {}, reverse: {},
-  keyOf(code) { return Settings.get('keys')[code] || code; },
+  held: {}, reverse: {}, map: {},
+  // Held modifiers turn other keys into browser shortcuts (Ctrl+W, Alt+←), so they cannot be game keys.
+  reserved: /^(Control|Alt|Meta|OS|F\d|Enter|Tab|CapsLock|ContextMenu|PrintScreen)/,
+  keyOf(code) { return this.map[code] || code; },
   nameOf(code) { for (const [group, rows] of this.groups) for (const [c, label] of rows) if (c === code) return `${group}: ${label.toLowerCase()}`; return code; },
-  rebuild() { this.reverse = {}; for (const [, rows] of this.groups) for (const [code] of rows) this.reverse[this.keyOf(code)] = code; },
+  // Settle the saved keys so that every action has one key of its own, even if an old save disagrees with itself.
+  rebuild() {
+    const saved = Settings.get('keys'), codes = this.groups.flatMap(([, rows]) => rows.map(([code]) => code)), spare = [...'TYGBNVCXZEFQOS'].map(c => 'Key' + c);
+    const take = (code, key) => !this.reverse[key] && !!(this.reverse[key] = code);
+    const moved = codes.filter(code => saved[code] && saved[code] !== code && typeof saved[code] === 'string' && !this.reserved.test(saved[code]));
+    this.reverse = {}; this.map = {};
+    // Actions without a usable saved key get their default first. Whoever finds their key taken tries their default, then a spare.
+    for (const code of codes) if (!moved.includes(code)) take(code, code);
+    const lost = moved.filter(code => !take(code, saved[code])).filter(code => !take(code, code));
+    for (const code of lost) [...spare, ...codes].some(key => take(code, key));
+    for (const key in this.reverse) this.map[this.reverse[key]] = key;
+  },
   // Give `code` a new key. If another action owns that key the two trade places.
   bind(code, key) {
-    const map = { ...Settings.get('keys') }, old = this.keyOf(code), owner = this.reverse[key];
+    const map = { ...this.map }, old = this.keyOf(code), owner = this.reverse[key];
     map[code] = key; if (owner && owner !== code) map[owner] = old;
     for (const c of Object.keys(map)) if (map[c] === c) delete map[c];
     Settings.set('keys', map); this.rebuild();
@@ -66,7 +79,8 @@ const Keys = {
   reset() { Settings.set('keys', {}); this.rebuild(); },
   translate(key) {
     if (this.reverse[key]) return this.reverse[key];
-    if (key === 'ShiftRight') return 'ShiftLeft';
+    // Either Shift swaps heroes until that job moves to another key.
+    if (key === 'ShiftRight') return this.keyOf('ShiftLeft') === 'ShiftLeft' ? 'ShiftLeft' : null;
     // A default key whose job moved elsewhere no longer does anything.
     return this.reverse[this.keyOf(key)] === key ? null : key;
   }
@@ -244,7 +258,7 @@ const Panel = {
     this.waiting = e => {
       e.preventDefault(); e.stopImmediatePropagation();
       if (e.repeat) return;
-      const taken = /^(Meta|OS|F\d|Enter|Tab|CapsLock|ContextMenu|PrintScreen)/.test(e.code) || !e.code;
+      const taken = !e.code || Keys.reserved.test(e.code);
       if (taken) { $('keyNote').textContent = 'That key is reserved. Try another.'; return; }
       let text = 'Nothing changed.';
       if (e.code !== 'Escape') { const moved = Keys.bind(code, e.code); text = `${Keys.nameOf(code)} is now ${keyFor(code)}.` + (moved ? ` ${Keys.nameOf(moved)} moved to ${keyFor(moved)}.` : ''); }
