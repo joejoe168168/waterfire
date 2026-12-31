@@ -4625,7 +4625,7 @@ const Game = {
     const pack = this.seasonPack(s), next = pack && pack.length ? s : 1;
     this.season = next;
     document.body.className = document.body.className.replace(/\bseason\d+\b/g, '').trim() + ' season' + next;
-    document.querySelectorAll('.season-tab').forEach(btn => {
+    document.querySelectorAll('.season-tab[data-season]').forEach(btn => {
       const active = Number(btn.dataset.season) === next;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
@@ -4637,7 +4637,7 @@ const Game = {
     setupCanvas(); Input.init(); this.buildSeasonTabs(); this.setSeason(1); UI.buildMap(); UI.titleArt();
     const start = solo => { Audio.init(); Audio.resume(); this.solo = solo; Audio.click(); this.toMap(); };
     $('btnPlay').onclick = () => start(false); $('btnSolo').onclick = () => start(true);
-    document.querySelectorAll('.season-tab').forEach(btn => {
+    document.querySelectorAll('.season-tab[data-season]').forEach(btn => {
       btn.onclick = () => { Audio.init(); Audio.click(); this.setSeason(Number(btn.dataset.season)); if (btn.dataset.jumpMap) this.toMap(); };
     });
     $('btnBackTitle').onclick = () => { this.state = 'title'; UI.show('ovTitle'); };
