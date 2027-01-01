@@ -123,6 +123,7 @@ async function features(browser, url) {
   // Save text survives a round trip; nonsense is refused.
   const code = await page.evaluate(() => SaveText.write());
   assert.deepEqual(await page.evaluate(c => [SaveText.read(c).ranks[0], (() => { try { SaveText.read('hello'); } catch (e) { return e.message; } })()], code), ['A', 'That is not a waterfire save.']);
+  for (const season of ['s2', 's3', 's4']) assert.equal(await page.evaluate(([c, k]) => { const d = SaveText.read(c); d[k] = null; try { SaveText.read(SaveText.tag + btoa(JSON.stringify(d))); } catch (e) { return e.message; } }, [code, season]), 'That is not a waterfire save.', season + ': null is refused in plain words');
   await page.evaluate(() => { localStorage.clear(); Save.data = { ranks: {}, times: {}, medals: {}, unlocked: 1 }; Menu.backToTitle(); });
   await page.click('#btnSettings'); await page.click('#tab-save'); await page.fill('#saveText', code); await page.click('#btnSaveImport');
   await Promise.all([page.waitForNavigation(), page.click('#btnConfirmYes')]); await page.waitForFunction(() => Game.last > 0);

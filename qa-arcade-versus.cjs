@@ -80,6 +80,12 @@ function installBossBot() {
     await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href); await page.waitForTimeout(700);
     // Drive time by hand, silently.
     await page.evaluate(() => { Audio.tone = Audio.noise = () => {}; window.requestAnimationFrame = () => 0; window.realNow = () => performance.now(); });
+    // The bots draw on Math.random as well as the match seed. Number the rounds and seed each one, so every run of this file plays the same games.
+    await page.evaluate(() => {
+      let state = 1, round = 0; const start = Arcade.start;
+      Math.random = () => { state = (state + 0x6D2B79F5) | 0; let t = Math.imul(state ^ (state >>> 15), 1 | state); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      Arcade.start = function (...args) { state = Math.imul(++round, 0x9E3779B1); return start.apply(this, args); };
+    });
     const snap = async name => { if (!shots) return; fs.mkdirSync(shots, { recursive: true }); await page.evaluate(() => { for (let i = 0; i < 4; i++) Arcade.frame(1 / 60); }); await page.screenshot({ path: path.join(shots, name + '.jpg'), type: 'jpeg', quality: 80 }); };
     if (only !== 'boss') {
       const nav = await page.evaluate(() => ArcClash.ARENAS.map((spec, i) => { Arcade.start('clash', { players: 'cpu', arena: i, seed: 1 }); const t = performance.now(), n = new ArcNav(Arcade.session.level), ms = performance.now() - t;

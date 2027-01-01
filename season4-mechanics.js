@@ -324,16 +324,20 @@ const STORM = {
       if (!s || !this.stormy) return;
       const [thorns, plants, braziers, kettles, ice, basins, crusts] = s;
       this.thorns.forEach((c, i) => {
-        const v = Number(thorns[i]); if (v === c.state) return;
+        const v = Number(thorns[i]); if (!this.overruled(c, v, c.state) || (v === 1 && c.state === 2)) return; // ours burned out first
         if (v === 1) this.ignite(c);
         c.state = v; this.grid[c.y][c.x] = v === 2 ? '.' : storm.THORN;
       });
-      this.plants.forEach((p, i) => { p.on = plants[i] === '1'; });
-      this.braziers.forEach((b, i) => { const on = braziers[i] === '1'; if (on !== b.on) this.setBrazier(b, on); });
-      this.kettles.forEach((k, i) => { if (!kettles[i]) return; k.full = !!kettles[i][0]; k.boil = kettles[i][1]; k.on = k.boil > 0; });
-      this.iceblocks.forEach((b, i) => { const gone = ice[i] === '1'; if (gone !== b.melted) gone ? this.thaw(b) : this.freeze(b); });
+      this.plants.forEach((p, i) => { const on = plants[i] === '1'; if (this.overruled(p, on, p.on)) p.on = on; });
+      this.braziers.forEach((b, i) => { const on = braziers[i] === '1'; if (this.overruled(b, on, b.on)) this.setBrazier(b, on); });
+      this.kettles.forEach((k, i) => {
+        if (!kettles[i]) return;
+        const [full, boil] = kettles[i], mood = (f, b) => (f ? 'full' : '') + (b > 0 ? 'boil' : ''), said = mood(full, boil), mine = mood(k.full, k.boil);
+        if (this.overruled(k, said, mine) || said === mine) { k.full = !!full; k.boil = boil; k.on = boil > 0; }
+      });
+      this.iceblocks.forEach((b, i) => { const gone = ice[i] === '1'; if (this.overruled(b, gone, b.melted)) gone ? this.thaw(b) : this.freeze(b); });
       this.basins.forEach((b, i) => { if (Math.abs(b.depth - basins[i]) > 3) this.setDepth(b, basins[i]); });
-      this.crusts.forEach((k, i) => k.cells.forEach((c, j) => { const hard = crusts[i]?.[j] === '1'; if (hard !== c.hard) hard ? this.hardenCrust(c) : this.meltCrust(c); }));
+      this.crusts.forEach((k, i) => k.cells.forEach((c, j) => { const hard = crusts[i]?.[j] === '1'; if (this.overruled(c, hard, c.hard)) hard ? this.hardenCrust(c) : this.meltCrust(c); }));
     }
   });
 }

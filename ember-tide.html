@@ -3758,6 +3758,14 @@ class Level {
       }
     }
   }
+  // Online guests act on their own touches at once, and the host's next few snapshots still show the room
+  // from before them. True when the host's word should replace ours: news counts at once, old news only
+  // after half a second of disagreement.
+  overruled(o, said, mine) {
+    const news = said !== o.said; o.said = said;
+    if (said === mine || news || o.since === undefined) o.since = said === mine ? undefined : this.time;
+    return said !== mine && (news || this.time - o.since > 0.5);
+  }
   updateFairies(dt) {
     if (!this.fairies.length) return;
     const g = typeof Game !== 'undefined' ? Game : null;
