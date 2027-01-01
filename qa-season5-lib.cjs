@@ -4,6 +4,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const html = read('ember-tide.html');
 const at = s => { const i = html.indexOf(s); if (i < 0) throw Error('Missing engine marker: ' + s); return i; };
+const deviceFiles = [2, 3, 4].map(n => `season5-mechanics-${n}.js`).filter(f => fs.existsSync(path.join(__dirname, f)));
 const levelFiles = [1, 2, 3, 4].map(n => `season5-levels-${n}.js`).filter(f => fs.existsSync(path.join(__dirname, f)));
 
 // A fresh engine in its own context. powers:false leaves season5-*.js out, for the "old seasons are untouched" proof.
@@ -19,10 +20,10 @@ function boot({ powers = true, extra = '' } = {}) {
     html.slice(at('/* ------------------------- level runtime'), at('/* ------------------------- rendering')),
     read('player-experience.js').match(/const carryPlatform[\s\S]*?^\};/m)[0],
     read('season4-mechanics.js'),
-    ...(powers ? [read('season5-powers.js'), ...levelFiles.map(read), read('season5-mechanics.js')] : []),
+    ...(powers ? [read('season5-powers.js'), ...levelFiles.map(read), read('season5-mechanics.js'), ...deviceFiles.map(read)] : []),
     // sparks and dust have no bearing on play; dropping them keeps the search quick
     'Level.prototype.burst = Level.prototype.spawnAmbient = Level.prototype.updateParticles = () => {};',
-    'globalThis.__engine = { T, W, H, COLS, ROWS, Level, Player, Input, Game, overlap, LEVELS' + (powers ? ', POWERS, HOLLOW, SEASON5_LEVELS' : '') + ' };',
+    'globalThis.__engine = { T, W, H, COLS, ROWS, Level, Player, Input, Game, overlap, LEVELS' + (powers ? ', POWERS, HOLLOW, SEASON5_LEVELS, S5Kit, CLIFFS' + (deviceFiles.length > 1 ? ', MINES' : '') + (deviceFiles.length > 2 ? ', HEARTLAND' : '') : '') + ' };',
     extra
   ].join('\n');
   const ctx = vm.createContext({ console, setTimeout: () => { }, clearTimeout: () => { } });
@@ -42,8 +43,8 @@ function open(i, def = engine.SEASON5_LEVELS[i], E = engine) {
 
 /* ---- snapshots: copy every primitive/reference field of every body and mechanism ---- */
 const LISTS = ['players', 'boxes', 'plats', 'gems', 'doors', 'levers', 'buttons', 'timers', 'crumbles', 'fans', 'pulleys', 'bridges', 'belts', 'springs', 'thorns', 'plants', 'braziers', 'iceblocks',
-  'jellies', 'swings', 'pips', 'snacks', 'cracks', 'goldenEggs', 'rolls'];
-const SCALARS = ['states', 'time', 'done', 'deaths', 'dying', 'hopCd', 'falls', 'saves'];
+  'jellies', 'swings', 'pips', 'snacks', 'cracks', 'goldenEggs', 'rolls', ...engine.S5Kit.lists];
+const SCALARS = ['states', 'time', 'done', 'deaths', 'dying', 'hopCd', 'falls', 'saves', ...engine.S5Kit.scalars];
 const plain = o => { const c = {}; for (const k in o) { const v = o[k]; if (typeof v !== 'function') c[k] = k === 'near' && typeof v === 'object' ? { ...v } : v; } return c; };
 const save = lv => ({ lists: LISTS.map(k => lv[k].map(plain)), grid: lv.grid.map(r => r.join('')), liquids: lv.liquids.slice(), walkers: lv.walkers.slice(), held: { ...lv.held }, flat: SCALARS.map(k => lv[k]) });
 function load(lv, s) {

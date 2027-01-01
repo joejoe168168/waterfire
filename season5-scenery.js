@@ -28,7 +28,7 @@
    Real Pip, if PipArt exists: PipArt.draw(ctx, {x, y, s, face, pose, t, k, age, skin, hat})
      poses used: egg hatch idle walk sleep eat flame balloon scared happy fly
    ========================================================================= */
-const S5Art = (() => {
+var S5Art = (finished => { // `finished`: season5-scenery-art.js, loaded just before this file
   const TAU = Math.PI * 2, INK = '#3d2b3a';
   const LOOK = [
     { sky: ['#9fd8f2', '#d6eef0', '#ffe3c4', '#ffd0b4'], far: ['#c9e3d6', '#b2d8bf', '#98cba6'], earth: ['#b98157', '#8a5638'], speck: ['#cf9b70', '#744730'], turf: ['#a8dc62', '#5fae4b', '#2f6b3a'], bloom: ['#ff8fb0', '#ffd35c', '#ffffff', '#b99cff'] },
@@ -42,6 +42,7 @@ const S5Art = (() => {
   const down = (g, y0, y1, cols) => { const f = g.createLinearGradient(0, y0, 0, y1); cols.forEach((c, i) => f.addColorStop(i / (cols.length - 1), c)); return f; };
 
   return {
+    finished,
     backdrop(g, { realm, index }) {
       const L = LOOK[realm], night = realm === 2;
       g.fillStyle = down(g, 0, H, L.sky); g.fillRect(0, 0, W, H);
@@ -187,4 +188,4 @@ const S5Art = (() => {
       g.save(); g.translate(x, y); g.globalAlpha = k * .5; g.fillStyle = k > .5 ? '#ffb03a' : '#ff6a2b'; g.beginPath(); g.ellipse(0, 0, 20, 15, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(-face * 6, -14); g.lineTo(-face * 40, 0); g.lineTo(-face * 6, 14); g.fill(); g.restore();
     }
   };
-})();
+})(typeof S5Art === 'undefined' ? null : S5Art);

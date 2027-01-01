@@ -836,6 +836,7 @@ const E = 20, sprite = stamp('up' + run.kind, 60, 48, g => {
     const t = calm(), dark = !!level.dark;
     if (moving) for (const p of level.players) if (!p.dead) cut(p.x + p.w / 2, p.y + p.h / 2, (dark ? 160 : 170) + Math.sin(t * 7 + (p.kind === 'fire' ? 0 : 2)) * 4, 1);
     if (moving) for (const f of level.fairies) cut(f.x, f.y, 100, .95);
+    if (dark && level.glimmers) for (const g of level.glimmers()) cut(...g); // Season 5: Pip, flames, lit platforms
     for (const d of level.doors) cut(d.x + d.w / 2, d.y + d.h / 2, dark ? 74 : 104, .9);
     if (level.liquids.length) for (const r of readPools(level).runs) if (r.kind === 'lava' || !dark) cut((r.x0 + r.x1) / 2, r.y + 8, (r.x1 - r.x0) / 2 + 34, r.kind === 'lava' ? .72 : .4, 46 / ((r.x1 - r.x0) / 2 + 34));
     for (const m of level.timers || []) if (m.left > 0) cut(m.x + T / 2, m.y + T / 2, 46, .75);

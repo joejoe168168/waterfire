@@ -117,10 +117,11 @@ for (const t of typesIn(s4Mechanics)) {
 }
 const season4Only = typesIn(s4Mechanics);
 // Season 5 keeps its handlers in one `build` table: name(e, lv) { ... }
-const s5Mechanics = read('season5-mechanics.js');
-const s5Build = s5Mechanics.match(/const build = \{([\s\S]*?)\n  \};/);
-ok(!!s5Build, 'season5-mechanics.js must list its entities in the build table');
-const season5Only = new Set([...s5Build[1].matchAll(/^    ([a-z]+)\(e, lv\)/gm)].map(m => m[1]));
+const s5Devices = require('./qa-season5-device-schema.cjs');
+const s5Mechanics = ['', '-2', '-3', '-4'].map(n => `season5-mechanics${n}.js`).filter(f => fs.existsSync(path.join(__dirname, f))).map(read).join('\n');
+const s5Build = [...s5Mechanics.matchAll(/const build = \{([\s\S]*?)\n  \};/g)];
+ok(s5Build.length > 0, 'season5-mechanics.js must list its entities in the build table');
+const season5Only = new Set(s5Build.flatMap(b => [...b[1].matchAll(/^    ([a-z]+)\(e, lv\)/gm)].map(m => m[1])));
 ok(season5Only.size >= 7, 'season5-mechanics.js build table could not be read');
 for (const t of season5Only) {
   ok(!engineTypes.has(t), `season5-mechanics.js redefines engine entity '${t}'`);
@@ -170,6 +171,7 @@ const ENTITY_SCHEMAS = {
   egg:     { req: ['t', 'x', 'y'], opt: [], role: 'none' },
   roll:    { req: ['t', 'path'], opt: ['speed', 'kind', 'id', 'start'], role: 'prod' }
 };
+Object.assign(ENTITY_SCHEMAS, s5Devices.SCHEMAS);
 const schemaTypes = new Set(Object.keys(ENTITY_SCHEMAS));
 
 for (const t of engineTypes) {
@@ -272,6 +274,7 @@ for (const [sNum, list] of SEASONS) {
         ok(Array.isArray(e.path) && e.path.length > 1 && e.path.every(p => p.x >= 0 && p.x < COLS && p.y >= 0 && p.y < ROWS), `${tag}: roll needs a path of 2 or more points inside the room`);
         if (e.start) e.start.split(/[&|]/).filter(Boolean).forEach(tok => consumers.add(tok));
       }
+      s5Devices.check(e, (fine, m) => ok(fine, `${tag}: ${m}`), tok => consumers.add(tok)); s5Devices.makes(e).forEach(id => producers.add(id));
       for (const reqKey of sc.req) ok(e[reqKey] !== undefined, `${tag}: ${e.t} missing required '${reqKey}'`);
       const allowed = new Set([...sc.req, ...sc.opt]);
       for (const k of Object.keys(e)) ok(allowed.has(k), `${tag}: ${e.t} has unknown field '${k}'`);

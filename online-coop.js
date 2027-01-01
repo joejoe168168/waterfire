@@ -872,6 +872,7 @@
       if (!lv || Game.state !== 'play' || Game.paused || lv.done || lv.dying > 0) return;
       const p = heroKind === 'fire' ? lv.fire : lv.water;
       if (!p || p.dead || p.cannon || pkt.cn) return;
+      lv.onDeck?.(p, pkt); // on a moving floor: the same spot of that floor here
       const dx = pkt.x - p.x, dy = pkt.y - p.y;
       const dist = Math.hypot(dx, dy);
       if (dist > 190) return; // Ignore stale packet across respawn/teleport

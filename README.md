@@ -63,9 +63,15 @@ Realm I adds mushrooms, swinging vines, Pip (follows, presses buttons, breathes 
 |---|---|
 | `season5-powers.js` | The four moves; every tuning number is in `POWERS` at the top |
 | `season5-mechanics.js` | The entities, one function each in `build`; tuning in `HOLLOW` |
+| `season5-mechanics-2.js` | The same for the devices of Realm II (`CLIFFS`), and `S5Kit`, what all later realms share |
+| `season5-mechanics-3.js` | Realm III (`MINES`): echo, mine cart, glowing platforms, chimes |
+| `season5-mechanics-4.js` | Realm IV (`HEARTLAND`): heartbeat blocks, sliding scales, water and clouds, grown Pip, heart, sneeze |
 | `season5-levels-1.js` | Rooms of Realm I. `no` fixes a room's place on the map; missing numbers are left out |
 | `season5-view.js` | Connects rules to sound, sparks, poses and the drawing functions |
+| `season5-view-2.js` | Drawing, sparks and sounds of the devices of Realms II to IV; uses `season5-scenery-art.js` |
 | `season5-scenery.js` | Placeholder drawings, one function per thing; names and arguments are listed at the top. `PipArt.draw` is used for Pip if it exists |
+
+`node qa-season5-devices.cjs` measures every device in a small room; `node device-room.cjs` takes its picture.
 
 `node qa-season5.cjs` tests every rule, replays a recorded clear of every room, checks that neither hero gets home alone, that seasons 1–4 play exactly as before, and the online state. `--rules`, `--rooms`, `--random` and `--old` run single parts. After editing a room, update `qa-season5-plans.cjs` and run `node qa-season5-record.cjs <room>`.
 
