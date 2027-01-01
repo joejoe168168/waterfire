@@ -293,3 +293,7 @@ Levels live in the `LEVELS` array inside the file: a 32×20 ASCII map
 `f/w` doors, `r/b` gems, `*` white crystal) plus an `ents` list
 (plat / lever / button / timer / fan / portal / box / pulley / emitter / mirror / sensor / frost /
 fairy / ring), and an optional `dark` level setting. See the legend comment above the array.
+
+## License
+
+[MIT](LICENSE). The libraries in `vendor/` keep their own licences, listed in [vendor/LICENSES.txt](vendor/LICENSES.txt).
