@@ -13,4 +13,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Fails when a shipped file changed without `npm run sync`.
+      - run: node build-sw.cjs --check
       - run: npm test

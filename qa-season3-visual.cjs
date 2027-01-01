@@ -19,7 +19,8 @@ async function capture(page, name) {
 async function open(page) {
   await page.goto(entry);
   await page.locator('#ovTitle [data-season="3"]').click();
-  await page.waitForFunction(() => Art.pending === 0 && paintedS3.every(art => art.naturalWidth > 0));
+  // Frames are switched off on these pages, and waiting would otherwise look only once: poll on a timer.
+  await page.waitForFunction(() => Art.pending === 0 && paintedS3.every(art => art.naturalWidth > 0), null, { polling: 100 });
   await page.waitForFunction(async () => {
     await Promise.all(['s3-heroes.webp', 's3-masonry.webp'].map(file => {
       const img = new Image();

@@ -616,10 +616,18 @@ body.campaign #hud .gem i::after {
     font: 600 clamp(12px, 3.5vw, 17px)/1.35 var(--font);
     margin: 0; text-align: center; text-wrap: balance; color: var(--celestial-muted);
     text-shadow: 0 1px 5px #050a18; pointer-events: none;
+    animation: course-note-in .3s .3s both; /* the same hint is still fading out of the banner */
+  }
+  /* In play a trophy sits between the hint and the room, and the standing note makes space for it. */
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #trophyPop { top: auto; bottom: calc(100% - var(--field-top) + 8px); }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #trophyPop:not(.show) { transform: translate(-50%, 8px); }
+  body.campaign:not(.net-single-pad):not(:has(#toast.show)) #stage:not(.menu):has(#trophyPop.show) .celestial-course-note:not(:empty) {
+    height: calc(var(--field-top) - 196px - env(safe-area-inset-top));
   }
   .celestial-course-title { display: flex; align-items: center; gap: 7px; color: var(--course-accent); font: 700 19px Georgia, serif; }
   .celestial-course-title svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 }
+@keyframes course-note-in { from { opacity: 0; } }
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 650px) {
   body.campaign:not(.net-single-pad) .celestial-mobile-bar {
     padding-top: env(safe-area-inset-top);
@@ -696,4 +704,21 @@ body.campaign #hud .gem i::after {
     font-size: clamp(12px, 1.65vw, 16px);
     line-height: 1.2;
   }
+  /* In play a trophy stands in the left margin, under the hint and above the pad, clear of the room. */
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #trophyPop {
+    left: calc(6px + env(safe-area-inset-left)); top: auto;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 2 * var(--pad-size) + var(--pad-gap) + 26px);
+    width: calc(var(--gutter) - 12px - max(env(safe-area-inset-left), env(safe-area-inset-right)));
+    grid-template-columns: 1fr; justify-items: center; gap: 2px; padding: 6px; text-align: center; transform: none;
+  }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #trophyPop .badge { grid-row: auto; width: 32px; height: 32px; font-size: 16px; }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #trophyPop b { font-size: 14px; line-height: 1.1; }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #trophyPop .what { font-size: 12px; line-height: 1.2; }
+}
+/* Small phones have no room for the badge beside a long hint. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 375px),
+       (pointer: coarse) and (orientation: portrait) and (max-width: 380px) {
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #trophyPop { grid-template-columns: 1fr; justify-items: center; gap: 0; padding: 5px; text-align: center; }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #trophyPop .badge { display: none; }
+  body.campaign:not(.net-single-pad) #stage:not(.menu) #trophyPop b { font-size: 12px; }
 }
