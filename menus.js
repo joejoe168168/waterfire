@@ -256,6 +256,19 @@ const Coach = {
           [null, 'Grumble digs after whoever runs. When the ground shakes, jump over a cracked stone!', () => level.moles[0].state === 'dizzy'],
           [null, solo ? `He is dizzy! Both heroes on one spot beside him, swap with ${swap}, and steam hop onto his hat.` : 'He is dizzy! Steam hop together onto his hat.', () => level.moles[0].hats < 3]
         ],
+        // Realm II
+        16: [[null, 'Yellow arrows: the wind is coming. Jump, and it carries you!', () => level.players.some(p => p.x > 17 * T)]],
+        17: [[null, 'One stands on the low end, the other jumps on the high end!', () => level.seesaws.some(s => s.throws)]],
+        18: [['fire', 'Jump and dash into the bell: it breaks the cracked stone.', () => level.cracks[0].on]],
+        19: [['fire', 'Lead Pip to the dew drop, then touch him and hold on!', () => level.pips[0].hero]],
+        20: [[null, 'Hop on a sail when it comes by, hop off when it is high.', () => level.players.some(p => p.onGround && p.y < 9 * T)]],
+        22: [[null, 'Stay close behind the crate and push: no wind there!', () => level.boxes[0].y > 16.5 * T || level.boxes[0].x > 20 * T]],
+        28: [[null, 'Meet in the middle of the rope, then steam hop!', () => level.players.some(p => p.hops)]],
+        30: [
+          ['water', 'When he blows, drop to the floor and ride to the far wall.', () => level.barons[0].hits || w.gliding],
+          ['water', 'Glide up the wall, fly over him and pull his tassel!', () => level.barons[0].hits || level.barons[0].state === 'dizzy'],
+          ['fire', 'Once he is dizzy, jump and dash into the bell: BONG!', () => level.barons[0].hits]
+        ],
         // Realm IV
         46: [[null, 'Two sets of stones take turns. When yours starts to blink, jump to the next one!', () => level.players.some(p => p.onGround && p.y < 11 * T)]],
         47: [

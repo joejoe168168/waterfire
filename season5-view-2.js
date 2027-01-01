@@ -210,7 +210,9 @@ const S5Devices = (() => {
   const S = {
     back: [lv => {
       const t = clock();
-      for (const g of lv.gusts) art('gust', { x: g.x, y: g.y, w: g.w, h: g.h, dir: g.dir, power: g.power, warn: g.warn, t });
+      // Where winds share a place, a resting one keeps quiet: arrows only for the one that blows, or the first that could.
+      const asleep = g => (g.when && !lv.trigger(g.when)) || (g.until && lv.trigger(g.until)) ? 1 : 0, awake = g => g.power > 0 || g.warn ? 0 : 1 + asleep(g);
+      for (const [i, g] of lv.gusts.entries()) if (!awake(g) || !lv.gusts.some((o, j) => o !== g && overlap(o, g) && (awake(o) < awake(g) || (awake(o) === awake(g) && j < i)))) art('gust', { x: g.x, y: g.y, w: g.w, h: g.h, dir: g.dir, power: g.power, warn: g.warn, t });
       for (const m of lv.mills) mill(lv, m);
       for (const s of lv.sways) sway(lv, s);
       for (const q of lv.targets) target(q);
@@ -277,7 +279,7 @@ const S5Devices = (() => {
     lv => [...lv.cracks.filter(c => c.id).map(c => [c.id, at(midX(c), midY(c)), true]), ...lv.bells.filter(b => b.id).map(b => [b.id, lv.bellMid(b)]), ...lv.targets.filter(q => q.id).map(q => [q.id, at(q.x, q.y)])],
     lv => [...lv.carts.flatMap(c => [[c.far.id, c.ends[1] || c.ends[0]], [c.side.id, c.ends[2]]]).filter(q => q[0] && q[1]), ...lv.songs.map(s => [s.id, s.board || (lv.chimes[0] ? at(lv.chimes[0].x + T / 2, lv.chimes[0].y) : at(W / 2, H / 2))])],
     lv => lv.hearts.filter(h => h.id).map(h => [h.id, at(h.x, h.y - 34)])];
-  S.users = [lv => [...lv.gusts.map(g => [g.when, at(midX(g), midY(g))]), ...lv.mills.map(m => [m.when, at(m.x, m.y)]), ...lv.storms.map(s => [s.start, at(Math.max(30, s.x), H / 2)])],
+  S.users = [lv => [...lv.gusts.flatMap(g => [[g.when, at(midX(g), midY(g))], [g.until, at(midX(g), midY(g))]]), ...lv.mills.map(m => [m.when, at(m.x, m.y)]), ...lv.storms.map(s => [s.start, at(Math.max(30, s.x), H / 2)])],
     lv => lv.carts.filter(c => c.when).map(c => { const l = c.tracks[1].legs.find(l => l.from >= c.fork - .5); return [c.when, l ? l.a : c.ends[0]]; }),
     lv => [...lv.shifts.filter(s => s.when).flatMap(s => s.slabs.map(q => [s.when, at(midX(q), midY(q))])), ...lv.pours.map(p => [p.when, at(p.x, p.y)]), ...lv.sneezes.map(s => [s.start, at(Math.max(30, s.x), H / 2)])]];
   const connections = Render.connections;

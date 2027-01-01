@@ -20,13 +20,14 @@
    a deck with everyone on it. BLOCKS are solid from all sides: { x, y, w, h, on } in lv.blocks.
    ========================================================================= */
 const CLIFFS = {
-  GUST: { WARN: 0.6, WALK: [90, 230], GLIDE: [180, 300], RISE: [150, 230], LIFT: 90, SOFT: 300, SHADOW: 2.5, KITE: 110, KITE_SINK: 40 }, // s, px/s for force 1 and 2: on foot, gliding, gliding upward; force 2 lifts anyone, px/s; fastest fall in a soft up gust, tiles, px/s, px/s less climb in a side wind
+  GUST: { WARN: 0.6, WALK: [90, 230], GLIDE: [180, 300], RISE: [150, 230], LIFT: 90, SOFT: 300, SHADOW: 2.5, KITE: 110, KITE_SINK: 40, CRATE: 60, BRIM: 1.2 }, // s, px/s for force 1 and 2: on foot, gliding, gliding upward; force 2 lifts anyone, px/s; fastest fall in a soft up gust, tiles, px/s, px/s less climb in a side wind, px/s a crate slides back with `crates`, tiles outside the wind from which a friend or a crate still shelters
   SEESAW: { HIGH: 34, TRAVEL: 21.6, EVEN: 1.5, RATE: 3, SLAM: 14, HIT: 200, GAIN: 1.25, MIN: 560, MAX: 900, ARM: 0.75, ROOM: 0.35, STEP: 17 }, // px above the floor when level, px up and down, tile-weights for a full tilt, tilts/s normally and after a hit, px/s that count as a hit, throw = GAIN x speed within MIN..MAX px/s, tiles from the pivot, share of the travel needed, px it lets a walker step up
   BELL: { W: 58, H: 50, CROWN: 30, DECK: 50, PUSH: 700, DASH: 480, DRAG: 0.14, MAX: 1.2, FAST: 260, THROW: 200, RING: 0.5, RINGS: 3, BOUNCE: 0.35 }, // px, px/s² by walking, px/s after a dash, slowing per s, rad, px/s to break stone, px/s to throw a crate, rad for a ring, s the switch stays on, rebound
   MILL: { W: 2, EASE: 1.5 },                                       // tiles, 1/s to start and stop
   SWAY: { FLAT: 16, SAG: 54, FIRST: 0.35, EACH: 0.25, SPRING: 70, DAMP: 9 }, // px level at either end, px at most, share of it for any load and per unit of weight, 1/s², 1/s
   TARGET: { R: 20, SPEED: 300 },                                   // px, px/s
   STORM: { LEAD: 9, EASY: 0.5, NEAR: 3, IDLE: 1, CRAWL: 0.35, WAKE: 1.5 }, // tiles behind the last hero beyond which it goes EASY; near a hero who has stood still for IDLE s it crawls; tiles a hero must move to start it
+  LIP: 3,                                                          // px a walker steps up from a crate that fills a hole, in rooms with wind
   DRIFT: 300                                                       // px/s a moving floor can give a jumping hero at most
 };
 
@@ -145,6 +146,16 @@ const S5Kit = (() => {
     for (const m of this.movers) { m.drop = m.vy; m.lastX = m.x; }
   };
 
+  // A crate fits a hole but for two pixels; nobody should stumble over those while leaning into the wind.
+  const travel = Player.prototype.travel;
+  Player.prototype.travel = function (level, dt) {
+    if (level.gusts?.length && this.onGround && this.standing?.isBox && this.vx && !this.far()) {
+      const dx = this.vx * dt + Math.sign(this.vx) * .6;
+      if (!level.roomAt(this, this.x + dx, this.y)) for (let k = 1; k <= CLIFFS.LIP; k++) if (level.roomAt(this, this.x + dx, this.y - k)) { this.y -= k; break; }
+    }
+    travel.call(this, level, dt);
+  };
+
   /* ---- online ---- */
   const packTale = Level.prototype.packTale;
   Level.prototype.packTale = function () {
@@ -186,7 +197,7 @@ const S5Kit = (() => {
 
   const build = {
     gust(e, lv) {
-      const g = { x: e.x * T, y: e.y * T, w: (e.w || 1) * T, h: (e.h || 1) * T, dir: e.dir || 'right', s: e.dir === 'left' ? -1 : e.dir === 'up' ? 0 : 1, last: e.on ?? 2.5, off: e.off ?? 2, force: e.force === 2 ? 2 : 1, when: e.when || null, t: e.phase || 0, going: !e.when, blow: false, warn: 0, power: 0 };
+      const g = { x: e.x * T, y: e.y * T, w: (e.w || 1) * T, h: (e.h || 1) * T, dir: e.dir || 'right', s: e.dir === 'left' ? -1 : e.dir === 'up' ? 0 : 1, last: e.on ?? 2.5, off: e.off ?? 2, force: e.force === 2 ? 2 : 1, when: e.when || null, until: e.until || null, crates: e.crates || 0, t: e.phase || 0, going: !e.when, blow: false, warn: 0, power: 0 };
       lv.gusts.push(g);
     },
     seesaw(e, lv) {
@@ -219,8 +230,8 @@ const S5Kit = (() => {
     /* ---- wind ---- */
     // Who stands between body m and the wind: a friend with both feet on the ground, a crate or a wall, all inside the box.
     sheltered(m, g) {
-      const s = g.s, reach = C.GUST.SHADOW * T, edge = s > 0 ? m.x : m.x + m.w, gap = b => s > 0 ? edge - (b.x + b.w) : b.x - edge;
-      const shade = b => { const d = gap(b); return d > -m.w / 2 && d <= reach && Math.min(m.y + m.h, b.y + b.h) - Math.max(m.y, b.y) > m.h * .5 && midX(b) > g.x && midX(b) < g.x + g.w; };
+      const G = C.GUST, s = g.s, reach = G.SHADOW * T, edge = s > 0 ? m.x : m.x + m.w, gap = b => s > 0 ? edge - (b.x + b.w) : b.x - edge;
+      const shade = b => { const d = gap(b); return d > -m.w / 2 && d <= reach && Math.min(m.y + m.h, b.y + b.h) - Math.max(m.y, b.y) > m.h * .5 && midX(b) > g.x - G.BRIM * T && midX(b) < g.x + g.w + G.BRIM * T; };
       if (this.movers.some(b => b !== m && !b.isPip && (b.isBox || b.onGround) && shade(b))) return true;
       for (let d = 2; d <= reach; d += T / 2) { const x = edge - s * d; if (x < g.x || x >= g.x + g.w) break; if (this.solid(Math.floor(x / T), Math.floor(midY(m) / T))) return true; }
       return false;
@@ -229,7 +240,7 @@ const S5Kit = (() => {
       const G = C.GUST;
       for (const m of this.movers) m.calm = false;
       for (const g of this.gusts) {
-        const on = !g.when || this.trigger(g.when);
+        const on = (!g.when || this.trigger(g.when)) && !(g.until && this.trigger(g.until));
         if (on && !g.going) g.t = g.off - G.WARN; else if (on) g.t += dt; // a switch always gives the full warning first
         g.going = on;
         const c = g.t < 0 ? g.t : g.t % (g.last + g.off), lead = g.off - Math.min(G.WARN, g.off), was = g.blow, warned = g.warn > 0;
@@ -249,6 +260,11 @@ const S5Kit = (() => {
           } else if (glide) m.vy = Math.max(-G.RISE[f] - GRAV * dt, m.vy - (GRAV + 1400) * dt);
           else if (f) m.vy = Math.max(-G.LIFT - GRAV * dt, Math.min(m.vy, G.SOFT) - (GRAV + 900) * dt);
           else m.vy = Math.min(m.vy, G.SOFT);
+        }
+        // `crates: n`: a crate nobody holds slides back downwind, also from the n calm tiles behind the wind. So it can never be left out of reach.
+        if (g.crates && g.s) for (const b of this.boxes) {
+          const ahead = (midX(b) - (g.s > 0 ? g.x + g.w : g.x)) * -g.s; if (ahead < 0 || ahead > g.w + g.crates * T || midY(b) < g.y || midY(b) > g.y + g.h) continue;
+          if (!this.players.some(p => !p.dead && p.onGround && Math.abs(p.y + p.h - b.y - b.h) < 4 && (midX(b) - midX(p)) * g.s < 0 && Math.abs(midX(p) - midX(b)) < T * 1.2)) this.moveX(b, g.s * G.CRATE * dt);
         }
         for (const p of this.pips) { // balloon Pip is a kite
           if (!(p.balloon > 0) || !inside(p)) continue;

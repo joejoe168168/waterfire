@@ -265,7 +265,7 @@ REALMS.forEach(([lists, ents, edits], n) => {
 rule('every test room uses fields of the schema only; the rules know no wall clock, chance or play mode', () => {
   const { SCHEMAS, check } = require('./qa-season5-device-schema.cjs'), fs = require('node:fs'), used = new Set();
   for (const e of [...Object.values(ROOMS).flatMap(r => r.def.ents), ...REALMS.flatMap(r => r[1])]) { const s = SCHEMAS[e.t]; if (!s) continue; used.add(e.t); check(e, assert); for (const k of s.req) assert(k in e, e.t + ' needs ' + k); for (const k in e) assert(s.req.includes(k) || s.opt.includes(k), e.t + ' has an unknown ' + k); }
-  assert.deepEqual([...used].sort(), Object.keys(SCHEMAS).sort(), 'every device has a test room');
+  assert.deepEqual([...used].sort(), Object.keys(SCHEMAS).filter(t => t !== 'baron').sort(), 'every device has a test room (the boss: qa-season5-baron.cjs)');
   for (const n of ['mechanics-2', 'mechanics-3', 'mechanics-4', 'mother']) { const f = __dirname + `/season5-${n}.js`; if (fs.existsSync(f)) assert(!/Game\.(solo|active)|Math\.random|\brnd\(|Date\b|performance|Audio\.|Render\./.test(fs.readFileSync(f, 'utf8')), f); }
 });
 rule('a hero on a moving floor is packed by its place on that floor', () => {

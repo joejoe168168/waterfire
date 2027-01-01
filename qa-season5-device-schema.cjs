@@ -4,13 +4,14 @@
 const COLS = 32, ROWS = 20;
 const SCHEMAS = {
   // Realm II (season5-mechanics-2.js)
-  gust:    { req: ['t', 'x', 'y', 'w', 'h'], opt: ['dir', 'on', 'off', 'phase', 'force', 'when'], role: 'none' },
+  gust:    { req: ['t', 'x', 'y', 'w', 'h'], opt: ['dir', 'on', 'off', 'phase', 'force', 'when', 'until', 'crates'], role: 'none' },
   seesaw:  { req: ['t', 'x', 'y'], opt: ['w', 'low'], role: 'none' },
   bell:    { req: ['t', 'x', 'y', 'len'], opt: ['id'], role: 'prod' },
   mill:    { req: ['t', 'x', 'y', 'r'], opt: ['arms', 'sec', 'dir', 'when'], role: 'none' },
   sway:    { req: ['t', 'x', 'y', 'w'], opt: [], role: 'none' },
   target:  { req: ['t', 'x', 'y'], opt: ['id'], role: 'prod' },
   storm:   { req: ['t'], opt: ['from', 'speed', 'start'], role: 'none' },
+  baron:   { req: ['t', 'x'], opt: ['id'], role: 'prod' }, // season5-baron.js
   // Realm III (season5-mechanics-3.js)
   echo:    { req: ['t', 'x', 'y'], opt: ['sec', 'who'], role: 'none' },
   cart:    { req: ['t', 'path'], opt: ['speed', 'loop', 'id', 'alt'], role: 'prod' },
@@ -27,7 +28,7 @@ const SCHEMAS = {
   // Rooms 55 and 60 (season5-mother.js)
   mother:  { req: ['t', 'x', 'y', 'id', 'back'], opt: [], role: 'prod' }
 };
-const USES = { gust: e => [e.when], mill: e => [e.when], storm: e => [e.start], cart: e => [e.alt?.when], shift: e => [e.when], pour: e => [e.when], sneeze: e => [e.start] };
+const USES = { gust: e => [e.when, e.until], mill: e => [e.when], storm: e => [e.start], cart: e => [e.alt?.when], shift: e => [e.when], pour: e => [e.when], sneeze: e => [e.start] };
 const inside = p => Array.isArray(p) && p.length > 0 && p.every(q => q.x >= 0 && q.x < COLS && q.y >= 0 && q.y < ROWS);
 const RULES = {
   gust: e => [!e.dir || ['left', 'right', 'up'].includes(e.dir), !e.force || e.force === 1 || e.force === 2, (e.on ?? 2.5) > 0 && (e.off ?? 2) >= 0],

@@ -54,7 +54,7 @@ const SCALARS = ['states', 'time', 'done', 'deaths', 'dying', 'hopCd', 'falls', 
 const plain = o => { const c = {}; for (const k in o) { const v = o[k]; if (typeof v !== 'function') c[k] = k === 'near' && typeof v === 'object' ? { ...v } : v; } return c; };
 const save = lv => ({ lists: LISTS.map(k => lv[k].map(plain)), grid: lv.grid.map(r => r.join('')), liquids: lv.liquids.slice(), walkers: lv.walkers.slice(), held: { ...lv.held }, flat: SCALARS.map(k => lv[k]) });
 function load(lv, s) {
-  LISTS.forEach((k, i) => lv[k].forEach((o, j) => { const c = s.lists[i][j]; for (const f in c) { const d = Object.getOwnPropertyDescriptor(o, f); if (!d || d.writable) o[f] = f === 'near' && typeof c[f] === 'object' ? { ...c[f] } : c[f]; } }));
+  LISTS.forEach((k, i) => lv[k].forEach((o, j) => { const c = s.lists[i][j]; for (const f in o) if (!(f in c) && typeof o[f] !== 'function') o[f] = undefined; /* marks made since */ for (const f in c) { const d = Object.getOwnPropertyDescriptor(o, f); if (!d || d.writable) o[f] = f === 'near' && typeof c[f] === 'object' ? { ...c[f] } : c[f]; } }));
   s.grid.forEach((r, y) => { const row = lv.grid[y]; for (let x = 0; x < r.length; x++) row[x] = r[x]; });
   lv.liquids.length = 0; lv.liquids.push(...s.liquids); lv.walkers.length = 0; lv.walkers.push(...s.walkers);
   lv.held = { ...s.held }; SCALARS.forEach((k, i) => { lv[k] = s.flat[i]; });

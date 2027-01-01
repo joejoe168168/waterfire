@@ -45,8 +45,8 @@ const Fx = {
   frame(dt) {
     if (this.power > 0.2) {
       this.power *= Math.pow(0.002, dt); this.moved = true;
-      canvas.style.transform = `translate(${rnd(-1, 1) * this.power}px,${rnd(-1, 1) * this.power}px)`;
-    } else if (this.moved) { this.power = 0; this.moved = false; canvas.style.transform = ''; }
+      canvas.style.translate = `${rnd(-1, 1) * this.power}px ${rnd(-1, 1) * this.power}px`; // not transform: on phones that centres the field
+    } else if (this.moved) { this.power = 0; this.moved = false; canvas.style.translate = ''; }
     if (this.flashA > 0.01) {
       ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = this.flashA; ctx.fillStyle = this.flashC; ctx.fillRect(0, 0, W, H); ctx.restore();
       this.flashA *= Math.pow(0.01, dt * 1.6);

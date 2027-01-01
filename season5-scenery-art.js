@@ -867,18 +867,18 @@ pen(g, 'rgba(72,62,122,.45)', 9); poly(g, hole); g.stroke(); pen(g, 'rgba(232,22
     const up = dir === 'up', p = amount(power), a = amount(warn), L = up ? h : w, B = up ? w : h;
     g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(up ? x : dir === 'left' ? x + w : x, up ? y + h : y); if (up) g.rotate(-Math.PI / 2); else if (dir === 'left') g.scale(-1, 1);
     // from here the wind blows from 0 to L, across 0 to B
-    const rows = Math.max(1, Math.round(B / 44));
-    if (p <= 0 && a <= 0) { for (let i = 0; i < rows; i++) for (let u = 30; u < L - 10; u += 84) { const v = (i + .5) * B / rows; chevron(g, u, v, 7, 'rgba(43,31,61,.3)', 5); chevron(g, u, v, 7, 'rgba(255,255,255,.7)', 2.4); } return; }
+    const rows = Math.max(1, Math.round(B / 44)), few = Math.max(1, Math.round(B / 84));
+    if (p <= 0 && a <= 0) { for (let i = 0; i < few; i++) for (let u = 36 + i % 2 * 70; u < L - 10; u += 140) { const v = (i + .5) * B / few; chevron(g, u, v, 7, 'rgba(43,31,61,.22)', 4.6); chevron(g, u, v, 7, 'rgba(255,255,255,.65)', 2.2); } return; }
     if (p > 0) {
       g.fillStyle = `rgba(255,255,255,${.2 * p})`; g.fillRect(0, 0, L, B);
       for (let i = 0; i < rows * 4; i++) { const v = (i + .5) * B / (rows * 4) + (hash(i, 2) - .5) * 5, l = 60 + hash(i, 5) * 80, u = ((t * (250 + hash(i, 9) * 150) + hash(i, 1) * (L + l * 2)) % (L + l * 2)) - l, bow = Math.sin(i * 2.1) * 4; g.beginPath(); g.moveTo(u - l, v); g.quadraticCurveTo(u - l / 2, v + bow, u, v); if (i % 3 === 0) g.bezierCurveTo(u + 16, v - 1, u + 15, v - 13, u + 6, v - 10); pen(g, `rgba(52,84,120,${.42 * p})`, 4.6); g.stroke(); pen(g, `rgba(255,255,255,${.95 * p})`, 2.4); g.stroke(); }
-      for (let i = 0; i < rows; i++) for (let j = 0; j < Math.ceil(L / 130) + 1; j++) { const u = ((t * 150 + j * 130 + i * 48) % (L + 130)) - 40, v = (i + .5) * B / rows; g.globalAlpha = p; for (const d of [0, 13]) chevron(g, u + d, v, 10, INK, 8.4); for (const d of [0, 13]) chevron(g, u + d, v, 10, d ? '#ffffff' : '#9fe3ff', 4.4); }
+      for (let i = 0; i < few; i++) for (let j = 0; j < Math.ceil(L / 240) + 1; j++) { const u = ((t * 150 + j * 240 + i * 120) % (L + 240)) - 40, v = (i + .5) * B / few; g.globalAlpha = .62 * p; chevron(g, u, v, 9, INK, 6); chevron(g, u, v, 9, '#ffffff', 3.2); } // few and soft: the room behind them stays clear
       for (let i = 0; i < rows * 2; i++) { const u = (t * 210 + hash(i, 31) * (L + 40)) % (L + 40) - 20, v = (i + .5) * B / (rows * 2) + Math.sin(t * 5 + i * 2) * 7; g.globalAlpha = p; g.save(); g.translate(u, v); g.rotate(t * 5 + i); ink(g, i % 2 ? '#f29a4c' : '#8fc25a', () => { g.moveTo(-7, 0); g.quadraticCurveTo(0, -6, 7, 0); g.quadraticCurveTo(0, 6, -7, 0); g.closePath(); }, 1.6); g.restore(); }
       return;
     }
     // the warning: curls and chevrons swell at the side the wind will come from
     const beat = .55 + .45 * Math.sin(t * 16); g.fillStyle = `rgba(255,214,90,${.16 + .2 * a * beat})`; poly(g, [[0, 0], [30 + 34 * a, B * .14], [30 + 34 * a, B * .86], [0, B]]); g.fill();
-    for (let i = 0; i < rows; i++) { const v = (i + .5) * B / rows, q = 8 + 4 * a; for (let j = 0; j < 3; j++) { g.globalAlpha = (a * 3 - j > -.1 ? 1 : .15) * (.7 + .3 * beat); chevron(g, 14 + j * 15, v, q, INK, 8); chevron(g, 14 + j * 15, v, q, '#ffd65a', 4.2); } g.globalAlpha = .9; for (const d of [-1, 1]) { const b = v + d * 17; g.beginPath(); g.moveTo(-4, b); g.lineTo(36 + 12 * a, b); g.bezierCurveTo(50 + 12 * a, b, 48 + 12 * a, b - d * 10, 40 + 12 * a, b - d * 7); pen(g, 'rgba(52,84,120,.5)', 5); g.stroke(); pen(g, '#fff', 2.6); g.stroke(); } }
+    for (let i = 0; i < few; i++) { const v = (i + .5) * B / few, q = 8 + 4 * a; for (let j = 0; j < 3; j++) { g.globalAlpha = (a * 3 - j > -.1 ? 1 : .15) * (.7 + .3 * beat); chevron(g, 14 + j * 15, v, q, INK, 8); chevron(g, 14 + j * 15, v, q, '#ffd65a', 4.2); } g.globalAlpha = .9; for (const d of [-1, 1]) { const b = v + d * 17; g.beginPath(); g.moveTo(-4, b); g.lineTo(36 + 12 * a, b); g.bezierCurveTo(50 + 12 * a, b, 48 + 12 * a, b - d * 10, 40 + 12 * a, b - d * 7); pen(g, 'rgba(52,84,120,.5)', 5); g.stroke(); pen(g, '#fff', 2.6); g.stroke(); } }
   }
   function seesaw(g, { x, y, w = 252, angle = 0 }) {
     const py = y - fit.seesawPivot, r = w / 2; g.fillStyle = 'rgba(43,31,61,.2)'; oval(g, x, y, 27, 3.5);

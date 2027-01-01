@@ -66,6 +66,7 @@ export type EntityType =
   | 'sway'
   | 'target'
   | 'storm'
+  | 'baron'
   | 'echo'
   | 'cart'
   | 'glow'
@@ -138,7 +139,7 @@ export type EntityDef =
   | { t: 'mole'; x: number; y: number }
   /* Season 5, Realm II. */
   /** Box of wind, top left x, y. Calm for `off` s (the last 0.6 s warn), then wind for `on` s; off: 0 blows always. force 2: nobody walks against it. */
-  | { t: 'gust'; x: number; y: number; w: number; h: number; dir?: 'left' | 'right' | 'up'; on?: number; off?: number; phase?: number; force?: 1 | 2; when?: TriggerExpr }
+  | { t: 'gust'; x: number; y: number; w: number; h: number; dir?: 'left' | 'right' | 'up'; on?: number; off?: number; phase?: number; force?: 1 | 2; when?: TriggerExpr; until?: TriggerExpr; crates?: number }
   /** Pivot in cell x, y on its floor, plank w tiles wide (7). `low`: the end that starts down (left). */
   | { t: 'seesaw'; x: number; y: number; w?: number; low?: 'left' | 'right' }
   /** Hangs len tiles down from the top edge of cell x, y. A strong swing turns id on for 3 s. */
@@ -150,6 +151,8 @@ export type EntityDef =
   | { t: 'target'; x: number; y: number; id?: string }
   /** Deadly wall coming from the left. Without `start` it waits until a hero has moved. */
   | { t: 'storm'; from?: number; speed?: number; start?: TriggerExpr }
+  /** Baron Bluster (season5-baron.js). x: the middle he changes sides around. Needs one bell. Powers his id after the third hit. */
+  | { t: 'baron'; x: number; id?: string }
   /* Season 5, Realm III. */
   /** Clock plate: records the hero who steps on it for sec s (6), then an echo of that hero does the same once. */
   | { t: 'echo'; x: number; y: number; sec?: number; who?: HeroKind }

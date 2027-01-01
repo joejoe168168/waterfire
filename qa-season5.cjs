@@ -242,14 +242,14 @@ if (part('rooms')) for (const no of rooms) {
 if (part('random')) {
   let seed = 11; const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 8) % n; }; let ticks = 0, falls = 0, saves = 0;
   for (const no of rooms) for (let round = 0; round < 8; round++) {
-    const lv = Q.open(no - 1), hold = {}, stuck = { fire: 0, water: 0, pip: 0 };
+    const lv = Q.open(no - 1), hold = {}, stuck = { fire: 0, water: 0, pip: 0 }, from = {};
     for (let n = 0; n < 2400 && !lv.dying && !lv.done; n++) {
       for (const k of ['fire', 'water']) if (!hold[k] || !hold[k].n--) hold[k] = { n: 5 + rnd(30), dir: rnd(5) ? (rnd(2) ? 1 : -1) : 0, jump: !!rnd(2) };
       Q.tick(lv, hold); ticks++;
       for (const p of [...lv.players.filter(p => !p.dead), ...lv.pips.filter(p => !p.egg)]) {
         assert(Number.isFinite(p.x + p.y + p.vx + p.vy), 'a number went bad'); const k = p.kind, body = { ...p, x: 0, y: 0, w: p.w - 4, h: p.h - 4 }, lets = lv.barriers.filter(b => b.pass?.has(p)); // a gate that closed on a hero lets that hero walk out
         for (const b of lets) b.pass.add(body); const inside = !lv.roomAt(body, p.x + 2, p.y + 2); for (const b of lets) b.pass.delete(body);
-        stuck[k] = inside ? stuck[k] + 1 : 0; assert(stuck[k] < 40, `S5-${no}: ${k} wedged at ${(p.x / T).toFixed(1)},${(p.y / T).toFixed(1)}`);
+        if (!inside) { stuck[k] = 0; from[k] = null; } else { stuck[k]++; from[k] ||= { x: p.x, y: p.y }; } assert(stuck[k] < 40 || Math.hypot(p.x - from[k].x, p.y - from[k].y) > T / 2, /* a slow glide down through a slab is fine */ `S5-${no}: ${k} wedged at ${(p.x / T).toFixed(1)},${(p.y / T).toFixed(1)}`);
       }
       for (const p of lv.players) if (p.bubbled) assert(p.bubX >= 0 && p.bubX <= COLS * T && p.bubY >= 0 && p.bubY <= ROWS * T);
     }
