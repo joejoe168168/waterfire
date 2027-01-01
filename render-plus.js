@@ -305,6 +305,8 @@ Settings.define('quality', 'auto');   // 'auto' | 'high' | 'low'
   }
   // Inside Render.frame the masonry is already part of the scene; other callers get it on its own.
   Render.tiles = function (level) { if (sceneOf !== level) ctx.drawImage(readTerrain(level), 0, 0, W, H); };
+  // The same picture once more, for a season that moves something between backdrop and stone.
+  Render.stoneAgain = function (level) { ctx.drawImage(readTerrain(level), 0, 0, W, H); };
 
   /* Everything that stands still, flattened: backdrop, masonry, pool depths and room shade.
      Each frame then starts with a single opaque blit. Heroes, crystals and devices are drawn

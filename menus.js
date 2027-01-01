@@ -214,7 +214,7 @@ const Coach = {
       const swap = pad ? 'a shoulder button' : isTouch() ? '⇄' : kbd('ShiftLeft');
       const at0 = { hops: f.hops + w.hops, eggs: level.cracks.length };
       const seen = (key, test) => () => this[key] = this[key] || test();
-      this.dashed = this.glided = this.bounced = false;
+      this.dashed = this.glided = this.bounced = this.hung = false;
       const room = {
         1: [
           ['fire', `The water is too wide to jump. Jay can dash: jump, then press ${jump('fire')} again in the air!`, seen('dashed', () => f.dashT > 0)],
@@ -233,6 +233,28 @@ const Coach = {
           [null, 'Walk into the egg to start it rolling.', () => level.rolls[0].going],
           ['fire', `Cracked stone! Jay breaks it with a dash: jump, then ${jump('fire')} again in the air.`, () => level.cracks[0].on],
           ['water', `Glide over the lava: jump, then hold ${jump('water')} in the air. Jac’s lever makes the bridge.`, () => level.levers[0].state]
+        ],
+        4: [
+          ['fire', 'Jump to the vine and hold on. Keep one direction pressed: the swing grows by itself.', seen('hung', () => !!f.ride || f.x > 20 * T)],
+          ['fire', `Let go on the way up with ${jump('fire')}. Jac can swim, Jay cannot!`, () => f.x > 20 * T && f.onGround],
+          [null, 'Jac’s button under water opens the gate. Jay’s dash breaks the stone, then it stays open.', () => level.cracks[0].on]
+        ],
+        6: [
+          [null, 'Go down to the right. Pip stops at the edge, right on the button!', () => level.cracks[0].on],
+          ['water', 'Jac waters the little plant in the den. It opens the way for good.', () => level.plants[0].on]
+        ],
+        7: [
+          ['water', 'Lead Pip to the pepper, then walk on: his fire goes the way he walks.', () => level.thorns.slice(0, 3).some(c => c.state)],
+          ['fire', 'Jay’s buttons up here make the bridges below. Hold them for Jac!', () => level.braziers[0].on]
+        ],
+        11: [
+          [null, 'Push the crate onto the mushroom.', () => level.boxes.some(b => b.vy < -300)],
+          [null, 'Jac’s button in the pond shuts the hatch. Wait until the crate is above it!', () => level.boxes.some(b => b.y < 12 * T && b.vy === 0)]
+        ],
+        12: [[null, 'Jac can wade through the pool. Jay and Pip need a bridge: its button is upstairs.', () => w.x > 25 * T], ['fire', 'Lead Pip to the blue dew drop and hold on to him.', () => f.ride || level.thorns.some(c => c.state)]],
+        15: [
+          [null, 'Grumble digs after whoever runs. When the ground shakes, jump over a cracked stone!', () => level.moles[0].state === 'dizzy'],
+          [null, solo ? `He is dizzy! Both heroes on one spot beside him, swap with ${swap}, and steam hop onto his hat.` : 'He is dizzy! Steam hop together onto his hat.', () => level.moles[0].hats < 3]
         ],
         8: [
           [null, 'Pip follows whoever is nearer. Lead Pip to the blue dew drop, and stay close.', () => level.pips[0].balloon > 0 || level.pips[0].hero],

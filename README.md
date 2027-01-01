@@ -12,7 +12,7 @@ installed and played offline.
 |---|---|
 | **Seasons 1–3** | 60 levels each, co-op or solo |
 | **Season 4: The Storm Crown** | 20 levels where the elements act on the room: burn thorns, grow leaf lifts, light braziers, melt ice, cool lava, boil kettles, carry lightning |
-| **Season 5: The Last Dragon** | In development: the first 5 of 60 rooms. Jay dashes, Jac glides, both leap on steam, fallen heroes come back in a bubble, and Pip the baby dragon helps |
+| **Season 5: The Last Dragon** | In development: Realm I, 15 of 60 rooms, with the first boss. Jay dashes, Jac glides, both leap on steam, fallen heroes come back in a bubble, and Pip the baby dragon helps |
 | **Rising Tide** (arcade) | Endless climb above a tide that turns from lava to water to goo |
 | **Crystal Rush** (arcade) | 90-second gem frenzy; take turns to build the chain |
 | **Splash Clash** (arcade) | Turf war, two players or against the computer |
@@ -57,7 +57,7 @@ Rooms with `powers: true` give the heroes new moves, all on the jump button:
 - **Steam hop**: one hero stands still, the other jumps from the same spot and flies twice as high.
 - **Bubble rescue**: a fallen hero floats back to the partner. Touch the bubble to go on; the fall still counts. If both are down, the room restarts.
 
-Realm I adds mushrooms, swinging vines, Pip (follows, presses buttons, breathes fire after a pepper, floats after a dew drop), cracked stone, rolling eggs and boulders, and one hidden golden egg per room. Progress is in `Save.data.s5`.
+Realm I adds mushrooms, swinging vines, Pip (follows, presses buttons, breathes fire after a pepper, floats after a dew drop), cracked stone, rolling eggs and boulders, Grumble the mole (`mole`: warns, charges, gets dizzy on cracked stone, loses a hat to a steam hop), and one hidden golden egg per room. Progress is in `Save.data.s5`.
 
 | File | What it holds |
 |---|---|
@@ -69,7 +69,9 @@ Realm I adds mushrooms, swinging vines, Pip (follows, presses buttons, breathes 
 | `season5-levels-1.js` | Rooms of Realm I. `no` fixes a room's place on the map; missing numbers are left out |
 | `season5-view.js` | Connects rules to sound, sparks, poses and the drawing functions |
 | `season5-view-2.js` | Drawing, sparks and sounds of the devices of Realms II to IV; uses `season5-scenery-art.js` |
-| `season5-scenery.js` | Placeholder drawings, one function per thing; names and arguments are listed at the top. `PipArt.draw` is used for Pip if it exists |
+| `season5-scenery-art.js` | The artwork (`S5Art`): backdrops, stone, mushrooms, vines, snacks, eggs, effects for all four realms |
+| `season5-pip-art.js`, `season5-boss-art.js` | Pip (`PipArt`) and the four bosses (`BossArt`), drawn in code |
+| `season5-scenery.js` | Turns what the rules know into the measures `S5Art` and `BossArt` want; also gates and bridges |
 
 `node qa-season5-devices.cjs` measures every device in a small room; `node device-room.cjs` takes its picture.
 

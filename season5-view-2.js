@@ -185,11 +185,11 @@ const S5Devices = (() => {
   function grownPip(level, p) {
     const G = HEARTLAND.GROWN, t = clock(), x = midX(p), air = p.flight > 0 || p.balloon > 0;
     const pose = p.hatch > 0 ? 'hatch' : p.balloon > 0 ? 'balloon' : p.flame > 0 ? 'flame' : p.breath > 0 || p.munch > 0 ? 'eat' : level.done ? 'happy' : !p.onGround ? 'fly' : p.waiting ? 'scared' : Math.abs(p.vx) > 8 ? 'walk' : 'idle';
-    const o = { x, y: p.y + p.h, s: p.breath > 0 ? 1.36 + .12 * p.breath / G.INHALE : 1.36, face: p.face < 0 ? -1 : 1, pose, t, k: p.flame > 0 ? Math.min(1, p.flame) : p.breath > 0 ? p.breath / G.INHALE : p.hatch > 0 ? 1 - p.hatch / HOLLOW.PIP.HATCH : 0, age: 3 };
+    const o = { x, y: p.y + p.h, s: p.breath > 0 ? .86 + .08 * p.breath / G.INHALE : .86, face: p.face < 0 ? -1 : 1, pose, t, k: p.flame > 0 ? Math.min(1, p.flame) : p.breath > 0 ? p.breath / G.INHALE : p.hatch > 0 ? 1 - p.hatch / HOLLOW.PIP.HATCH : 0, age: 3 };
     if (p.flame > 0) { const q = level.flameRect(p), f = kit()?.flame || S5Art.flame; if (f) { ctx.save(); f(ctx, { ...q, dir: p.face, k: Math.min(1, p.flame), t }); ctx.restore(); } }
     if (p.onGround) { ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = '#1c1026'; ctx.beginPath(); ctx.ellipse(x, p.y + p.h, 18, 3.6, 0, 0, TAU); ctx.fill(); ctx.restore(); }
     if (air || !p.onGround) for (const d of [-1, 1]) { const f = calm() ? .2 : Math.sin(t * 17) * .55; ctx.save(); ctx.translate(x - p.face * 4, p.y + 15); ctx.scale(d, 1); ctx.rotate(-.35 - f); ink(d * p.face < 0 ? '#ffb95e' : '#f0954a', () => { ctx.moveTo(4, 0); ctx.quadraticCurveTo(20, -24, 42, -15); ctx.quadraticCurveTo(34, -7, 33, 2); ctx.quadraticCurveTo(25, -3, 20, 5); ctx.quadraticCurveTo(13, 0, 4, 7); ctx.closePath(); }, 2.8); ctx.restore(); }
-    ctx.save(); try { typeof PipArt !== 'undefined' && PipArt.draw ? PipArt.draw(ctx, o) : S5Art.pip?.(ctx, o); } finally { ctx.restore(); }
+    PipArt.draw(ctx, { ...o, still: motionPreference.matches });
     const k = p.flight > 0 ? p.flight / G.FLY : p.rest > 0 ? 1 - p.rest / G.REST : 0; if (!k && !(p.rest > 0)) return; // time left in the air, or until it is ready again
     const y = p.flight > 0 ? p.y + p.h + 15 : p.y - 16; ctx.beginPath(); disc(x, y, 9); pen(INK, 7); ctx.stroke(); pen('#fff7e6', 3.4); ctx.stroke(); pen(p.flight > 0 ? '#ffb13d' : '#47c49a', 3.4); ctx.beginPath(); ctx.arc(x, y, 9, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
     if (p.rest > 0 && !(p.flight > 0)) { ctx.fillStyle = INK; ctx.fillRect(x - 3.6, y - 3.4, 2.6, 6.8); ctx.fillRect(x + 1, y - 3.4, 2.6, 6.8); }

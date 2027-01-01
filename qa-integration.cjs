@@ -36,19 +36,19 @@ const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
       assert(r.changed, 'the run must burn thorns'); assert(r.same, 'replayed thorns differ'); assert.deepEqual(r.bt, r.at);
     });
     await p.context().close(); p = await open();
-    await check('Season 5 replay repeats the egg, Pip and every move; the golden egg is saved; Next skips unbuilt rooms', async () => {
-      const r = await p.evaluate(code => {
+    await check('Season 5 replay repeats the egg, Pip, the mole and every move; golden eggs are saved; Next goes on to the next room', async () => {
+      for (const no of [5, 15]) { const r = await p.evaluate(([code, at]) => {
         const frames = []; for (const [, c, n] of code.matchAll(/([a-\x84])(\d*)/g)) for (let i = +(n || 1); i--;) frames.push(c.charCodeAt(0) - 97);
-        Game.loop = () => {}; Game.setSeason(5); Game.startLevel(4); const a = Game.level, held = {}, tale = l => JSON.stringify([l.packTale(), l.players.map(q => [q.x, q.y]), l.pips.map(q => [q.x, q.y])]); let n = 0;
+        Game.loop = () => {}; Game.setSeason(5); Game.startLevel(at); const a = Game.level, held = {}, tale = l => JSON.stringify([l.packTale(), l.players.map(q => [q.x, q.y]), l.pips.map(q => [q.x, q.y])]); let n = 0;
         for (const f of frames) {
           Input.down = {}; Input.pressed = {};
           [[Math.floor(f / 6), 'ArrowLeft', 'ArrowRight', 'ArrowUp'], [f % 6, 'KeyA', 'KeyD', 'KeyW']].forEach(([k, l, r, j]) => { if (k % 3 === 0) Input.down[l] = true; if (k % 3 === 2) Input.down[r] = true; if (k > 2) { Input.down[j] = true; if (!held[j]) Input.pressed[j] = true; } held[j] = k > 2; });
           for (let s = 0; s < 2 && !a.done; s++) { a.update(1 / 120); Input.flush(); n++; } if (a.done) break;
         }
-        const was = tale(a), next = Game.nextLevel(4); Game.levelComplete(a); Replay.play(() => {}); const b = Replay.now.lv; for (let i = 0; i < n && !b.done; i++) { b.update(1 / 120); b.at++; } const out = { done: a.done, same: tale(b) === was, next };
-        Replay.stop(); return { ...out, egg: Save.data.s5.eggs[4], rank: Save.data.s5.ranks[4], s4: Object.keys(Save.data.s4?.ranks || {}).length };
-      }, require('./qa-season5-routes.js')[5]);
-      assert.deepEqual(r, { done: true, same: true, next: 7, egg: true, rank: r.rank, s4: 0 }); assert(r.rank);
+        const was = tale(a), next = at === 4 ? Game.nextLevel(4) : 5; Game.levelComplete(a); Replay.play(() => {}); const b = Replay.now.lv; for (let i = 0; i < n && !b.done; i++) { b.update(1 / 120); b.at++; } const out = { done: a.done, same: tale(b) === was, next };
+        Replay.stop(); return { ...out, egg: Save.data.s5.eggs[at], rank: Save.data.s5.ranks[at], s4: Object.keys(Save.data.s4?.ranks || {}).length };
+      }, [require('./qa-season5-lib.cjs').routes()[no], no - 1]);
+      assert.deepEqual(r, { done: true, same: true, next: 5, egg: true, rank: r.rank, s4: 0 }); assert(r.rank); }
     });
     await p.context().close(); p = await open();
     await check('Season 5 moves work on a gamepad, on touch buttons and in solo; tips name the player\'s own key', async () => {

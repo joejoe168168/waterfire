@@ -11,11 +11,13 @@
    Player.update() asks power() first; true means the hero has already been moved this step.
    ========================================================================= */
 const POWERS = {
+  LATE: 0.05,                                                // s: a jump this long after the edge still counts, on top of the old 0.09
+  EDGE: { LIFT: 10, SLIP: 9 },                               // px a hero may miss a ledge by and still stand on it; px a head may clip a corner and slip past
   BUFFER: 0.12,                                              // s: a press this close to landing is still a jump
   DASH: { SPEED: 420, TIME: 0.16, EXIT: 205, LIP: 14, REACH: 7 },  // px/s, s, px/s afterwards, px of ledge forgiven, px ahead it breaks stone
   GLIDE: { FALL: 90, MOVE: 150, TIME: 1.0, BRAKE: 1400, WIND: 2 }, // px/s, px/s, s per airtime (only falling counts), px/s² down to MOVE, pull of gusts
   HOP: { V: 860, COOLDOWN: 0.4, NEAR: 7, STILL: 25, HOLD: 0.5 },   // px/s, s, px of overlap forgiven, px/s that still counts as standing, s the leap cannot be cut short
-  BUBBLE: { SPEED: 70, BOTH: 0.5, WAIT: 0.35, W: 44, H: 52, POP: 250, GRACE: 1.0, ROOM: 24 }, // px/s, s to restart, s before it can pop, px, px/s up on return, s safe from rocks, px beside the partner
+  BUBBLE: { SPEED: 70, LONG: 2.2, MOST: 380, BOTH: 0.5, WAIT: 0.35, W: 48, H: 48, POP: 250, GRACE: 1.0, ROOM: 24 }, // px/s, s the whole way should take at most, px/s for that, s to restart, s before it can pop, px, px/s up on return, s safe from rocks, px beside the partner
   PARK: -400                                                 // px: where a bubbled hero's body waits, off the board
 };
 
@@ -32,9 +34,9 @@ const POWERS = {
     if (!this.powers) return;
     this.hopCd = 0; this.falls = 0; this.saves = 0;
     for (const p of this.players) Object.assign(p, {
-      dashT: 0, dashDir: 1, dashOk: true, gliding: false, glideT: P.GLIDE.TIME, touch: true, hops: 0, grace: 0,
-      ride: null, rideR: 0, rideCd: 0, offX: 0, offY: 0,     // what carries the hero: a vine, balloon Pip, ...
-      bubbled: false, bubX: 0, bubY: 0, bubT: 0
+      dashT: 0, dashDir: 1, dashOk: true, grounded: false, hopAir: false, tossed: 0, gliding: false, glideT: P.GLIDE.TIME, touch: true, hops: 0, grace: 0,
+      ride: null, rideR: 0, rideCd: 0, left: null, leftT: 0, offX: 0, offY: 0,     // what carries the hero: a vine, balloon Pip, ...
+      bubbled: false, bubX: 0, bubY: 0, bubT: 0, bubV: 0
     });
   };
 
@@ -80,17 +82,24 @@ const POWERS = {
     power(level, dt, c) {
       if (this.sprung < 0) this.sprung = 0;
       if (this.grace > 0) this.grace -= dt;
+      if (this.tossed > 0) this.tossed -= dt;
       if (this.rideCd > 0) this.rideCd -= dt;
+      if (this.leftT > 0) this.leftT -= dt;
       const dir = (c.r ? 1 : 0) - (c.l ? 1 : 0), far = this.far();
       if (this.ride) { this.onGround = false; this.standing = null; this.coyote = 0; this.jumpBuf = 0; this.idle = 0; level[this.ride.carry](this, dt, c, dir, far); return true; }
       if (this.gravDir < 0) return false;
       const mate = level.mate(this), touch = !mate.dead && overlap(grow(this, P.HOP.NEAR), mate);
+      // Walking off an edge: a moment longer for the jump, or a late press would already be a dash.
+      if (!this.onGround && this.grounded && this.vy >= 0) this.coyote += P.LATE;
+      this.grounded = this.onGround;
+      if (this.onGround) this.hopAir = false;
       if (this.onGround || (touch && !this.touch)) this.refresh();
       this.touch = touch;
       const jumps = this.onGround || this.coyote - dt > 0;
       if (!far && jumps && (c.jp || this.jumpBuf - dt > 0) && touch && level.hopCd <= 0 && mate.onGround && Math.abs(mate.vx) < P.HOP.STILL && Math.abs(mate.y + mate.h - this.y - this.h) < T / 2) {
         c.jp = false; this.steamHop(level);
-      } else if (!far && c.jp && !jumps && !level.landsSoon(this)) { c.jp = false; this.airPower(level, dir); }
+      } else if (!far && c.jp && !jumps && !(this.tossed > 0) && !level.landsSoon(this)) { // right after a bounce a press only means: higher!
+        c.jp = false; this.airPower(level, dir); }
       if (this.dashT > 0) { this.dashStep(level, dt); return true; }
       if (this.gliding && (!c.j || this.glideT <= 0 || this.onGround)) { this.gliding = false; level.cue(this.glideT <= 0 ? 'glideOut' : 'glideEnd', this.x + this.w / 2, this.y + this.h / 2, this); }
       if (this.gliding) { this.glideStep(level, dt, dir); return true; }
@@ -98,7 +107,7 @@ const POWERS = {
     },
     steamHop(level) {
       this.vy = -P.HOP.V; this.sprung = P.HOP.HOLD; this.onGround = false; this.standing = null; this.coyote = 0; this.jumpBuf = 0;
-      this.stretch = 1; this.hops++; level.hopCd = P.HOP.COOLDOWN; level.mate(this).squash = 1;
+      this.stretch = 1; this.hops++; this.hopAir = true; this.grounded = false; level.hopCd = P.HOP.COOLDOWN; level.mate(this).squash = 1;
       level.cue('hop', this.x + this.w / 2, this.y + this.h, this);
     },
     airPower(level, dir) {
@@ -150,7 +159,7 @@ const POWERS = {
       if (dash > 0 && !(this.dashT > 0) && this.dashOk) { this.dashOk = false; level.cue('dash', cx, cy, this); }
       if (dash > 0) { this.dashT = Math.min(dash, P.DASH.TIME); this.dashDir = dir < 0 ? -1 : 1; } else this.dashT = 0;
       if (!!glide !== this.gliding) { this.gliding = !!glide; level.cue(glide ? 'glide' : 'glideEnd', cx, cy, this); }
-      if (hops > this.hops) { this.hops = hops; level.mate(this).squash = 1; level.cue('hop', cx, this.y + this.h, this); }
+      if (hops > this.hops) { this.hops = hops; this.hopAir = true; level.mate(this).squash = 1; level.cue('hop', cx, this.y + this.h, this); }
       const s = level.rides?.[ride];
       if (this.ride && this.ride !== s) { if (this.ride.hero === this) this.ride.hero = null; this.ride = null; }
       if (s && (!s.hero || s.hero === this)) {
@@ -160,6 +169,20 @@ const POWERS = {
       }
     }
   });
+
+  /* ---- kind edges: in the air, a ledge missed by a few pixels is caught, a corner over the head is slipped past ---- */
+  const travel = Player.prototype.travel;
+  Player.prototype.travel = function (level, dt) {
+    if (level.powers && !this.onGround && !this.ride && this.gravDir > 0 && !this.far()) {
+      const dx = this.vx && this.vx * dt + Math.sign(this.vx) * .6, dy = this.vy * dt - (this.vy < 0 ? .6 : 0); // roomAt forgives half a pixel, moving does not
+      if (dy < 0 && !level.roomAt(this, this.x, this.y + dy)) {
+        for (let k = 1; k <= P.EDGE.SLIP; k++) { const n = [k, -k].find(n => n * this.vx >= 0 && level.roomAt(this, this.x + n, this.y) && level.roomAt(this, this.x + n, this.y + dy)); if (n) { this.x += n + Math.sign(n) * .5; break; } }
+      } else if (dx && this.vy > -120 && !level.roomAt(this, this.x + dx, this.y)) {
+        for (let k = 1; k <= P.EDGE.LIFT; k++) if (level.roomAt(this, this.x + dx, this.y - k)) { if (level.roomAt(this, this.x, this.y - k)) { this.y -= k + .5; this.vy = Math.max(0, this.vy); } break; }
+      }
+    }
+    travel.call(this, level, dt);
+  };
 
   /* ---- bubble rescue ---- */
   const kill = Level.prototype.kill;
@@ -173,7 +196,7 @@ const POWERS = {
       const mate = this.mate(p);
       if (p.ride) { if (p.ride.hero === p) p.ride.hero = null; p.ride = null; }
       this.falls++;
-      Object.assign(p, { dead: true, bubbled: true, bubT: 0, bubX: clamp(p.x + p.w / 2, T, W - T), bubY: clamp(p.y + p.h / 2, T, H - T), dashT: 0, gliding: false, vx: 0, vy: 0, onGround: false, standing: null, cannon: null, x: P.PARK, y: P.PARK });
+      Object.assign(p, { dead: true, bubbled: true, bubT: 0, bubV: 0, bubX: clamp(p.x + p.w / 2, T, W - T), bubY: clamp(p.y + p.h / 2, T, H - T), dashT: 0, gliding: false, vx: 0, vy: 0, onGround: false, standing: null, cannon: null, x: P.PARK, y: P.PARK });
       this.dying = mate.dead ? P.BUBBLE.BOTH : 0;
       this.cue(mate.dead ? 'bothDown' : 'bubble', p.bubX, p.bubY, p);
       // Solo: the hero still standing takes over.
@@ -201,7 +224,7 @@ const POWERS = {
         if (!p.bubbled) continue;
         const mate = this.mate(p); if (mate.dead) continue;
         p.bubT += dt;
-        const dx = mate.x + mate.w / 2 - p.bubX, dy = mate.y + mate.h / 2 - p.bubY, d = Math.hypot(dx, dy), step = Math.min(d, B.SPEED * dt);
+        const dx = mate.x + mate.w / 2 - p.bubX, dy = mate.y + mate.h / 2 - p.bubY, d = Math.hypot(dx, dy), step = Math.min(d, (p.bubV = Math.max(p.bubV, B.SPEED, Math.min(B.MOST, d / B.LONG))) * dt); // far away it hurries
         if (d > 1) { p.bubX += dx / d * step; p.bubY += dy / d * step; }
         if (guest() || p.bubT < B.WAIT || !overlap(mate, { x: p.bubX - B.W / 2, y: p.bubY - B.H / 2, w: B.W, h: B.H })) continue;
         const at = this.rescueSpot(p, mate); if (at) this.rescue(p, at);

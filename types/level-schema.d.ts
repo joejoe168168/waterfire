@@ -75,7 +75,9 @@ export type EntityType =
   | 'shift'
   | 'pour'
   | 'heart'
-  | 'sneeze';
+  | 'sneeze'
+  | 'mole';
+
 
 export type EntityDef =
   | { t: 'plat'; x: number; y: number; w?: number; h?: number; to?: TilePoint; id?: TriggerExpr; auto?: boolean; speed?: number; pause?: number }
@@ -104,7 +106,7 @@ export type EntityDef =
   | { t: 'bramble'; x: number; y: number; w?: number; h?: number; seed?: TilePoint | TilePoint[] }
   /** Pot whose leaf (w tiles wide) rises h tiles when watered; `id` also powers other things while grown. */
   | { t: 'plant'; x: number; y: number; w?: number; h?: number; id?: string; grown?: boolean; speed?: number }
-  | { t: 'brazier'; x: number; y: number; id: string; lit?: boolean }
+  | { t: 'brazier'; x: number; y: number; id: string; lit?: boolean; keep?: boolean }
   /** `back`: seconds until a melted block freezes again. */
   | { t: 'iceblock'; x: number; y: number; w?: number; h?: number; id?: string; back?: number }
   | { t: 'basin'; x: number; y: number; w: number; h: number; id: TriggerExpr; flip?: boolean }
@@ -120,8 +122,8 @@ export type EntityDef =
   | { t: 'jelly'; x: number; y: number; w?: number }
   /** Hangs len tiles down from the top edge of its tile. */
   | { t: 'vine'; x: number; y: number; len: number }
-  /** The baby dragon. `egg`: hatches at a touch, or when a rolling egg in the room reaches its end. */
-  | { t: 'pip'; x: number; y: number; egg?: boolean; grown?: boolean }
+  /** The baby dragon. `egg`: hatches at a touch, or when a rolling egg in the room reaches its end. `hide`: waits behind cracked stone. */
+  | { t: 'pip'; x: number; y: number; egg?: boolean; hide?: boolean; grown?: boolean }
   /** `back`: seconds until a new one grows (6). */
   | { t: 'snack'; x: number; y: number; kind: 'fire' | 'dew'; back?: number }
   /** With an id it is also a switch that stays on once broken. */
@@ -131,6 +133,8 @@ export type EntityDef =
   /** Rolls along path (points may be fractional; y is the tile it rolls in). `start` waits for a switch;
       `id` turns on when it arrives. An egg waits at closed gates, a boulder breaks cracked stone and hurts. */
   | { t: 'roll'; path: TilePoint[]; speed?: number; kind?: 'egg' | 'boulder'; id?: string; start?: TriggerExpr }
+  /** Grumble the mole. x,y: the left of his two columns and the row he stands in. Powers the id `mole` after his third hat. */
+  | { t: 'mole'; x: number; y: number }
   /* Season 5, Realm II. */
   /** Box of wind, top left x, y. Calm for `off` s (the last 0.6 s warn), then wind for `on` s; off: 0 blows always. force 2: nobody walks against it. */
   | { t: 'gust'; x: number; y: number; w: number; h: number; dir?: 'left' | 'right' | 'up'; on?: number; off?: number; phase?: number; force?: 1 | 2; when?: TriggerExpr }

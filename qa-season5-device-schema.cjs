@@ -21,7 +21,7 @@ const SCHEMAS = {
   beat:    { req: ['t', 'x', 'y', 'w', 'phase'], opt: ['h', 'bpm', 'beats'], role: 'none' },
   shift:   { req: ['t', 'blocks'], opt: ['id', 'when', 'every'], role: 'cons' },
   pour:    { req: ['t', 'x', 'y', 'h'], opt: ['when'], role: 'none' },
-  pip:     { req: ['t', 'x', 'y'], opt: ['egg', 'grown'], role: 'none' },
+  pip:     { req: ['t', 'x', 'y'], opt: ['egg', 'hide', 'grown'], role: 'none' },
   heart:   { req: ['t', 'x', 'y', 'id'], opt: [], role: 'prod' },
   sneeze:  { req: ['t'], opt: ['from', 'speed', 'start', 'end'], role: 'none' }
 };

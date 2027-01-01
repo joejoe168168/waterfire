@@ -142,11 +142,20 @@ async function run() {
     await guest.waitForTimeout(800); assert(await guest.evaluate(() => Game.level.cracks[0].on), 'the stone stays broken');
 
     // balloon Pip carries the guest up on both phones until a jump lets go
-    await open(8); await put('water', 18, 17); await put('fire', 14.6, 17); await host.evaluate(() => { const p = Game.level.pips[0]; p.x = 13.4 * T; });
+    await open(8); await put('water', 18, 17); await put('fire', 14.6, 17); await host.evaluate(() => { const l = Game.level, p = l.pips[0]; if (p.hero) p.hero.letGo(0, 0); Object.assign(p, { x: 13.4 * T, y: 17 * T - p.h, vx: 0, vy: 0, balloon: 0, flutter: false, leap: 0, waiting: false }); l.snacks.forEach(s => { s.left = 0; }); });
     await Promise.all(both.map(p => p.waitForFunction(() => Game.level.fire.ride === Game.level.pips[0] && Game.level.fire.y < 12 * T))); await same('fire', 45); await shot(guest, 's5-balloon');
     await guest.keyboard.press('ArrowUp'); await Promise.all(both.map(p => p.waitForFunction(() => !Game.level.fire.ride && !Game.level.pips[0].hero))); await host.waitForFunction(() => Game.level.fire.onGround); await same('fire');
     const pip = await Promise.all(both.map(p => p.evaluate(() => [Game.level.pips[0].x, Game.level.pips[0].y]))); assert(Math.hypot(pip[0][0] - pip[1][0], pip[0][1] - pip[1][1]) < 80, 'Pip is in the same place');
-    console.log('PASS Season 5 on two phones: glide, steam hop, dash, bubble rescue, both down, cracked stone, balloon Pip');
+
+    // Grumble: one mood on both phones; the guest takes a hat off, and the host's word opens the way home
+    await open(15); const mood = s => Promise.all(both.map(p => p.waitForFunction(s => Game.level.moles[0].state === s, s)));
+    await put('water', 3, 17); await put('fire', 15, 17); await mood('dig'); await mood('rumble'); await put('fire', 8, 17); await shot(guest, 's5-mole');
+    await host.evaluate(() => { const m = Game.level.moles[0]; Object.assign(m, { state: 'charge', t: 0, x: 14.5 * T, y: 17 * T - m.h, face: -1, vx: 0, vy: 0 }); HOLLOW.MOLE.DIZZY = [30, 30, 30]; }); await mood('dizzy');
+    await Promise.all(both.map(p => p.waitForFunction(() => Game.level.cracks[1].on))); await put('water', 15.9, 17); await put('fire', 16, 17); await guest.waitForTimeout(250);
+    await guest.keyboard.down('ArrowUp'); await guest.waitForFunction(() => Game.level.fire.hopAir); await guest.keyboard.down('ArrowLeft'); await guest.waitForFunction(() => Game.level.fire.x < 14.3 * T); await guest.keyboard.up('ArrowLeft'); await guest.keyboard.up('ArrowUp');
+    await Promise.all(both.map(p => p.waitForFunction(() => Game.level.moles[0].hats === 2))); for (const p of both) assert.equal(await p.evaluate(() => Game.level.deaths), 0);
+    await host.evaluate(() => Object.assign(Game.level.moles[0], { state: 'giggle', t: .3, hats: 0 })); await mood('friend'); await Promise.all(both.map(p => p.waitForFunction(() => Game.level.barriers.every(b => !b.active) && Game.level.bridges[0].active))); await shot(guest, 's5-party');
+    console.log('PASS Season 5 on two phones: glide, steam hop, dash, bubble rescue, both down, cracked stone, balloon Pip, Grumble');
     await Promise.all(both.map(p => p.context().close()));
   }
   try {

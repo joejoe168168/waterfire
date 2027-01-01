@@ -3,10 +3,10 @@
 //   node qa-season5.cjs 5          the same, but only room 5 among the rooms
 //   node qa-season5.cjs --solo     search much further for what one hero can reach alone (slow: minutes)
 //   --rules --rooms --random --old run only those parts, e.g. side by side
-// Routes in qa-season5-routes.js are recorded inputs: run-length letters, one per 1/60 s for both heroes.
+// Routes in qa-season5-routes.js (-2, -3, -4 for the later realms) are recorded inputs: run-length letters, one per 1/60 s for both heroes.
 'use strict';
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const Q = require('./qa-season5-lib.cjs'), ROUTES = require('./qa-season5-routes.js');
+const Q = require('./qa-season5-lib.cjs'), ROUTES = Q.routes();
 const { T, COLS, ROWS, SEASON5_LEVELS: LEVELS, Game, POWERS: P, HOLLOW: K, overlap } = Q;
 // The four independent parts, for running side by side: --rules --rooms --random --old
 const PARTS = ['rules', 'rooms', 'random', 'old'], picked = PARTS.filter(p => process.argv.includes('--' + p)), part = p => !picked.length || picked.includes(p);
@@ -23,8 +23,8 @@ const run = (lv, seconds, a) => { for (let i = 0; i < Math.round(seconds * 60); 
 const until = (lv, test, a, most = 600) => { for (let i = 0; i < most; i++) { if (test()) return i / 60; Q.tick(lv, a); } throw Error('never happened: ' + test); };
 const place = (p, x, feet = 19) => { p.x = x * T - p.w / 2; p.y = feet * T - p.h; p.vx = p.vy = 0; p.onGround = false; };
 const R = { dir: 1 }, RJ = { dir: 1, jump: true }, J = { jump: true };
-let rules = 0;
-const rule = (name, fn) => { if (part('rules')) try { fn(); rules++; } catch (e) { e.message = 'Rule "' + name + '": ' + e.message; throw e; } };
+let rules = 0, broken = 0;
+const rule = (name, fn) => { if (part('rules')) try { fn(); rules++; } catch (e) { broken++; console.error(`FAIL rule "${name}": ${e.message.split('\n').slice(0, 4).join(' ')} ${(e.stack.match(/qa-season5\.cjs:\d+:\d+/) || [''])[0]}`); } };
 // A running jump to the right, the power pressed in the air and held; where does the hero touch down?
 function flight(kind, second, edits) {
   const lv = room([], edits), p = lv[kind]; place(lv[kind === 'fire' ? 'water' : 'fire'], 30); place(p, 5); run(lv, .3, { [kind]: R }); const from = p.x;
@@ -58,6 +58,13 @@ rule('a press just before landing is still a jump', () => {
     const lv = room(), p = lv[kind]; place(lv.mate(p), 25); place(p, 8, 15); until(lv, () => p.y + p.h > 19 * T - 40); Q.tick(lv, { [kind]: J }); assert(!p.dashT && !p.gliding, kind + ' kept the power'); run(lv, .12, { [kind]: J }); assert(p.vy < -300, kind + ' jumped');
   }
 });
+rule('a jump pressed just after the edge is a jump, a little later it is the power', () => {
+  for (const [late, jumps] of [[.1, true], [.25, false]]) { const lv = room([], [[5, 12, '#', 5]]), p = lv.fire; place(lv.water, 25); place(p, 8, 12); run(lv, .1); until(lv, () => !p.onGround, { fire: R }); run(lv, late, { fire: R }); Q.tick(lv, { fire: RJ }); assert.equal(p.dashT === 0 && p.vy < -400, jumps, late + ' s after the edge'); }
+});
+rule('a ledge missed by a few pixels still holds the hero, and a head slips past a corner', () => {
+  for (const [low, holds] of [[7, true], [16, false]]) { const lv = room([], [[12, 12, '#', 4]]), p = lv.fire; place(lv.water, 25); place(p, 11.6, 12); p.y += low; p.vy = 60; p.vx = 200; run(lv, .15, { fire: R }); assert.equal(p.onGround && p.y + p.h <= 12 * T + 1, holds, low + ' px too low'); }
+  const lv = room([], [[12, 10, '#', 4]]), p = lv.water; place(lv.fire, 25); place(p, 12, 13); p.x = 12 * T - p.w + 6; p.vy = -560; run(lv, .2, { water: J }); assert(p.y < 10 * T, 'slipped past the corner');
+});
 rule('steam hop: from a standing partner, in either role, not while the partner runs, with a pause between', () => {
   for (const kind of ['fire', 'water']) {
     const lv = room(), p = lv[kind], m = lv.mate(p); place(m, 10); place(p, 10.3); run(lv, .1); const from = p.y; Q.tick(lv, { [kind]: J }); near(-p.vy, P.HOP.V, 30, 'speed'); assert.equal(p.hops, 1);
@@ -70,9 +77,10 @@ rule('solo: the hero left standing is a launch pad', () => {
   const lv = room(); Game.solo = true; Game.active = 'fire'; place(lv.water, 10); place(lv.fire, 10.3); run(lv, .1); Q.tick(lv, { fire: J }); assert.equal(lv.fire.hops, 1); Game.solo = false;
 });
 rule('bubble: a fallen hero floats to the partner, comes back at a touch, and the fall still counts', () => {
-  const lv = room([], [[8, 19, '~', 4]]); place(lv.water, 16); place(lv.fire, 10, 18); until(lv, () => lv.fire.bubbled); assert.equal(lv.deaths, 1); assert.equal(lv.dying, 0, 'play goes on');
+  const lv = room([], [[8, 19, '~', 4]]); place(lv.water, 14.5); place(lv.fire, 10, 18); until(lv, () => lv.fire.bubbled); assert.equal(lv.deaths, 1); assert.equal(lv.dying, 0, 'play goes on');
   const x = lv.fire.bubX; run(lv, 1); near(lv.fire.bubX - x, P.BUBBLE.SPEED, 4, 'drift'); until(lv, () => !lv.fire.dead); assert(lv.fire.x > 11 * T, 'set down on dry land'); run(lv, 1); assert(!lv.fire.dead && lv.fire.onGround); assert.equal(lv.saves, 1); assert.equal(Game.restarts || 0, 0);
 });
+rule('bubble: far away it hurries, so nobody waits long', () => { const lv = room(); place(lv.water, 29); place(lv.fire, 3); run(lv, .1); lv.kill(lv.fire, 'goo'); const s = until(lv, () => !lv.fire.dead); assert(s < 3.2 && s > 1, 'back after ' + s); });
 rule('bubble: never set down over a deadly pool; both down starts the room again', () => {
   let lv = room([], [[8, 19, '~', 9]]); place(lv.water, 12.5); lv.kill(lv.fire, 'water'); Object.assign(lv.fire, { bubX: 12.5 * T, bubY: 18 * T }); run(lv, 1); assert(lv.fire.bubbled, 'waits while Jac stands in the water'); place(lv.water, 20); until(lv, () => !lv.fire.bubbled, {}, 1200); run(lv, .5); assert(!lv.fire.dead);
   const before = Game.restarts || 0; lv = room(); lv.kill(lv.fire, 'goo'); run(lv, .2); lv.kill(lv.water, 'goo'); assert.equal(lv.deaths, 2); near(lv.dying, P.BUBBLE.BOTH, .01); run(lv, .6); assert.equal(Game.restarts, before + 1);
@@ -85,6 +93,8 @@ rule('mushroom: bounces grow to the top speed, work from the rim, and refill the
   assert(tops[0] >= K.JELLY.MIN - 15 && tops.every((v, i) => !i || v >= tops[i - 1] - 15), tops.join()); near(Math.max(...tops), K.JELLY.MAX, 15, 'top speed');
   place(p, 10 - .3, 15); until(lv, () => p.vy < -600); const b = room([{ t: 'jelly', x: 10, y: 18 }, { t: 'box', x: 10, y: 14 }]); until(b, () => b.boxes[0].vy < -500);
 });
+rule('mushroom: a jump pressed right at the bounce keeps the bounce and is no dash', () => { const lv = room([{ t: 'jelly', x: 10, y: 18 }]), p = lv.fire; place(lv.water, 25); place(p, 11, 15); until(lv, () => p.vy < -600, {}); Q.tick(lv, { fire: RJ }); assert(!p.dashT && p.vy < -550); run(lv, .2, { fire: RJ }); Q.tick(lv, { fire: R }); Q.tick(lv, { fire: RJ }); assert(p.dashT > 0, 'a moment later it is a dash again'); });
+rule('vine: one direction held down builds up a good swing', () => { const lv = room([{ t: 'vine', x: 12, y: 3, len: 7 }]), p = lv.fire, v = lv.swings[0]; place(lv.water, 25); place(p, 12.5, 10); let most = 0; for (let i = 0; i < 420; i++) { Q.tick(lv, { fire: R }); most = Math.max(most, v.a); } assert(most > .5, 'swing ' + most); });
 rule('vine: grabbed by touch, pumped by left and right, a jump lets go and flies on', () => {
   const lv = room([{ t: 'vine', x: 12, y: 3, len: 7 }]), p = lv.fire, v = lv.swings[0]; place(lv.water, 25); place(p, 12.5, 10); Q.tick(lv, {}); assert.equal(p.ride, v);
   let most = 0; for (let i = 0; i < 480; i++) { Q.tick(lv, { fire: { dir: v.v >= 0 ? 1 : -1 } }); most = Math.max(most, Math.abs(v.a)); assert(!p.dead && p.ride === v); } assert(most > .8 && most <= K.VINE.MAX + .001, 'swing ' + most);
@@ -99,6 +109,30 @@ rule('Pip weighs down a button, and a pool only sends it back', () => {
   const lv = room([{ t: 'pip', x: 6, y: 18 }, { t: 'button', x: 9, y: 18, id: 'P' }]), p = lv.pips[0]; place(lv.fire, 10.3); place(lv.water, 10.4); run(lv, 2); assert(lv.trigger('P'), 'pressed by Pip at ' + p.x / T);
   const g = room([{ t: 'pip', x: 6, y: 18 }], [[10, 19, 'L', 4]]), q = g.pips[0]; run(g, .6); q.x = 11 * T; q.y = 18 * T; q.vy = 100; q.onGround = false; run(g, .5); assert(q.x < 9 * T, 'popped back to ' + q.x / T); assert.equal(g.deaths, 0);
 });
+rule('Pip stays on a button at the edge, however far below his friends are', () => { const lv = room([{ t: 'pip', x: 11, y: 9 }, { t: 'button', x: 12, y: 9, id: 'P' }], [[8, 10, '#', 5]]), p = lv.pips[0]; place(lv.fire, 20); place(lv.water, 21); run(lv, 12); assert(lv.trigger('P') && p.y < 10 * T); });
+rule('Pip goes along with the friend who moves, and leaves the one who stands about', () => { const lv = room([{ t: 'pip', x: 6, y: 18 }]), p = lv.pips[0]; place(lv.fire, 6); place(lv.water, 9); run(lv, 3); assert.equal(p.target, lv.fire); until(lv, () => lv.water.x > 20 * T, { water: R }); run(lv, 1, { water: R }); assert.equal(p.target, lv.water); });
+rule('hidden Pip: giggles, comes out when the stone beside him breaks, and follows from then on', () => { const lv = room([{ t: 'pip', x: 6, y: 18, hide: true }, { t: 'crack', x: 8, y: 15, h: 4 }]), p = lv.pips[0], heard = []; lv.cue = n => heard.push(n); place(lv.fire, 14); place(lv.water, 25); const x = p.x; run(lv, 8); assert(p.hide && p.x === x && heard.includes('giggle')); lv.smash(lv.cracks[0]); run(lv, 5); assert(!p.hide && heard.includes('found') && p.x > 9 * T, 'Pip at ' + p.x / T); });
+rule('balloon Pip and thorns: Jay above burns through, Jac only bumps into them', () => {
+  for (const kind of ['fire', 'water']) { const lv = room([{ t: 'pip', x: 8, y: 18 }, { t: 'bramble', x: 7, y: 11, w: 4, h: 1 }], [[1, 11, '#', 6], [11, 11, '#', 20]]), p = lv.pips[0], h = lv[kind]; place(lv.mate(h), 25); place(h, 9); Object.assign(p, { balloon: 6, column: 9 * T, x: 9 * T - p.w / 2, y: 18.4 * T - p.h }); run(lv, 5); assert.equal(h.y < 10 * T, kind === 'fire', kind + ' at ' + h.y / T); }
+});
+
+/* ---- Grumble ---- */
+const burrow = (more = []) => { const lv = room([{ t: 'mole', x: 18, y: 18 }, { t: 'crack', x: 10, y: 17, h: 2, id: 'K' }, { t: 'barrier', x: 28, y: 15, h: 4, id: 'mole', flip: true }, ...more]), heard = []; lv.cue = (n, x, y, o) => heard.push(n === 'mole' ? o.state : n); return { lv, m: lv.moles[0], heard }; };
+rule('Grumble sleeps until somebody comes near, and always warns before he strikes', () => {
+  const { lv, m, heard } = burrow(); place(lv.water, 3); place(lv.fire, 5); run(lv, 3); assert.equal(m.state, 'sleep'); place(lv.fire, 14); until(lv, () => m.state === 'dig'); until(lv, () => m.state === 'rumble', { fire: R });
+  const warn = until(lv, () => m.state === 'pop', { fire: R }); assert(warn > .6, 'rumbles for ' + warn); const huff = until(lv, () => m.state === 'charge'); assert(huff > .5, 'huffs for ' + huff); assert.deepEqual(heard.filter(n => K.MOLE && ['wake', 'dig', 'rumble', 'pop', 'charge'].includes(n)), ['wake', 'dig', 'rumble', 'pop', 'charge']); assert(!lv.deaths, 'running away was enough');
+});
+rule('Grumble: a cracked stone makes him dizzy, only a steam hop takes a hat, three hats make a friend', () => {
+  const { lv, m } = burrow(), f = lv.fire, w = lv.water;
+  const stun = () => { place(w, 4); place(f, 7); Object.assign(m, { state: 'charge', t: 0, x: 13 * T, y: 19 * T - m.h, face: -1, vx: 0, vy: 0 }); until(lv, () => m.state === 'dizzy'); };
+  stun(); assert(lv.cracks[0].on, 'the stone is gone'); place(f, 1 + m.x / T, 15); until(lv, () => f.vy < -500); assert.equal(m.hats, 3, 'a plain jump only bounces');
+  for (let hats = 2; hats >= 0; hats--) {
+    if (hats < 2) { lv.mend(lv.cracks[0]); stun(); } assert(lv.solid(28, 16) || lv.barriers[0].active, 'the gate is shut'); const side = m.x / T + 2.6; place(w, side); place(f, side + .1); run(lv, .1); Q.tick(lv, { fire: J }); assert(f.hopAir); for (let i = 0; i < 180 && m.hats > hats; i++) { const dx = m.x + 36 - f.x - 13; Q.tick(lv, { fire: { dir: f.y + f.h < m.y && Math.abs(dx) > 6 ? Math.sign(dx) : 0, jump: true } }); } assert.equal(m.hats, hats); assert(!lv.deaths);
+  }
+  until(lv, () => m.state === 'friend'); run(lv, .1); assert(lv.trigger('mole') && !lv.barriers[0].active, 'the gate opens'); place(w, 4); place(f, 1 + m.x / T, 12); until(lv, () => f.vy < -600); let top = -f.vy; until(lv, () => f.vy > 0); until(lv, () => f.vy < -600); assert(-f.vy > top, 'a good trampoline'); run(lv, 6); assert.equal(m.state, 'friend');
+});
+rule('Grumble: broken stones grow back while he is cross, but never into somebody', () => { const { lv, m } = burrow(), c = lv.cracks[0]; place(lv.water, 3); place(lv.fire, 5); lv.smash(c); place(lv.water, 10.5); run(lv, K.MOLE.REGROW + 2); assert(c.on, 'not onto Jac'); place(lv.water, 3); run(lv, 1); assert(!c.on && lv.solid(10, 18)); m.state = 'friend'; lv.smash(c); run(lv, K.MOLE.REGROW + 2); assert(c.on, 'friends leave the way open'); });
+rule('Grumble alone with one player: he only hunts the hero being played', () => { const { lv, m } = burrow(); Game.solo = true; Game.active = 'fire'; place(lv.water, 21); place(lv.fire, 14); until(lv, () => m.state === 'dig'); place(lv.fire, 5); run(lv, 2); assert(m.mound < 16 * T, 'digs after Jay'); Game.solo = false; });
 rule('Pip flutters down after a while when its friends are far below', () => {
   const lv = room([{ t: 'pip', x: 10, y: 9 }], [[8, 10, '#', 5]]), p = lv.pips[0]; place(lv.fire, 18); place(lv.water, 19); run(lv, 2); assert(p.y < 10 * T, 'not at once'); run(lv, 8); assert(p.y > 17 * T, 'down safely');
 });
@@ -113,6 +147,11 @@ rule('dew snack: Pip floats up with one hero for six seconds, then both come dow
 rule('cracked stone: solid, broken by a dash, a switch if it has an id', () => {
   const lv = room([{ t: 'crack', x: 12, y: 15, w: 1, h: 4, id: 'A' }]), p = lv.fire; place(lv.water, 25); place(p, 9); run(lv, 1.5, { fire: R }); assert(p.x + p.w <= 12 * T + .1 && !lv.trigger('A')); place(p, 9); run(lv, .2, { fire: R }); run(lv, .2, { fire: RJ }); Q.tick(lv, { fire: R }); run(lv, .3, { fire: RJ }); assert(lv.cracks[0].on && lv.trigger('A')); assert(p.x > 11.6 * T, 'and straight on through'); assert(!lv.solid(12, 17));
   const g = room([{ t: 'crack', x: 12, y: 15, h: 4 }]); place(g.fire, 25); place(g.water, 10); run(g, .3, { water: RJ }); Q.tick(g, { water: R }); run(g, .5, { water: RJ }); assert(!g.cracks[0].on, 'Jac cannot');
+});
+rule('a kept lamp stays lit when Jac passes; an ordinary one does not', () => { for (const keep of [true, false]) { const lv = room([{ t: 'snack', x: 28, y: 3, kind: 'fire' }, { t: 'brazier', x: 9, y: 18, id: 'A', ...(keep ? { keep } : {}) }]); place(lv.water, 20); place(lv.fire, 9.5); run(lv, .2); assert(lv.braziers[0].on); place(lv.fire, 5); place(lv.water, 7); run(lv, 1, { water: R }); assert.equal(lv.braziers[0].on, keep); } });
+rule('a crate lost in a pool or against the edge comes back to its place', () => {
+  const lv = room([{ t: 'egg', x: 28, y: 3 }, { t: 'box', x: 8, y: 18 }], [[14, 19, '~', 3]]), b = lv.boxes[0], x = b.x; lv.grid[18][0] = '.'; place(lv.fire, 25); place(lv.water, 27); run(lv, 3); assert.equal(b.x, x); b.x = 15 * T; b.y = 19 * T; run(lv, .5); assert(b.x > 10 * T, 'not at once'); run(lv, 2); assert.equal(b.x, x);
+  b.x = 1; run(lv, .5); place(lv.fire, 8.5); run(lv, 3); assert(b.x < 2 * T, 'not onto a hero'); place(lv.fire, 25); run(lv, .5); assert.equal(b.x, x);
 });
 rule('golden egg: taken by either hero, never needed', () => { const lv = room([{ t: 'egg', x: 8, y: 18 }]); place(lv.water, 8.5); run(lv, .1); assert(lv.goldenEggs[0].got); });
 rule('rolling egg: starts at a touch, waits at a shut gate without harm, goes on when it opens, then hatches Pip', () => {
@@ -147,11 +186,18 @@ rule('online, a hero\'s own powers travel with the hero', () => {
   ]) { set(a); b.fire.takePower(wire(a.fire.packPower(a)), b); assert(same(b), String(set)); }
   a.water.gliding = true; b.water.takePower(wire(a.water.packPower(a)), b); assert(b.water.gliding); for (const bad of [null, [1], Array(8).fill('x'), [0, 1, 0, 0, 99, 0, 0, 0], [0, 1, 0, 0, -5, 9, 9, 9]]) b.fire.takePower(bad, b); assert(!b.fire.ride);
 });
+rule('online, Grumble is the same on both phones, and an older message cannot bring a hat back', () => {
+  const { lv: a, m } = burrow(), { lv: b, m: n } = burrow(); const talk = s => { for (let i = 0; i < 12; i++) { b.time += .05; b.applyTale(s, b.fire); } };
+  for (const set of [{ state: 'wake', t: .5 }, { state: 'dig', mound: 9 * T }, { state: 'rumble', t: .6 }, { state: 'pop', t: .5, x: 8 * T, face: 1 }, { state: 'charge', x: 9 * T }, { state: 'dizzy', t: 4, hats: 2 }, { state: 'giggle', t: 1, hats: 1 }, { state: 'dizzy', t: 4, hats: 1 }, { state: 'giggle', t: .8, hats: 0 }, { state: 'friend', t: 0, on: true }]) {
+    Object.assign(m, set); b.time = a.time += 1; const sent = wire(a.packTale()); assert(JSON.stringify(sent).length < 260, 'bytes ' + JSON.stringify(sent).length); talk(sent); assert.deepEqual([n.state, n.hats, n.face, n.on], [m.state, m.hats, m.face, m.on], set.state); near(n.mound, m.mound, 8, 'mound'); near(n.x, m.x, 8, 'place');
+  }
+  Q.tick(b, {}); assert(b.trigger('mole'), 'the way home opens on the guest\'s phone too');
+});
 rule('online, balloon Pip in the guest\'s hands settles to where the host has it', () => {
   const a = room([{ t: 'pip', x: 6, y: 18 }]), b = room([{ t: 'pip', x: 6, y: 18 }]); for (const [l, feet] of [[a, 12], [b, 13.5]]) { const p = l.pips[0], h = l.fire; place(l.water, 25); place(h, 8, feet); Object.assign(p, { balloon: 5, column: 8 * T, x: h.x, y: h.y + 8 - p.h, hero: h }); h.ride = p; Q.tick(l, {}); }
   Game.level = b; for (let i = 0; i < 60; i++) { Q.tick(a, {}); Q.tick(b, {}); if (i % 2) b.applyTale(wire(a.packTale()), b.fire); } near(a.fire.y - b.fire.y, 0, 15, 'height difference, 54 at first'); assert.equal(b.fire.ride, b.pips[0]);
 });
-if (part('rules')) console.log(`Season 5 rules: ${rules} passed.`);
+if (part('rules')) console.log(`Season 5 rules: ${rules} passed${broken ? `, ${broken} FAILED` : ''}.`);
 
 /* ---- recorded clears ---- */
 function* inputs(code) {
@@ -228,5 +274,5 @@ if (!only && part('old')) {
   }));
   console.log(`Seasons 1-4: ${n} levels, ${steps} steps of play, identical with and without Season 5.`);
 }
-console.log(`\nSummary: ${rooms.length - failed} passed, ${failed} failed.`);
-if (failed) process.exit(1);
+console.log(part('rooms') ? `\nSummary: ${rooms.length - failed} rooms passed, ${failed} failed.` : '\nDone.');
+if (failed || broken) process.exit(1);

@@ -118,7 +118,7 @@ for (const t of typesIn(s4Mechanics)) {
 const season4Only = typesIn(s4Mechanics);
 // Season 5 keeps its handlers in one `build` table: name(e, lv) { ... }
 const s5Devices = require('./qa-season5-device-schema.cjs');
-const s5Mechanics = ['', '-2', '-3', '-4'].map(n => `season5-mechanics${n}.js`).filter(f => fs.existsSync(path.join(__dirname, f))).map(read).join('\n');
+const s5Mechanics = ['mechanics', 'mechanics-2', 'mechanics-3', 'mechanics-4', 'baron', 'copycat', 'mother'].map(n => `season5-${n}.js`).filter(f => fs.existsSync(path.join(__dirname, f))).map(read).join('\n');
 const s5Build = [...s5Mechanics.matchAll(/const build = \{([\s\S]*?)\n  \};/g)];
 ok(s5Build.length > 0, 'season5-mechanics.js must list its entities in the build table');
 const season5Only = new Set(s5Build.flatMap(b => [...b[1].matchAll(/^    ([a-z]+)\(e, lv\)/gm)].map(m => m[1])));
@@ -154,7 +154,7 @@ const ENTITY_SCHEMAS = {
   // Season 4 (season4-mechanics.js)
   bramble: { req: ['t', 'x', 'y'], opt: ['w', 'h', 'seed'], role: 'none' },
   plant:   { req: ['t', 'x', 'y'], opt: ['w', 'h', 'id', 'grown', 'speed'], role: 'prod' },
-  brazier: { req: ['t', 'x', 'y', 'id'], opt: ['lit'], role: 'prod' },
+  brazier: { req: ['t', 'x', 'y', 'id'], opt: ['lit', 'keep'], role: 'prod' },
   iceblock:{ req: ['t', 'x', 'y'], opt: ['w', 'h', 'id', 'back'], role: 'prod' },
   basin:   { req: ['t', 'x', 'y', 'w', 'h', 'id'], opt: ['flip'], role: 'cons' },
   crust:   { req: ['t', 'x', 'y', 'w', 'id'], opt: ['h', 'flip'], role: 'cons' },
@@ -165,11 +165,12 @@ const ENTITY_SCHEMAS = {
   // Season 5 (season5-mechanics.js)
   jelly:   { req: ['t', 'x', 'y'], opt: ['w'], role: 'none' },
   vine:    { req: ['t', 'x', 'y', 'len'], opt: [], role: 'none' },
-  pip:     { req: ['t', 'x', 'y'], opt: ['egg'], role: 'none' },
+  pip:     { req: ['t', 'x', 'y'], opt: ['egg', 'hide'], role: 'none' },
   snack:   { req: ['t', 'x', 'y', 'kind'], opt: ['back'], role: 'none' },
   crack:   { req: ['t', 'x', 'y'], opt: ['w', 'h', 'id'], role: 'prod' },
   egg:     { req: ['t', 'x', 'y'], opt: [], role: 'none' },
-  roll:    { req: ['t', 'path'], opt: ['speed', 'kind', 'id', 'start'], role: 'prod' }
+  roll:    { req: ['t', 'path'], opt: ['speed', 'kind', 'id', 'start'], role: 'prod' },
+  mole:    { req: ['t', 'x', 'y'], opt: [], role: 'prod' } // powers the id 'mole' once he is a friend
 };
 Object.assign(ENTITY_SCHEMAS, s5Devices.SCHEMAS);
 const schemaTypes = new Set(Object.keys(ENTITY_SCHEMAS));
@@ -218,7 +219,7 @@ const vmSrc = [
   s4Mechanics,
   read('season4-levels.js'),
   read('season5-powers.js'),
-  read('season5-levels-1.js'),
+  ...[1, 2, 3, 4].map(n => `season5-levels-${n}.js`).filter(f => fs.existsSync(path.join(__dirname, f))).map(read),
   s5Mechanics,
   `globalThis.__eng = { T, COLS, ROWS, Level, Platform, Pulley, Player, Input, Game, overlap, LEVELS, SEASON2_LEVELS, SEASON3_LEVELS, SEASON4_LEVELS, SEASON5_LEVELS };`
 ].join('\n');
@@ -282,6 +283,7 @@ for (const [sNum, list] of SEASONS) {
       if (typeof e.y === 'number') ok(e.y >= -4 && e.y < ROWS, `${tag}: ${e.t}.y out of bounds (${e.y})`);
       if (e.only !== undefined) ok(e.only === 'fire' || e.only === 'water', `${tag}: invalid only='${e.only}'`);
       if (sc.role === 'prod' && e.id) producers.add(String(e.id));
+      if (e.t === 'mole') producers.add('mole');
       if (sc.role === 'cons' && e.id) {
         String(e.id).split(/[&|]/).filter(Boolean).forEach(tok => consumers.add(tok));
       }
