@@ -123,6 +123,7 @@ async function features(browser, url) {
   // Save text survives a round trip; nonsense is refused.
   const code = await page.evaluate(() => SaveText.write());
   assert.deepEqual(await page.evaluate(c => [SaveText.read(c).ranks[0], (() => { try { SaveText.read('hello'); } catch (e) { return e.message; } })()], code), ['A', 'That is not a waterfire save.']);
+  for (const season of ['s2', 's3', 's4']) assert.equal(await page.evaluate(([c, k]) => { const d = SaveText.read(c); d[k] = null; try { SaveText.read(SaveText.tag + btoa(JSON.stringify(d))); } catch (e) { return e.message; } }, [code, season]), 'That is not a waterfire save.', season + ': null is refused in plain words');
   await page.evaluate(() => { localStorage.clear(); Save.data = { ranks: {}, times: {}, medals: {}, unlocked: 1 }; Menu.backToTitle(); });
   await page.click('#btnSettings'); await page.click('#tab-save'); await page.fill('#saveText', code); await page.click('#btnSaveImport');
   await Promise.all([page.waitForNavigation(), page.click('#btnConfirmYes')]); await page.waitForFunction(() => Game.last > 0);
@@ -173,6 +174,47 @@ async function layouts(browser, url) {
   done('menus fit 1280x800, 1366x768, 844x390 and 390x844');
 }
 
+// On phones a level opens with its hint, and often with a trophy from the level before. Each must be readable, and each once.
+async function phoneHints(browser, url) {
+  const problems = [];
+  for (const [width, height] of [[390, 844], [844, 390]]) {
+    const size = width + 'x' + height, context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    await context.route(/fonts\.g/, r => r.abort()); const page = await context.newPage(); await page.goto(url); await page.waitForFunction(() => Game.last > 0 && document.getElementById('btnOnline'));
+    // Watch every frame while the opening hint leaves the banner: the standing copy must not be there as well.
+    const hint = await page.evaluate(() => new Promise(done => {
+      Save.seasonData(4).unlocked = 20; Game.setSeason(4); Game.startLevel(0); clearTimeout(UI.toastT);
+      const toast = $('toast'), note = document.querySelector('.celestial-course-note'), seen = e => e.getClientRects().length && e.textContent ? +getComputedStyle(e).opacity : 0;
+      let twice = 0, banner = 0, left = 0;
+      const watch = now => {
+        twice = Math.max(twice, Math.min(seen(toast), seen(note))); banner = Math.max(banner, seen(toast));
+        if (!left && seen(toast) === 1) { left = now; toast.classList.remove('show'); }
+        if (left && now - left > 1500) done({ twice, banner, after: seen(note) }); else requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    }));
+    assert.equal(hint.banner, 1, size + ': the hint opens in the banner'); if (height > width) assert.equal(hint.after, 1, size + ': the hint stays below the banner');
+    if (hint.twice > 0.1) problems.push(size + ': the opening hint shows twice');
+    // Win, go on at once, and look while trophy and hint are both up.
+    await page.evaluate(() => { const l = Game.level; l.gems.forEach(g => { g.got = true; }); l.time = 70; Game.levelComplete(l); $('btnWinNext').click(); clearTimeout(UI.toastT); });
+    await page.waitForFunction(() => Game.current === 1 && ['toast', 'trophyPop'].every(id => $(id).classList.contains('show') && getComputedStyle($(id)).opacity === '1'));
+    problems.push(...await page.evaluate(size => {
+      const box = e => e.getBoundingClientRect(), pop = $('trophyPop'), c = box(canvas), bad = [];
+      const long = Trophies.list.flatMap(([, rows]) => rows).sort((a, b) => b[3].length - a[3].length)[0], real = [...pop.children].map(e => e.textContent);
+      const near = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      for (const text of [real, long.slice(1, 4)]) {
+        [...pop.children].forEach((e, i) => { e.textContent = text[i]; }); const t = box(pop), name = `${size}: the trophy "${text[1]}" `;
+        if (near(t, box($('toast')))) bad.push(name + 'covers the hint');
+        if (Game.level.doors.some(d => near(t, { left: c.left + d.x * c.width / W, right: c.left + (d.x + d.w) * c.width / W, top: c.top + d.y * c.height / H, bottom: c.top + (d.y + d.h) * c.height / H }))) bad.push(name + 'covers a door');
+        if ([...document.querySelectorAll('#touch .tb')].some(b => b.getClientRects().length && near(t, box(b)))) bad.push(name + 'covers a touch button');
+        if (t.left < 0 || t.top < 0 || t.right > innerWidth || t.bottom > innerHeight || pop.scrollWidth > pop.clientWidth + 1) bad.push(name + 'is cut off');
+      }
+      return bad;
+    }, size));
+    await context.close();
+  }
+  assert.deepEqual(problems, []); done('phones show the opening hint once and a trophy beside it');
+}
+
 async function offline(browser, url) {
   const context = await browser.newContext(); await context.route(/fonts\.g/, r => r.abort()); const page = await context.newPage();
   await page.goto(url); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(() => navigator.serviceWorker.controller);
@@ -186,5 +228,5 @@ async function offline(browser, url) {
   let browser;
   try {
     browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM, args: ['--no-sandbox', '--autoplay-policy=user-gesture-required'] } : { channel: 'msedge' });
-    await features(browser, url); await layouts(browser, url); await offline(browser, url); console.log('All menu and settings checks passed.'); } finally { if (browser) await browser.close(); server.close(); }
+    await features(browser, url); await layouts(browser, url); await phoneHints(browser, url); await offline(browser, url); console.log('All menu and settings checks passed.'); } finally { if (browser) await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

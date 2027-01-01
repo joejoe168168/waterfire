@@ -157,6 +157,7 @@ const SaveText = {
     try { data = JSON.parse(decodeURIComponent(escape(atob(raw.slice(this.tag.length).replace(/\s+/g, ''))))); } catch (e) { throw new Error('The save text is incomplete. Copy all of it and try again.'); }
     if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.unlocked !== 'number') throw new Error('That is not a waterfire save.');
     for (const sd of [data, ...Object.keys(data).filter(k => /^s\d+$/.test(k)).map(k => data[k])]) {
+      if (!sd || typeof sd !== 'object' || Array.isArray(sd)) throw new Error('That is not a waterfire save.');
       const ranks = {}; for (const [i, r] of Object.entries(sd.ranks || {})) if (/^\d+$/.test(i) && 'ABC'.includes(r)) ranks[i] = r;
       const times = {}; for (const [i, t] of Object.entries(sd.times || {})) if (/^\d+$/.test(i) && t > 0) times[i] = +t;
       sd.ranks = ranks; sd.times = times; sd.unlocked = Math.max(1, Math.floor(+sd.unlocked) || 1);

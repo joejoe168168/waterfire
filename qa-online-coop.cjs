@@ -380,6 +380,37 @@ if (require.main === module) (async () => {
   assert(phone1.Game.level.done && phone2.Game.level.done, 'Both phones completed S3-1 Tidal Drift in sync!');
   console.log('PASS 2-Phone Online Sync (35ms latency) — Season 3 Level 1 (Tidal Drift)');
 
+  // What the guest touches must change once on the guest's screen too, not flicker until the host has caught up.
+  const row = (y, edits) => { const r = [...(y < 12 || y > 16 ? '#' : '#' + '.'.repeat(30) + '#').padEnd(32, '#')]; for (const [x, c] of edits) r[x] = c; return r.join(''); };
+  const touchRoom = { name: 'Touch', par: 60, hint: '', ents: [{ t: 'lever', x: 7, y: 16, id: 'A' }, { t: 'timer', x: 10, y: 16, id: 'B', dur: 2 },
+    { t: 'button', x: 13, y: 16, id: 'C' }, { t: 'frost', x: 18, y: 17, w: 4, h: 1, id: 'A' }],
+    map: Array.from({ length: 20 }, (_, y) => row(y, y === 16 ? [[2, 'F'], [4, 'W'], [16, 'b'], [29, 'f'], [30, 'w']] : y === 17 ? [[18, '~'], [19, '~'], [20, '~'], [21, '~'], [25, 'x']] : y === 18 ? [[25, '.']] : [])) };
+  phone1.Game.setSeason(1);
+  bus.advance(80);
+  for (const p of [phone1, phone2]) p.Game.seasonLevels()[0] = touchRoom;
+  phone1.Game.startLevel(0);
+  bus.advance(120);
+  const parts = { lever: lv => lv.levers[0].state, timer: lv => lv.timers[0].left > 0, plate: lv => lv.buttons[0].pressed, crystal: lv => lv.gems[0].got,
+    ice: lv => lv.frosts[0].cells.map(c => c.frozen ? 1 : 0).join(''), crumbling: lv => lv.crumbles[0].broken > 0 };
+  const seen = [phone1, phone2].map(() => Object.fromEntries(Object.keys(parts).map(k => [k, []])));
+  const look = () => [phone1, phone2].forEach((p, i) => { for (const k in parts) { const v = parts[k](p.Game.level), list = seen[i][k]; if (list.at(-1) !== v) list.push(v); } });
+  for (let i = 0; i < 420; i++) {
+    steerPhone(phone2, 25.5);
+    phone1.Game.loop(bus.now); phone2.Game.loop(bus.now); look();
+    bus.advance(1000 / 60); look();
+  }
+  for (const k in parts) {
+    assert(seen[0][k].length > 1, `The guest reached the ${k}`);
+    assert(JSON.stringify(seen[1][k]) === JSON.stringify(seen[0][k]), `${k} changes once for the guest: ${seen[1][k]} (host ${seen[0][k]})`);
+  }
+  const [hostLv, guestLv] = [phone1, phone2].map(p => p.Game.level), frames = n => { for (let i = 0; i < n; i++) { phone1.Game.loop(bus.now); phone2.Game.loop(bus.now); bus.advance(1000 / 60); } };
+  phone2.NetCoop.vPad.r = phone2.NetCoop.vPad.l = false;
+  hostLv.levers[0].state = 0; frames(8);
+  assert(guestLv.levers[0].state === 0, 'News from the host shows at once');
+  guestLv.levers[0].state = 1; guestLv.timers[0].left = 2; guestLv.gems[0].got = false; frames(45);
+  assert(guestLv.levers[0].state === 0 && guestLv.timers[0].left === 0 && guestLv.gems[0].got, 'The host has the last word on what it never confirms');
+  console.log('PASS the guest sees each of their own touches once: lever, timer, plate, crystal, ice, crumbling stone');
+
   // 7. Test TV / Laptop Screen + 2 Phone Pure Gamepad Remotes mode
   const tvScreen = createPhoneInstance(bus);
   tvScreen.NetCoop.mode = 'tv';

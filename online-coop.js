@@ -1025,15 +1025,22 @@
       if (st.lv) {
         for (let i = 0; i < lv.levers.length && i < st.lv.length; i++) {
           const l = lv.levers[i];
-          if (l.state !== st.lv[i]) { l.state = st.lv[i]; Audio.lever(); lv.burst(l.x + T / 2, l.y + T / 2, '#ffd166', 6, 60); }
+          if (lv.overruled(l, st.lv[i], l.state)) { l.state = st.lv[i]; Audio.lever(); lv.burst(l.x + T / 2, l.y + T / 2, '#ffd166', 6, 60); }
         }
       }
       if (st.bt) {
-        for (let i = 0; i < lv.buttons.length && i < st.bt.length; i++) lv.buttons[i].pressed = !!st.bt[i];
+        for (let i = 0; i < lv.buttons.length && i < st.bt.length; i++) {
+          const b = lv.buttons[i], pressed = !!st.bt[i];
+          if (lv.overruled(b, pressed, b.pressed)) b.pressed = pressed;
+        }
       }
       if (st.tr) {
         for (let i = 0; i < lv.timers.length && i < st.tr.length; i++) {
           const tm = lv.timers[i];
+          // The moment a charge runs out only moves when the rune is struck again.
+          const ends = st.tr[i] > 0 ? st.tm + st.tr[i] : 0, said = ends && Math.abs(ends - tm.said) < 0.25 ? tm.said : ends;
+          const mine = tm.left > 0 ? (Math.abs(st.tm + tm.left - said) < 0.5 ? said : -1) : 0;
+          if (!lv.overruled(tm, said, mine) && said !== mine) continue;
           if (tm.left <= 0 && st.tr[i] > 0.2) { Audio.lever(); lv.burst(tm.x + T / 2, tm.y + T / 2, '#ffd166', 8, 70, true); }
           tm.left = st.tr[i];
         }
@@ -1055,10 +1062,11 @@
           const f = lv.frosts[i], bits = st.fr[i];
           for (let j = 0; j < f.cells.length && j < bits.length; j++) {
             const cell = f.cells[j], want = bits[j] === '1';
-            if (want && !cell.frozen) {
+            if (!lv.overruled(cell, want, !!cell.frozen)) continue;
+            if (want) {
               cell.frozen = true; lv.grid[cell.y][cell.x] = ICE;
               const ix = lv.liquids.indexOf(cell); if (ix >= 0) lv.liquids.splice(ix, 1);
-            } else if (!want && cell.frozen) {
+            } else {
               cell.frozen = false; lv.grid[cell.y][cell.x] = '~';
               if (!lv.liquids.includes(cell)) lv.liquids.push(cell);
             }
@@ -1068,10 +1076,11 @@
       if (st.gm) {
         for (let i = 0; i < lv.gems.length && i < st.gm.length; i++) {
           const g = lv.gems[i], got = st.gm[i] === '1';
+          if (!lv.overruled(g, got, g.got)) continue;
           if (!got) {
             // The host may have rejected our predicted pickup (e.g. a sealed exit).
             g.got = false;
-          } else if (!g.got) {
+          } else {
             g.got = true;
             Audio.gem(g.kind === 'fire');
             lv.burst(g.x, g.y, g.kind === 'fire' ? '#ffb36b' : '#9fe6ff', 12, 110, true);

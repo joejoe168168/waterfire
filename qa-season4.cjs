@@ -82,6 +82,16 @@ rule('the online snapshot reproduces every element state', () => {
   Game.level = b; b.applyStorm(JSON.parse(JSON.stringify(a.packStorm()))); assert.deepEqual(JSON.parse(JSON.stringify(b.packStorm())), JSON.parse(JSON.stringify(a.packStorm())));
   assert.deepEqual(b.grid.map(r => r.join('')).join('\n'), a.grid.map(r => r.join('')).join('\n'));
 });
+rule('online, a late snapshot does not undo the guest\'s own touch, but the host has the last word', () => {
+  const ents = [{ t: 'bramble', x: 8, y: 18, w: 1 }, { t: 'plant', x: 12, y: 18, h: 3 }, { t: 'brazier', x: 14, y: 18, id: 'A' }, { t: 'kettle', x: 16, y: 18, id: 'K' }, { t: 'iceblock', x: 18, y: 18, id: 'M' }, { t: 'crust', x: 24, y: 18, w: 1, id: 'A', flip: true }];
+  const lv = room(ents, [[24, 18, 'L']]), pack = () => JSON.parse(JSON.stringify(lv.packStorm())), before = pack();
+  const hear = (s, seconds) => { for (let t = 0; t < seconds; t += 1 / 30) { lv.time += 1 / 30; lv.applyStorm(s); } };
+  const touch = () => { lv.ignite(lv.thorns[0]); lv.plants[0].on = true; lv.setBrazier(lv.braziers[0], true); lv.kettles[0].full = true; lv.thaw(lv.iceblocks[0]); lv.meltCrust(lv.crusts[0].cells[0]); };
+  hear(before, .2); touch(); const after = pack(); assert.notDeepEqual(after, before);
+  hear(before, .3); assert.deepEqual(pack(), after, 'kept while the host catches up'); hear(after, .1); assert.deepEqual(pack(), after);
+  hear(before, .04); assert.deepEqual(pack(), before, 'a change by the host shows at once');
+  touch(); hear(before, .7); assert.deepEqual(pack(), before, 'a touch the host never confirms is taken back');
+});
 console.log(`Element rules: ${rules} passed.`);
 
 /* ---- recorded clears ---- */
