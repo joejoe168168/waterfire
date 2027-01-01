@@ -1,6 +1,7 @@
 // Season 5 verifier: pure Node, the shipped physics (qa-season5-lib.cjs loads the engine).
 //   node qa-season5.cjs            powers and entities, recorded clears, "needs both of you", older seasons, online state
 //   node qa-season5.cjs 5          the same, but only room 5 among the rooms
+//   node qa-season5.cjs --rooms 16-30   only these rooms
 //   node qa-season5.cjs --solo     search much further for what one hero can reach alone (slow: minutes)
 //   --rules --rooms --random --old run only those parts, e.g. side by side
 // Routes in qa-season5-routes.js (-2, -3, -4 for the later realms) are recorded inputs: run-length letters, one per 1/60 s for both heroes.
@@ -10,6 +11,7 @@ const Q = require('./qa-season5-lib.cjs'), ROUTES = Q.routes();
 const { T, COLS, ROWS, SEASON5_LEVELS: LEVELS, Game, POWERS: P, HOLLOW: K, overlap } = Q;
 // The four independent parts, for running side by side: --rules --rooms --random --old
 const PARTS = ['rules', 'rooms', 'random', 'old'], picked = PARTS.filter(p => process.argv.includes('--' + p)), part = p => !picked.length || picked.includes(p);
+const range = (process.argv.slice(2).find(a => /^\d+-\d+$/.test(a)) || '1-60').split('-').map(Number); // 16-30: only these rooms, for running side by side
 const only = Number(process.argv.slice(2).find(a => /^\d+$/.test(a))) || 0, near = (a, b, d, m) => assert(Math.abs(a - b) <= d, `${m || 'value'}: ${a.toFixed(2)}, expected ${b} ± ${d}`);
 
 /* ---- the rules, one at a time ---- */
@@ -212,7 +214,7 @@ function replay(no, tamper, each) {
   for (const a of inputs(ROUTES[no])) { const b = { ...a }; if (tamper) tamper(b); Q.tick(lv, b); each?.(lv); if (lv.deaths || lv.done) break; }
   return lv;
 }
-const rooms = Object.keys(LEVELS).map(i => +i + 1).filter(no => !only || no === only);
+const rooms = Object.keys(LEVELS).map(i => +i + 1).filter(no => only ? no === only : no >= range[0] && no <= range[1]);
 if (!rooms.length) throw Error('No such room: ' + only);
 const door = (lv, k) => { const d = lv.doors.find(d => d.kind === k); return l => { const p = l[k], c = p.x + p.w / 2; return p.onGround && c > d.x + 8 && c < d.x + d.w - 8 && p.y + p.h > d.y + 20 && p.y + p.h <= d.y + d.h + 2; }; };
 let failed = 0;
