@@ -16,7 +16,7 @@ const HEARTLAND = {
   CLOUD: { W: 90, LIFE: 4, RISE: 36, UP: 36, DRIFT: 60, WARN: 1 },   // px, s, px it rises, px/s rising, px/s in a gust of force 1, s it thins
   GROWN: { SIZE: 34, INHALE: 0.35, FLAME: 1, AGAIN: 0.6, FLY: 3, RISE: 80, STEER: 170, REST: 2, SEAT: 12, CATCH: 16 }, // px, s, s, s, s, px/s, px/s, s, px the rider sits into its back, px below its back that still count as landing on it
   HEART: { W: 34, H: 66 },                                           // px to either side of its middle, px above its floor
-  SNEEZE: { SPEED: 70, END: 24, RUSH: 260, INHALE: 0.7, THROW: 1.25, ARC: 150 } // px/s, tile, px/s once both heroes are past the end, s, s in the air, px above the higher end
+  SNEEZE: { SPEED: 70, END: 24, RUSH: 260, INHALE: 0.7, THROW: 1.25, ARC: 150, REST: 0.6 } // px/s, tile, px/s once both heroes are past the end, s, s in the air, px above the higher end, s they rest at the door (by then both phones agree)
 };
 
 class Slab extends Platform {
@@ -52,7 +52,7 @@ class Slab extends Platform {
     heart(e, lv) { const h = { x: e.x * T + T / 2, y: (e.y + 1) * T, id: e.id || null, on: false, touch: 0 }; lv.hearts.push(h); if (h.id) lv.sources.push(h); },
     sneeze(e, lv) {
       const s = lv.chaser(e, C.SNEEZE.SPEED); s.end = (e.end ?? C.SNEEZE.END) * T; s.inhale = 0; s.thrown = false; lv.sneezes.push(s);
-      s.blows = lv.players.map(p => { const r = { carry: 'rideBlow', hero: null, kind: p.kind, x0: 0, y0: 0, x1: 0, y1: 0, t: 0 }; lv.blows.push(r); lv.rides.push(r); return r; });
+      s.blows = lv.players.map(p => { const r = { carry: 'rideBlow', hero: null, kind: p.kind, x0: 0, y0: 0, x1: 0, y1: 0, t: 0, rest: 0 }; lv.blows.push(r); lv.rides.push(r); return r; });
     }
   };
 
@@ -171,7 +171,7 @@ class Slab extends Platform {
       this.players.forEach((p, i) => {
         const d = this.doors.find(d => d.kind === p.kind), r = s.blows[i]; if (p.dead || !d) return;
         if (p.ride) p.letGo(0, 0);
-        Object.assign(r, { hero: p, x0: p.x, y0: p.y, x1: d.x + d.w / 2 - p.w / 2, y1: d.y + d.h - p.h, t: 0 });
+        Object.assign(r, { hero: p, x0: p.x, y0: p.y, x1: d.x + d.w / 2 - p.w / 2, y1: d.y + d.h - p.h, t: 0, rest: 0 });
         Object.assign(p, { ride: r, dashT: 0, gliding: false, onGround: false, standing: null, cannon: null, cannonLock: 0, drift: 0 });
       });
     },
@@ -180,7 +180,7 @@ class Slab extends Platform {
       // up to the top and down to the door, through whatever is in between
       const u = .42; p.y = k < u ? r.y0 + (top - r.y0) * (1 - (1 - k / u) ** 2) : top + (r.y1 - top) * ((k - u) / (1 - u)) ** 2; p.x = lerp(r.x0, r.x1, k);
       p.vx = (p.x - x) / dt; p.vy = (p.y - y) / dt; p.face = Math.sign(r.x1 - r.x0) || p.face;
-      if (k >= 1) { p.x = r.x1; p.y = r.y1; p.letGo(0, 0); p.sprung = 0; this.cue('landed', midX(p), p.y + p.h, p); }
+      if (k >= 1) { p.x = r.x1; p.y = r.y1; p.vx = p.vy = 0; if (!r.rest) this.cue('landed', midX(p), p.y + p.h, p); r.rest += dt; if (r.rest >= S.REST) { p.letGo(0, 0); p.sprung = 0; } }
     }
   });
 

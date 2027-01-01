@@ -220,6 +220,27 @@ rule('sneeze: 70 px/s, deadly, and past its end it throws both heroes to their o
   const w = open([{ t: 'sneeze', end: 20 }], [[22, 12, '#', 1, 5]]); place(w.water, 9); place(w.fire, 7); w.fire.x += 60; until(w, () => w.fire.onGround); run(w, .3); w.fire.x += 30; run(w, .1); place(w.fire, 21); run(w, 3); assert(!w.sneezes[0].thrown, 'one alone does not set it off'); place(w.water, 21.4); until(w, () => w.sneezes[0].thrown); near(when(w, 'sneeze') - when(w, 'sneezeIn'), .7, .05, 'it breathes in first'); assert(w.fire.ride && w.water.ride); until(w, () => w.done, null, 200); assert(count(w, 'landed') === 2);
 });
 
+/* =========================== rooms 55 and 60: the mother dragon =========================== */
+const chaseRoom = () => { const lv = open([{ t: 'sneeze', from: 0, speed: 36, hurry: 60, warn: 3, start: 'A', end: 24 }, { t: 'timer', x: 10, y: 18, id: 'A', dur: 60 }, { t: 'bridge', x: 12, y: 14, w: 2, id: 'A' }]); run(lv, .2); return [lv, lv.sneezes[0]]; };
+rule('the chase: sleeps until the rune, 3 s of warning, faster from afar, holds its breath, and a catch is no fall', () => {
+  const [lv, s] = chaseRoom(), home = lv.players.map(p => p.x); place(lv.water, 14); run(lv, 2); assert(!s.ah && !s.going); place(lv.fire, 10.5); run(lv, .3); place(lv.fire, 16); assert(s.ah > 0); const t0 = when(lv, 'ah'); until(lv, () => s.going); near(lv.time - t0, 3, .1, 'warning'); assert.equal(count(lv, 'ah'), 3);
+  const x0 = s.x; run(lv, 1); near(s.v, 60, .5); assert(s.x - x0 > 30); until(lv, () => s.breath); run(lv, .6); near(s.v, 0, .5); until(lv, () => 14 - s.x / T < 8 && !s.breath); run(lv, .7); near(s.v, 36, .5);
+  const gem = lv.gems[0]; if (gem) gem.got = true; until(lv, () => s.puffs === 1, null, 1500); assert(!s.going && !s.ah && lv.falls === 0 && lv.players.every(p => !p.dead)); run(lv, .7); assert(!lv.trigger('A'), 'the rune rests'); lv.players.forEach((p, i) => near(p.x, home[i], 2, 'back at the start')); run(lv, .3, { fire: R }); assert(lv.fire.x > home[0] + 20, 'in control again'); if (gem) assert(gem.got);
+  s.puffs = 3; place(lv.fire, 10.5); run(lv, .2); place(lv.fire, 22); place(lv.water, 22); until(lv, () => s.going); run(lv, 1); near(s.v, 36, .5, 'it no longer hurries');
+});
+rule('the mother dragon: every heart, two seconds, then both on her back for one second', () => {
+  const lv = open([{ t: 'heart', x: 6, y: 18, id: 'H' }, { t: 'heart', x: 9, y: 18, id: 'K' }, { t: 'mother', x: 15, y: 17, id: 'M', back: { x: 12, y: 18, w: 7 } }, { t: 'shift', id: 'M', blocks: [{ x: 12, y: 18, w: 7, h: 1, to: { x: 12, y: 9 } }] }]), m = lv.mothers[0];
+  place(lv.fire, 6.2); place(lv.water, 7); run(lv, .3); assert(lv.hearts[0].on && !m.state); place(lv.fire, 9.2); place(lv.water, 10); run(lv, .2); assert.equal(m.state, 1); run(lv, 2); assert.equal(m.state, 2);
+  place(lv.fire, 14, 18); run(lv, 2); assert.equal(m.state, 2, 'one is not enough'); place(lv.water, 16, 18); run(lv, .5); assert.equal(m.state, 3); place(lv.water, 22); run(lv, .3); assert.equal(m.state, 2, 'the second starts again'); place(lv.water, 16, 18); run(lv, 1.4); assert(m.on && lv.trigger('M'));
+  until(lv, () => lv.plats.find(p => p.slab).y <= 9 * T + .5, null, 600); near(feet(lv.fire), 9, .05); near(feet(lv.water), 9, .05);
+});
+rule('rooms 55 and 60 online: the other phone hears of the catch, the warning and her waking', () => {
+  const [a, s] = chaseRoom(), [b, q] = chaseRoom(); for (const l of [a, b]) { l.fire.x = l.water.x = 12 * T; } b.guestSide = () => true; const tell = () => b.applyTale(wire(a.packTale()), b.water, a.players.map(p => [p.x, p.y]));
+  s.ah = .5; run(a, .1); tell(); assert(q.ah > 0, 'warning'); q.going = true; q.x = 13 * T; run(b, .2); assert.equal(q.puffs, 0, 'the guest does not decide'); a.puffBack(s); tell(); assert(q.puffs === 1 && !q.going && q.puff > 0); run(b, 1); near(b.water.x, b.starts[1].x, 2);
+  q.going = true; for (const p of b.players) p.x = 26 * T; run(b, 1.5); assert(!q.thrown, 'nor the sneeze'); q.thrown = true; a.puffBack(s); tell(); assert(!q.thrown && q.puffs === 2, 'a catch takes it back'); a.throwOut(s); tell(); assert(q.thrown && b.players.every(p => p.ride), 'the sneeze on both');
+  const two = [0, 1].map(() => open([{ t: 'mother', x: 15, y: 17, id: 'M', back: { x: 12, y: 18, w: 7 } }])); two[1].guestSide = () => true; for (const n of [1, 2, 3, 2, 3, 4]) { two[0].motherState(two[0].mothers[0], n); two[1].applyTale(wire(two[0].packTale()), two[1].fire, two[0].players.map(p => [p.x, p.y])); assert.equal(two[1].mothers[0].state, n); } run(two[1], .05); assert(two[1].trigger('M'));
+});
+
 /* =========================== all realms: online, saved states, random play =========================== */
 const REALMS = [['gusts seesaws bells mills sways targets storms', [{ t: 'gust', x: 2, y: 2, w: 9, h: 5 }, { t: 'seesaw', x: 9, y: 18, w: 5 }, { t: 'bell', x: 16, y: 11, len: 6.5, id: 'B' }, { t: 'mill', x: 24, y: 8, r: 3 }, { t: 'sway', x: 3, y: 10, w: 6 }, { t: 'target', x: 12, y: 5, id: 'A' }, { t: 'storm', start: 'A' }, { t: 'pip', x: 12, y: 18 }, { t: 'box', x: 20, y: 18 }, { t: 'egg', x: 28, y: 14 }]],
   ['echoes carts glows chimes songs', [{ t: 'echo', x: 3, y: 18, sec: 2 }, { t: 'echo', x: 24, y: 18, sec: 3 }, { t: 'cart', path: [{ x: 7, y: 18 }, { x: 15, y: 18 }, { x: 20, y: 15 }], id: 'A', alt: { at: 1, path: [{ x: 21, y: 18 }], when: 'L', id: 'B' } }, { t: 'lever', x: 22, y: 18, id: 'L' }, { t: 'glow', x: 4, y: 15, w: 3 }, { t: 'glow', x: 26, y: 15, w: 2, h: 2 }, { t: 'chime', x: 5, y: 18, note: 1 }, { t: 'chime', x: 23, y: 18, note: 4 }, { t: 'song', notes: [1, 4], id: 'S' }, { t: 'box', x: 12, y: 18 }, { t: 'pip', x: 10, y: 18 }]],
@@ -245,7 +266,7 @@ rule('every test room uses fields of the schema only; the rules know no wall clo
   const { SCHEMAS, check } = require('./qa-season5-device-schema.cjs'), fs = require('node:fs'), used = new Set();
   for (const e of [...Object.values(ROOMS).flatMap(r => r.def.ents), ...REALMS.flatMap(r => r[1])]) { const s = SCHEMAS[e.t]; if (!s) continue; used.add(e.t); check(e, assert); for (const k of s.req) assert(k in e, e.t + ' needs ' + k); for (const k in e) assert(s.req.includes(k) || s.opt.includes(k), e.t + ' has an unknown ' + k); }
   assert.deepEqual([...used].sort(), Object.keys(SCHEMAS).sort(), 'every device has a test room');
-  for (const n of [2, 3, 4]) { const f = __dirname + `/season5-mechanics-${n}.js`; if (fs.existsSync(f)) assert(!/Game\.(solo|active)|Math\.random|\brnd\(|Date\b|performance|Audio\.|Render\./.test(fs.readFileSync(f, 'utf8')), f); }
+  for (const n of ['mechanics-2', 'mechanics-3', 'mechanics-4', 'mother']) { const f = __dirname + `/season5-${n}.js`; if (fs.existsSync(f)) assert(!/Game\.(solo|active)|Math\.random|\brnd\(|Date\b|performance|Audio\.|Render\./.test(fs.readFileSync(f, 'utf8')), f); }
 });
 rule('a hero on a moving floor is packed by its place on that floor', () => {
   const ents = [{ t: 'mill', x: 15, y: 9, r: 5 }], a = open(ents), b = open(ents); for (const l of [a, b]) { place(l.fire, 28); place(l.water, 15.5, 4.5); } Game.level = a; run(a, 1); Game.level = b; run(b, .5);
@@ -292,6 +313,10 @@ rule('two phones: a sliding slab, a cloud and grown Pip carry the heroes alike',
   for (let i = 0; i < 500; i++) { play(1 / 60); both(l => { const q = l.shifts[0].slabs[0]; for (const p of l.players) assert(Math.abs(p.y + p.h - q.y) < 6 && mid(p) * T > q.x, 'left behind at ' + l.time.toFixed(2)); }); worst = Math.max(worst, Math.abs(host.water.x - guest.water.x)); } fact('slab, two phones: largest difference, px', worst); assert(worst < 40);
   const c = phones([{ t: 'pour', x: 12, y: 9, h: 10 }, { t: 'gust', x: 4, y: 12, w: 24, h: 8, off: 0 }], [[6, 19, 'L', 20]]); c.both(l => { place(l.fire, 2); place(l.water, 4); }); while (!c.host.clouds[0].life || !c.guest.clouds[0].life) c.play(1 / 60); c.both(l => { const d = l.clouds[0].deck; place(l.fire, (d.x + 75) / T, d.y / T); place(l.water, (d.x + 30) / T, d.y / T); }); for (let i = 0; i < 190; i++) { c.play(1 / 60); c.both(l => assert(l.fire.deck && l.water.deck && !l.fire.dead && !l.water.dead, 'fell off the cloud at ' + l.time.toFixed(2) + JSON.stringify([l === c.host, !!l.fire.deck, !!l.water.deck, l.fire.x, l.fire.y, l.water.x, l.water.y, l.clouds.map(c => [c.life, c.deck.x, c.deck.y])]))); } near(c.host.water.x, c.guest.water.x, 12);
   const g = phones([{ t: 'pip', x: 9, y: 18, grown: true }]); g.both(l => { place(l.fire, 9); place(l.water, 22); }); g.play(.5); g.both(l => place(l.water, l.pips[0].x / T + .5, 16)); g.play(.6); g.play(1, { water: R }); g.both(l => assert(l.water.ride === l.pips[0] && l.pips[0].flight > 0)); near(g.host.water.x, g.guest.water.x, 30); near(g.host.water.y, g.guest.water.y, 16); g.play(3); g.both(l => assert(!l.water.ride && l.water.onGround && l.pips[0].flight === 0)); near(g.host.pips[0].x, g.guest.pips[0].x, 30);
+});
+rule('two phones: the sneeze blows each hero to the own door, once, on both', () => {
+  const { host, guest, both, play } = phones([{ t: 'sneeze', from: -2, speed: 36, hurry: 60, warn: 3, start: 'A', end: 20 }, { t: 'timer', x: 21, y: 18, id: 'A', dur: 60 }]); both(l => { l.landed = []; l.cue = (n, x) => { if (n === 'landed') l.landed.push(x / T); }; place(l.fire, 21.4); place(l.water, 23); });
+  play(3.3); play(5); both(l => { near(mid(l.fire), 26.9, 1.2, 'Jay'); near(mid(l.water), 29.9, 1.2, 'Jac'); assert(l.sneezes[0].thrown && l.done); assert(l.landed.length <= 3, 'landed ' + l.landed.length); });
 });
 if (!words.length) {
   let seconds = 0, falls = 0;

@@ -23,7 +23,9 @@ const SCHEMAS = {
   pour:    { req: ['t', 'x', 'y', 'h'], opt: ['when'], role: 'none' },
   pip:     { req: ['t', 'x', 'y'], opt: ['egg', 'hide', 'grown'], role: 'none' },
   heart:   { req: ['t', 'x', 'y', 'id'], opt: [], role: 'prod' },
-  sneeze:  { req: ['t'], opt: ['from', 'speed', 'start', 'end'], role: 'none' }
+  sneeze:  { req: ['t'], opt: ['from', 'speed', 'start', 'end', 'warn', 'hurry'], role: 'none' },
+  // Rooms 55 and 60 (season5-mother.js)
+  mother:  { req: ['t', 'x', 'y', 'id', 'back'], opt: [], role: 'prod' }
 };
 const USES = { gust: e => [e.when], mill: e => [e.when], storm: e => [e.start], cart: e => [e.alt?.when], shift: e => [e.when], pour: e => [e.when], sneeze: e => [e.start] };
 const inside = p => Array.isArray(p) && p.length > 0 && p.every(q => q.x >= 0 && q.x < COLS && q.y >= 0 && q.y < ROWS);
@@ -35,7 +37,8 @@ const RULES = {
   cart: e => [inside(e.path) && e.path.length > 1, !e.alt || (inside(e.alt.path) && Number.isInteger(e.alt.at) && e.alt.at >= 0 && e.alt.at < e.path.length && !!e.alt.when)],
   glow: e => [(e.sec ?? 4) > 1], chime: e => [Number.isInteger(e.note) && e.note >= 1 && e.note <= 5], song: e => [Array.isArray(e.notes) && e.notes.length > 1 && e.notes.every(n => Number.isInteger(n) && n >= 1 && n <= 5)],
   beat: e => [e.phase === 0 || e.phase === 1, (e.beats ?? 4) * 60 / (e.bpm ?? 96) >= 1], pour: e => [e.h >= 2],
-  shift: e => [inside(e.blocks) && inside(e.blocks.map(b => b.to)), !!(e.id || e.when || e.every), !e.every || e.every >= 2.5], sneeze: e => [!e.end || e.end < COLS - 3]
+  shift: e => [inside(e.blocks) && inside(e.blocks.map(b => b.to)), !!(e.id || e.when || e.every), !e.every || e.every >= 2.5], sneeze: e => [!e.end || e.end < COLS - 3, !e.warn || (e.warn >= 2 && !!e.start && !(e.hurry < e.speed))],
+  mother: e => [e.back.w >= 4 && e.back.x + e.back.w < COLS && e.back.y < ROWS]
 };
 // Switch names made by something other than `id`
 const makes = e => e.t === 'cart' && e.alt?.id ? [e.alt.id] : [];

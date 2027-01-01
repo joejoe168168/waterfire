@@ -256,6 +256,26 @@ const Coach = {
           [null, 'Grumble digs after whoever runs. When the ground shakes, jump over a cracked stone!', () => level.moles[0].state === 'dizzy'],
           [null, solo ? `He is dizzy! Both heroes on one spot beside him, swap with ${swap}, and steam hop onto his hat.` : 'He is dizzy! Steam hop together onto his hat.', () => level.moles[0].hats < 3]
         ],
+        // Realm IV
+        46: [[null, 'Two sets of stones take turns. When yours starts to blink, jump to the next one!', () => level.players.some(p => p.onGround && p.y < 11 * T)]],
+        47: [
+          ['water', 'Jac’s rune lets water fall on the lava. Look: a cloud!', () => level.clouds.some(c => c.life > 0)],
+          ['fire', 'Wait until the water stops. Then hop on the cloud: it carries you up.', () => f.deck?.cloud || f.y < 12 * T]
+        ],
+        48: [[null, 'One of you stands on the gold scale. Hold it, and the floor slides into stairs!', () => level.shifts[0].side === 1]],
+        55: [
+          ['fire', 'Jay dashes through the cracked stone. His rune tickles her nose!', () => level.sneezes[0].ah > 0],
+          [null, 'Run! Jac steam hops from Jay onto the nose. Her rune makes a step for Jay.', () => w.x > 25 * T],
+          [null, 'Both of you to the tip of her nose!', () => level.sneezes[0].thrown]
+        ],
+        57: [
+          [null, 'Leap onto Pip’s back! Steer left and right: Pip flies for three seconds.', () => level.pips[0].flight > 0],
+          [null, 'Pip lights the torch all by itself. Then the bridges appear.', () => level.braziers[0].on]
+        ],
+        60: [
+          [null, 'Touch a heart together and it wakes. On the left: Jay steam hops up to the lever.', () => level.hearts.some(h => h.on)],
+          [null, 'One voice sings! Wake the other hearts in any order you like.', () => level.hearts.filter(h => h.on).length > 1]
+        ],
         8: [
           [null, 'Pip follows whoever is nearer. Lead Pip to the blue dew drop, and stay close.', () => level.pips[0].balloon > 0 || level.pips[0].hero],
           [null, `Touch Pip to hold on. Press ${mine ? jump(mine) : jump('fire') + (solo || jump('fire') === jump('water') ? '' : ' or ' + jump('water'))} to let go over a ledge.`, () => level.players.some(p => p.onGround && p.y < 8 * T)],

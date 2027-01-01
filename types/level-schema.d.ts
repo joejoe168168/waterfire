@@ -76,6 +76,7 @@ export type EntityType =
   | 'pour'
   | 'heart'
   | 'sneeze'
+  | 'mother'
   | 'mole';
 
 
@@ -169,7 +170,8 @@ export type EntityDef =
   | { t: 'pour'; x: number; y: number; h: number; when?: TriggerExpr }
   | { t: 'heart'; x: number; y: number; id: string }
   /** Like storm; once both heroes are past column `end` (24) it throws each to the own door. */
-  | { t: 'sneeze'; from?: number; speed?: number; start?: TriggerExpr; end?: number };
+  | { t: 'sneeze'; from?: number; speed?: number; start?: TriggerExpr; end?: number; warn?: number; hurry?: number }
+  | { t: 'mother'; x: number; y: number; id: string; back: { x: number; y: number; w: number } };
 
 export interface LevelDef {
   name: string;

@@ -418,6 +418,7 @@ pen(g, 'rgba(72,62,122,.45)', 9); poly(g, hole); g.stroke(); pen(g, 'rgba(232,22
      ======================================================================= */
   const mirror = (g, cx, f) => { for (const d of [-1, 1]) { g.save(); g.translate(cx, 0); g.scale(d, 1); f(d); g.restore(); } };
   function eyeFront(g, open, glad, p) {
+    if (open < 0) { pen(g, p.line, 5); g.beginPath(); g.moveTo(-28, 0); g.quadraticCurveTo(0, 22, 30, -4); g.moveTo(-16, 10); g.lineTo(-21, 19); g.moveTo(1, 13); g.lineTo(0, 23); g.moveTo(17, 7); g.lineTo(23, 16); g.stroke(); return; } // fast asleep
     const lid = lerp(16, -30, smooth(open)), low = 20 - glad * 9;
     const almond = () => { g.beginPath(); g.moveTo(-27, 4); g.bezierCurveTo(-18, -26, 14, -32, 28, -8); g.bezierCurveTo(22, low, -10, low + 4, -27, 4); g.closePath(); };
     g.save(); g.fillStyle = '#fffaf0'; almond(); g.fill(); g.clip();
@@ -484,7 +485,7 @@ pen(g, 'rgba(72,62,122,.45)', 9); poly(g, hole); g.stroke(); pen(g, 'rgba(232,22
     bloom(g, HEART[0], HEART[1], 190, '#ff8f9a', lerp(.45, .7, k)); bloom(g, HEART[0], HEART[1], 84, '#fff0c0', .9);
     const heart = s => { g.beginPath(); g.moveTo(HEART[0], HEART[1] + 34 * s); g.bezierCurveTo(HEART[0] - 54 * s, HEART[1] - 2 * s, HEART[0] - 32 * s, HEART[1] - 40 * s, HEART[0], HEART[1] - 16 * s); g.bezierCurveTo(HEART[0] + 32 * s, HEART[1] - 40 * s, HEART[0] + 54 * s, HEART[1] - 2 * s, HEART[0], HEART[1] + 34 * s); g.closePath(); };
     g.fillStyle = fade('#ff7d8d', .75); heart(1); g.fill(); g.fillStyle = fade('#ffd9b0', .9); heart(.62); g.fill();
-    face(g, cx, hy, 1.16, { open: lerp(.5, 1, k), smile: lerp(.25, 1, k), glad: k }, p);
+    face(g, cx, hy, 1.16, { open: -1, smile: lerp(.25, 1, k), glad: 0 }, p); // asleep until room 60, where she wakes
 
     // a sea of morning cloud
     const sea = (y, a, b, seed, r) => { g.fillStyle = ramp(g, 0, y - r, 0, y + 110, [a, b]); g.beginPath(); g.moveTo(0, H); for (let i = 0; i < 24; i++) { const x = i * 52 - 20, q = r * (.62 + hash(i, seed) * .55), v = y - Math.abs(x - cx) * .05; g.moveTo(x + q, v); g.arc(x, v, q, 0, TAU); } g.rect(0, y, W, H - y); g.fill('nonzero'); };
