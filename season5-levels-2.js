@@ -2,7 +2,7 @@
 // Season 5 — The Last Dragon, Realm II: Windmill Cliffs (rooms 16-30)
 // Schema: types/level-schema.d.ts; rules: season5-powers.js, season5-mechanics.js and season5-mechanics-2.js (spec v2). Every room
 // carries powers: true and its number `no`. Devices, crystals-in-the-air and golden eggs are drawn over '.' cells.
-// The numbers each room asks of the new devices, and the rules of Baron Bluster, are in season5-realm2-notes.md.
+// The numbers each room asks of the new devices, and the rules of Baron Bluster, are in season5-mechanics-2.js and season5-baron.js.
 const SEASON5_REALM2 = [
 // 16: teach the wind: lean on it, wait for it, leap with it; three tailwinds, one per storey
 { no: 16, powers: true, name: 'Lean on the Wind', par: 60,

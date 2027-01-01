@@ -1,6 +1,6 @@
 'use strict';
 // Season 5, The Last Dragon, Realm IV: Dragon's Heart (rooms 46-60), the finale.
-// Schema: types/level-schema.d.ts and season5-spec2.md. Devices, heroes' routes and doubts: season5-realm4-notes.md.
+// Schema: types/level-schema.d.ts. Devices: season5-mechanics-4.js; routes of the heroes: qa-season5-plans-4.cjs.
 // Crystals, doors and heroes are in the map; every device is drawn over '.' cells and listed in ents.
 const SEASON5_REALM4 = [
 // 46: beat blocks draw a heartbeat line over a stone heart; the jump goes on the blink
