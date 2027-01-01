@@ -70,6 +70,7 @@ export type EntityType =
   | 'echo'
   | 'cart'
   | 'glow'
+  | 'copycat'
   | 'chime'
   | 'song'
   | 'beat'
@@ -159,11 +160,13 @@ export type EntityDef =
   /** Points are the cells the cart stands in; the rail lies on their floor. `id` is true while it waits at the far end
       (loop: after the first round), alt.id at the end of the branch taken at point number `at` while `when` is true. */
   | { t: 'cart'; path: TilePoint[]; speed?: number; loop?: boolean; id?: string; alt?: { at: number; path: TilePoint[]; when: TriggerExpr; id?: string } }
-  /** Solid only while lit. h: 1 is a thin floor, more is a full block. */
-  | { t: 'glow'; x: number; y: number; w: number; sec?: number; h?: number }
+  /** Solid only while lit. h: 1 is a thin floor, more is a full block. `when`: can be lit only while that switch is on. */
+  | { t: 'glow'; x: number; y: number; w: number; sec?: number; h?: number; when?: TriggerExpr }
   | { t: 'chime'; x: number; y: number; note: 1 | 2 | 3 | 4 | 5 }
   /** True for good once the chimes rang in this order. x, y: cell of an optional board that shows the tune. */
   | { t: 'song'; notes: (1 | 2 | 3 | 4 | 5)[]; id: string; x?: number; y?: number }
+  /** The Copycat: x, y is the cell of its stage. Plate `phase` 1 works in round 1, 2 in round 2 (only while `on` is true), both in round 3. `id` stays true after the third hit. */
+  | { t: 'copycat'; x: number; y: number; id: string; plates: { x: number; y: number; phase: 1 | 2; on?: TriggerExpr }[] }
   /* Season 5, Realm IV. `pip` with grown: true breathes fire by itself and flies with a hero who jumps on its back. */
   /** Two sets taking turns, each solid for `beats` beats of level time; phase 0 begins. */
   | { t: 'beat'; x: number; y: number; w: number; h?: number; phase: 0 | 1; bpm?: number; beats?: number }

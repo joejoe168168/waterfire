@@ -14,7 +14,7 @@ const POWERS = {
   LATE: 0.05,                                                // s: a jump this long after the edge still counts, on top of the old 0.09
   EDGE: { LIFT: 10, SLIP: 9 },                               // px a hero may miss a ledge by and still stand on it; px a head may clip a corner and slip past
   BUFFER: 0.12,                                              // s: a press this close to landing is still a jump
-  DASH: { SPEED: 420, TIME: 0.16, EXIT: 205, LIP: 14, REACH: 7 },  // px/s, s, px/s afterwards, px of ledge forgiven, px ahead it breaks stone
+  DASH: { SPEED: 420, TIME: 0.16, LAST: 0.03, AGAIN: 0.35, EXIT: 205, LIP: 14, REACH: 7 },  // px/s, s, s shown of a dash heard of too late, s within which it is the same dash, px/s afterwards, px of ledge forgiven, px ahead it breaks stone
   GLIDE: { FALL: 90, MOVE: 150, TIME: 1.0, BRAKE: 1400, WIND: 2 }, // px/s, px/s, s per airtime (only falling counts), px/s² down to MOVE, pull of gusts
   HOP: { V: 860, COOLDOWN: 0.4, NEAR: 7, STILL: 25, HOLD: 0.5 },   // px/s, s, px of overlap forgiven, px/s that still counts as standing, s the leap cannot be cut short
   BUBBLE: { SPEED: 70, LONG: 2.2, MOST: 380, BOTH: 0.5, WAIT: 0.35, W: 48, H: 48, POP: 250, GRACE: 1.0, ROOM: 24 }, // px/s, s the whole way should take at most, px/s for that, s to restart, s before it can pop, px, px/s up on return, s safe from rocks, px beside the partner
@@ -34,7 +34,7 @@ const POWERS = {
     if (!this.powers) return;
     this.hopCd = 0; this.falls = 0; this.saves = 0;
     for (const p of this.players) Object.assign(p, {
-      dashT: 0, dashDir: 1, dashOk: true, grounded: false, hopAir: false, tossed: 0, gliding: false, glideT: P.GLIDE.TIME, touch: true, hops: 0, grace: 0,
+      dashT: 0, dashDir: 1, dashOk: true, dashes: 0, dashedAt: -9, dashHeard: 0, rang: 0, rangBell: -1, rangHeard: 0, grounded: false, hopAir: false, tossed: 0, gliding: false, glideT: P.GLIDE.TIME, touch: true, hops: 0, grace: 0,
       ride: null, rideR: 0, rideCd: 0, left: null, leftT: 0, offX: 0, offY: 0,     // what carries the hero: a vine, balloon Pip, ...
       bubbled: false, bubX: 0, bubY: 0, bubT: 0, bubV: 0
     });
@@ -113,7 +113,7 @@ const POWERS = {
     airPower(level, dir) {
       if (this.kind === 'fire') {
         if (!this.dashOk || this.dashT > 0) return;
-        this.dashOk = false; this.dashT = P.DASH.TIME; this.dashDir = this.face = dir || this.face; this.idle = 0; this.cannonLock = 0;
+        this.dashOk = false; this.dashes++; this.dashedAt = level.time; this.dashT = P.DASH.TIME; this.dashDir = this.face = dir || this.face; this.idle = 0; this.cannonLock = 0;
         level.cue('dash', this.x + this.w / 2, this.y + this.h / 2, this);
       } else if (this.glideT > 0) { this.gliding = true; this.stretch = Math.max(this.stretch, .5); level.cue('glide', this.x + this.w / 2, this.y + this.h / 2, this); }
     },
@@ -153,11 +153,16 @@ const POWERS = {
       const s = this.ride, swing = !!s && s.a !== undefined;
       return [+Math.max(0, this.dashT).toFixed(2), this.dashDir, this.gliding ? 1 : 0, this.hops, s ? level.rides.indexOf(s) : -1, swing ? +s.a.toFixed(3) : 0, swing ? +s.v.toFixed(3) : 0, Math.round(this.rideR)];
     },
+    // A dash that something stopped at once (a bell, a wall) can begin and end between two messages: only the count tells.
+    missedDash(v, level) { return !(v[0] > 0) && v[10] > this.dashHeard && level.time - this.dashedAt > P.DASH.AGAIN; },
     takePower(v, level) {
       if (!Array.isArray(v) || v.length < 8 || !v.every(Number.isFinite) || this.dead) return;
-      const [dash, dir, glide, hops, ride, a, w, r] = v, cx = this.x + this.w / 2, cy = this.y + this.h / 2;
-      if (dash > 0 && !(this.dashT > 0) && this.dashOk) { this.dashOk = false; level.cue('dash', cx, cy, this); }
+      const [sent, dir, glide, hops, ride, a, w, r, , , dashes, rang, bell] = v, cx = this.x + this.w / 2, cy = this.y + this.h / 2;
+      const missed = this.missedDash(v, level), dash = missed ? P.DASH.LAST : sent; if (dashes >= 0) this.dashHeard = dashes;
+      if (dash > 0 && !(this.dashT > 0) && (this.dashOk || missed)) { this.dashOk = false; this.dashedAt = level.time; level.cue('dash', cx, cy, this); }
       if (dash > 0) { this.dashT = Math.min(dash, P.DASH.TIME); this.dashDir = dir < 0 ? -1 : 1; } else this.dashT = 0;
+      // The phone that moves the hero knows best which bell it rammed: the same bell hangs a little differently here.
+      if (rang >= 0) { if (rang > this.rangHeard) level.heardBell?.(this, level.bells?.[bell]); this.rangHeard = rang; }
       if (!!glide !== this.gliding) { this.gliding = !!glide; level.cue(glide ? 'glide' : 'glideEnd', cx, cy, this); }
       if (hops > this.hops) { this.hops = hops; this.hopAir = true; level.mate(this).squash = 1; level.cue('hop', cx, this.y + this.h, this); }
       const s = level.rides?.[ride];

@@ -164,7 +164,7 @@ const BLUSTER = {
       if (f.dead) return;
       if (f.belled > this.time) { b.rams = this.time; b.dashed = -9; }
       else if (!(f.dashT > 0) && this.time - b.dashed < C.RAM.LATE && f.deck !== bell.deck && overlap(f, this.bellBox(bell))) { // a little late is fine too
-        const d = f.dashDir; bell.v = d * Math.max(bell.v * d, CLIFFS.BELL.DASH / bell.len); b.rams = this.time; b.dashed = -9; f.belled = this.time + .3; this.cue('bellHit', bell.x + Math.sin(bell.a) * bell.len, bell.y + Math.cos(bell.a) * bell.len, bell);
+        this.ramBell(bell, f); b.rams = this.time; b.dashed = -9;
       }
     },
     baronBell(b) {

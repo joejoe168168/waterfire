@@ -411,6 +411,24 @@ if (require.main === module) (async () => {
   assert(guestLv.levers[0].state === 0 && guestLv.timers[0].left === 0 && guestLv.gems[0].got, 'The host has the last word on what it never confirms');
   console.log('PASS the guest sees each of their own touches once: lever, timer, plate, crystal, ice, crumbling stone');
 
+  // Late messages: the host does not drop the guest's hero into water the guest never touched, and the guest is not pulled back to where it was.
+  {
+    const host = phone1.NetCoop, guest = phone2.NetCoop, kind = guest.myHero, liquid = kind === 'fire' ? '~' : 'L', rec = [...host.peers.values()].find(r => r.hero === kind);
+    phone1.Game.startLevel(0, true); bus.advance(200); frames(20); const lv = phone1.Game.level, me = lv[kind], own = phone2.Game.level[kind], deaths = lv.deaths, x = me.x, y = me.y;
+    assert(rec.said?.level === lv && Math.abs(rec.said.x - own.x) < 30, 'The host keeps the guest’s last word');
+    const ty = Math.floor((y + me.h - 1) / 36) - 4, row = lv.grid[ty], was = row.slice(), lower = lv.grid[ty + 1], wasLower = lower.slice(); for (const r of [row, lower]) for (let i = 1; i < r.length - 1; i++) r[i] = liquid;
+    const dip = () => { me.x = x; me.y = (ty + 1) * 36 - me.h + 20; me.vx = me.vy = 0; lv.kill(me, liquid === '~' ? 'water' : 'lava'); };
+    rec.said = { x, y, level: lv, at: bus.now }; dip(); assert(!me.dead && lv.deaths === deaths && Math.abs(me.y - y) < 1, 'A guess of the host is no fall while the guest is safe');
+    rec.said = { x, y, level: lv, at: bus.now - 1600 }; assert(!host.guestStillSafe(lv, Object.assign(me, { y: (ty + 1) * 36 - me.h + 20 })), 'A guest silent for long is not waited for');
+    rec.said = { x, y: me.y, level: lv, at: bus.now }; assert(!host.guestStillSafe(lv, me), 'In the water on its own phone it is a fall'); const mate = lv[kind === 'fire' ? 'water' : 'fire'], my = mate.y; mate.y = me.y; assert(!host.guestStillSafe(lv, mate), 'The host’s own hero needs no second word'); mate.y = my;
+    dip(); assert(me.dead && lv.deaths === deaths + 1, 'A real fall still counts'); row.splice(0, row.length, ...was); lower.splice(0, lower.length, ...wasLower);
+    phone1.Game.startLevel(0, true); bus.advance(200); frames(20); const there = phone2.Game.level, hero = there[kind], from = hero.x, word = at => { const s = JSON.parse(JSON.stringify(host.buildWorldSnapshot(phone1.Game.level))); s[kind === 'fire' ? 'f' : 'w'][0] = at; guest.applyWorldSnapshot(s); };
+    guest.flushGuestInput(bus.now); hero.x = from + 200; word(from); assert(hero.x === from + 200, 'A place passed a moment ago does not pull the guest back');
+    word(from + 420); assert(hero.x > from + 250, 'A place it never was still corrects the guest'); hero.x = from + 200; bus.now += 1100; word(from); assert(hero.x < from + 150, 'After a second an old place corrects it too');
+    phone1.Game.startLevel(0, true); bus.advance(200); frames(5);
+    console.log('PASS late messages: no false fall on the host, no pull back on the guest');
+  }
+
   // 7. Test TV / Laptop Screen + 2 Phone Pure Gamepad Remotes mode
   const tvScreen = createPhoneInstance(bus);
   tvScreen.NetCoop.mode = 'tv';

@@ -59,6 +59,8 @@ const S5Devices = (() => {
     cartFork(x, y) { tone(330, .1, 'square', .06, 120); ring(x, y, '#ffffff', 34, .3); },
     cartBump(x, y) { tone(120, .16, 'square', .09, -40); noise(.1, .14, 0, 900); puffs(x, y - 14, 5, '#d9cdf0', 0, -20, 4); },
     cartStop(x, y) { noise(.18, .12, 0, 1100); tone(196, .18, 'triangle', .1, -50); },
+    cartLever(x, y) { Audio.lever(); ring(x, y, '#ffd166', 34, .3); },
+    glowWake(x, y, g) { tone(740, .16, 'sine', .05, 120); ring(x, y, '#bff3ff', g.w / 2 + 8, .35); },
     glow(x, y, g) { tone(988, .3, 'sine', .09, 90); tone(1480, .35, 'sine', .05, 0, .05); fx.sparkle(x, y, '#ffe27a', 8); ring(x, y, '#ffe27a', g.w / 2 + 14, .4); },
     glowFade() { for (const d of [0, .3, .6]) tone(740, .07, 'sine', .07, -60, d); },
     glowOut(x, y) { tone(440, .24, 'sine', .07, -220); puffs(x, y, 5, '#8d7bd0', 0, 10, 4); },
@@ -225,7 +227,7 @@ const S5Devices = (() => {
         for (const q of c.ends) { const away = Math.hypot(c.x - q.x, c.y - q.y) > 70; line([[q.x, q.y - 4], [q.x, q.y - 30]], INK, 7); line([[q.x, q.y - 4], [q.x, q.y - 30]], '#8296ad', 3); ink(away ? '#ffd65a' : '#8a74cc', () => { ctx.arc(q.x, q.y - 30, 9, Math.PI, 0); ctx.closePath(); }, 2.6); if (away) ink('#fff7e6', () => disc(q.x, q.y - 29, 2.6), 1.6); }
         if (c.when) { const q = c.tracks[1].pts[c.tracks[1].legs.findIndex(l => l.from >= c.fork - .5)] || c.tracks[1].pts[0], on = lv.trigger(c.when), leg = c.tracks[on ? 1 : 0].legs.find(l => l.from >= c.fork - .5); if (leg) { ctx.save(); ctx.translate(q.x, q.y + 14); ctx.rotate(Math.atan2(leg.dy, leg.dx)); ink(on ? '#47c49a' : '#ffd65a', () => { ctx.moveTo(-10, -4); ctx.lineTo(3, -4); ctx.lineTo(3, -9); ctx.lineTo(14, 0); ctx.lineTo(3, 9); ctx.lineTo(3, 4); ctx.lineTo(-10, 4); ctx.closePath(); }, 2.6); ctx.restore(); } }
       }
-      for (const g of lv.glows) art('glow', { x: g.x, y: g.y, w: g.w, h: g.h > SLAB ? g.h : undefined, light: g.kept ? 1 : g.left > 1 ? .3 + .7 * (g.left - 1) / Math.max(.1, g.sec - 1) : g.left * .29 });
+      for (const g of lv.glows) { art('glow', { x: g.x, y: g.y, w: g.w, h: g.h > SLAB ? g.h : undefined, light: g.kept ? 1 : g.left > 1 ? .3 + .7 * (g.left - 1) / Math.max(.1, g.sec - 1) : g.left * .29 }); }
       for (const s of lv.songs) if (s.board) board(s);
       for (const c of lv.chimes) chime(c);
       for (const e of lv.echoes) art('echo', { x: e.px, y: e.py, k: clamp(e.t / (e.tape?.length ? e.tape.length / 120 : e.sec), 0, 1), state: e.state });
@@ -255,6 +257,14 @@ const S5Devices = (() => {
       for (const r of lv.blows) if (r.hero) { const p = r.hero, x = midX(p), y = midY(p), a = calm() ? 0 : Render.t * 11; for (const [c, w] of [[INK, 6.4], ['#ffd65a', 3.2]]) { pen(c, w); for (const q of [0, Math.PI]) { ctx.beginPath(); ctx.arc(x, y, 34, a + q, a + q + 1.9); ctx.stroke(); } } }
     }]
   };
+  // A bridge that holds only one hero wears that hero's colour and sign.
+  S.back.push(lv => {
+    for (const b of lv.bridges) if (b.elem === 'fire' || b.elem === 'water') {
+      const hot = b.elem === 'fire', c = hot ? '#ff8a3c' : '#4fb8f5', on = b.active; ctx.globalAlpha = on ? 1 : .6; if (on) { ctx.fillStyle = c; ctx.globalAlpha = .8; ctx.beginPath(); ctx.roundRect(b.x + 3, b.y + 1, b.w - 6, SLAB - 2, 5); ctx.fill(); ctx.globalAlpha = 1; line([[b.x + 7, b.y + 3.5], [b.x + b.w - 7, b.y + 3.5]], hot ? '#ffe0a8' : '#d8f6ff', 2.2); }
+      for (let x = b.x + (b.w % (2 * T) ? b.w / 2 : T); x < b.x + b.w; x += 2 * T) ink(c, () => { const y = b.y + SLAB / 2; ctx.moveTo(x, y - 12); ctx.quadraticCurveTo(x + 10, y - (hot ? 2 : 0), x + 7, y + 5); ctx.quadraticCurveTo(x, y + 13, x - 7, y + 5); ctx.quadraticCurveTo(x - 10, y - (hot ? 2 : 0), x - (hot ? 3 : 0), y - (hot ? 4 : 12)); ctx.closePath(); }, 2.4);
+      ctx.globalAlpha = 1;
+    }
+  });
   const pass = (name, list, before) => { const draw = Render[name]; Render[name] = function (level) { const go = () => { if (level.devices) for (const f of S[list]) { ctx.save(); try { f(level); } finally { ctx.restore(); } } }; if (before) go(); draw.call(this, level); if (!before) go(); }; };
   pass('rings', 'back'); pass('particles', 'front', true);
 
@@ -263,6 +273,7 @@ const S5Devices = (() => {
     const r = []; if (!this.powers) return r;
     for (const p of this.pips) { r.push([midX(p), midY(p), p.flame > 0 ? 130 : 66, .9]); if (p.flame > 0) { const q = this.flameRect(p); r.push([midX(q), midY(q), 90, .95]); } }
     for (const g of this.glows || []) { const k = g.left ? (g.left < 1 && !g.kept && Math.floor(g.left * 8) % 2 ? .5 : .95) : .4; for (let x = T / 2; x < g.w; x += T) r.push([g.x + x, g.y + g.h / 2, g.left ? 84 : 26, k]); }
+    for (const b of [...this.buttons, ...this.levers, ...this.timers]) r.push([b.x + T / 2, b.y + T / 2, 34, .7]); for (const b of this.bridges) if (!b.active) r.push([midX(b), b.y + 6, b.w / 2 + 14, .4]);
     for (const b of this.braziers || []) r.push([b.x + T / 2, b.y + T / 2, b.on ? 120 : 24, b.on ? .95 : .5]);
     for (const e of this.echoes || []) { r.push([e.px, e.py - 32, 52, .8]); if (e.live) r.push([midX(e), midY(e), 90, .85]); }
     for (const c of this.carts || []) { r.push([c.x, c.y - 20, 80, .85]); for (const q of c.ends) r.push([q.x, q.y - 26, 30, .6]); }
@@ -273,6 +284,30 @@ const S5Devices = (() => {
     return r;
   };
 
+  // In the darkest mines every floor, wall and pool keeps a thin line of light: a phone in the sun must still show where to stand.
+  // A stone that is out still shows its place: gold with a star if a touch will light it, grey and crossed out while its switch is off.
+  const unlit = level => {
+    for (const g of level.glows) {
+      if (g.left) continue; const ready = g.awake, x = midX(g), y = g.y + Math.max(13, g.h) / 2; ctx.save(); ctx.globalAlpha = ready ? .95 : .6;
+      for (const [c, w] of [[INK, 6.4], [ready ? '#ffe08a' : '#b9b2cc', 3]]) { pen(c, w); ctx.setLineDash(ready ? [] : [5, 8]); ctx.beginPath(); ctx.roundRect(g.x + 2, g.y + 1, g.w - 4, Math.max(13, g.h - 2), 6); ctx.stroke(); } ctx.setLineDash([]);
+      if (ready) ink('#ffe08a', () => star(x, y, 9, 4, .4), 2); else { line([[x - 6, y - 6], [x + 6, y + 6]], '#b9b2cc', 3); line([[x - 6, y + 6], [x + 6, y - 6]], '#b9b2cc', 3); } ctx.restore();
+    }
+  };
+  const edges = { level: null, floor: null, wall: null, pools: {} }, darkness = Render.darkness;
+  Render.darkness = function (level) {
+    darkness.call(this, level); if (level.glows?.length) unlit(level); if (!level.powers || !(level.dark >= .45)) return;
+    if (edges.level !== level) {
+      const floor = new Path2D(), wall = new Path2D(), pools = { L: new Path2D(), '~': new Path2D(), G: new Path2D() }, at = (x, y) => level.grid[y]?.[x], stone = (x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || at(x, y) === SOLID;
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+        if (pools[at(x, y)] && at(x, y - 1) !== at(x, y)) { pools[at(x, y)].moveTo(x * T, y * T + 7); pools[at(x, y)].lineTo(x * T + T, y * T + 7); } if (!stone(x, y)) continue;
+        if (!stone(x, y - 1)) { floor.moveTo(x * T, y * T); floor.lineTo(x * T + T, y * T); } if (!stone(x, y + 1)) { wall.moveTo(x * T, y * T + T); wall.lineTo(x * T + T, y * T + T); }
+        if (!stone(x - 1, y)) { wall.moveTo(x * T, y * T); wall.lineTo(x * T, y * T + T); } if (!stone(x + 1, y)) { wall.moveTo(x * T + T, y * T); wall.lineTo(x * T + T, y * T + T); }
+      }
+      Object.assign(edges, { level, floor, wall, pools });
+    }
+    ctx.save(); ctx.lineCap = 'round'; for (const [path, c, w, a] of [[edges.wall, '#a394e0', 2.4, .5], [edges.floor, '#d6ccff', 3.6, .85], [edges.pools.L, '#ff9a4d', 4, .9], [edges.pools['~'], '#5cc4ff', 4, .9], [edges.pools.G, '#a6e85a', 4, .9]]) { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(path); } ctx.restore();
+  };
+
   /* ---- H: what each switch moves ---- */
   const at = (x, y) => ({ x, y });
   S.sources = [lv => [...lv.levers, ...lv.buttons, ...lv.timers, ...(lv.braziers || []), ...lv.sensors].map(s => [s.id, at(s.x + T / 2, s.y + T / 2), true]),
@@ -280,6 +315,7 @@ const S5Devices = (() => {
     lv => [...lv.carts.flatMap(c => [[c.far.id, c.ends[1] || c.ends[0]], [c.side.id, c.ends[2]]]).filter(q => q[0] && q[1]), ...lv.songs.map(s => [s.id, s.board || (lv.chimes[0] ? at(lv.chimes[0].x + T / 2, lv.chimes[0].y) : at(W / 2, H / 2))])],
     lv => lv.hearts.filter(h => h.id).map(h => [h.id, at(h.x, h.y - 34)])];
   S.users = [lv => [...lv.gusts.flatMap(g => [[g.when, at(midX(g), midY(g))], [g.until, at(midX(g), midY(g))]]), ...lv.mills.map(m => [m.when, at(m.x, m.y)]), ...lv.storms.map(s => [s.start, at(Math.max(30, s.x), H / 2)])],
+    lv => lv.glows.filter(g => g.when).map(g => [g.when, at(midX(g), g.y)]),
     lv => lv.carts.filter(c => c.when).map(c => { const l = c.tracks[1].legs.find(l => l.from >= c.fork - .5); return [c.when, l ? l.a : c.ends[0]]; }),
     lv => [...lv.shifts.filter(s => s.when).flatMap(s => s.slabs.map(q => [s.when, at(midX(q), midY(q))])), ...lv.pours.map(p => [p.when, at(p.x, p.y)]), ...lv.sneezes.map(s => [s.start, at(Math.max(30, s.x), H / 2)])]];
   const connections = Render.connections;

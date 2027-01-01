@@ -331,7 +331,7 @@ var S5Art = (() => {
   }
 
   /* =======================================================================
-     Realm III: the glowing mine at night. Crystals grow along her spine; one eye is half open.
+     Realm III: the glowing mine at night. Crystals grow along her spine; she sleeps on until room 60.
      ======================================================================= */
   const GEM = [['#2b7f93', '#56c6cb', '#b9f6ea'], ['#7a4fa8', '#b98be6', '#f0d9ff'], ['#a84f86', '#ee90bd', '#ffdcec']];
   // one crystal: a leaning prism with a lit and a shaded face; the foot sits on x,y
@@ -389,7 +389,7 @@ pen(g, 'rgba(72,62,122,.45)', 9); poly(g, hole); g.stroke(); pen(g, 'rgba(232,22
     g.fillStyle = p.body; blob(g, [[520, 690], [520, 560], [600, 500], [690, 540], [720, 600], [720, 690]]); g.fill();
     g.fillStyle = ramp(g, 0, 590, 0, 660, [p.top, p.body]); blob(g, [[620, 620], [680, 594], [800, 592], [880, 602], [896, 628], [860, 652], [640, 656]]); g.fill();
     pen(g, fade(p.line, .6), 5); g.beginPath(); for (const x of [824, 852]) { g.moveTo(x, 600); g.quadraticCurveTo(x + 15, 612, x + 13, 634); } g.stroke();
-    head(g, 700, 596, 1.34, { open: lerp(.46, .64, k), smile: lerp(.5, .8, k) }, p);
+    head(g, 700, 596, 1.34, { open: 0, smile: lerp(.5, .8, k) }, p);
     bloom(g, 712, 522, 84, '#ffe2a0', lerp(.16, .34, k));
     for (const [x, y, s, i, q] of [[560, 480, .5, 3, 0], [590, 470, .36, 4, 2]]) cluster(g, x, y, s, i, GEM[q].map(h => mix(h, '#b6b2e2', .25)), 4);
 

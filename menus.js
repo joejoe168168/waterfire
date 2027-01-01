@@ -269,6 +269,39 @@ const Coach = {
           ['water', 'Glide up the wall, fly over him and pull his tassel!', () => level.barons[0].hits || level.barons[0].state === 'dizzy'],
           ['fire', 'Once he is dizzy, jump and dash into the bell: BONG!', () => level.barons[0].hits]
         ],
+        // Realm III
+        31: [
+          ['fire', 'The crystal clock remembers you! Touch it, then run to the red button and wait.', () => level.echoes[0].state !== 'idle'],
+          [null, 'Now wait at the gate. Your echo does it all again and holds the button for you.', () => !level.barriers[0].active],
+          [null, 'The same trick again: clock, button, then onto the lift while your echo holds it.', () => level.players.some(p => p.onGround && p.y < 8 * T)],
+          [null, 'Each of you has a lever for the other one’s gate.', () => level.barriers.slice(1).every(b => !b.active)]
+        ],
+        32: [
+          ['fire', 'Jay lights the clock rune, then jumps into the cart. Hurry through the gate!', () => level.levers[0].state],
+          ['water', 'The cart comes to whoever waits at its rail. Jac rides too.', () => w.deck === level.carts[0].deck],
+          ['water', 'Jac can brake: run against the ride and the cart stops. Stop below the lever!', () => !level.barriers[1].active]
+        ],
+        33: [
+          [null, 'Touch a dark stone and it glows. It is solid only while it glows!', () => level.glows.some(g => g.on)],
+          [null, 'Jay climbs over the lava side, Jac over the water. Each lever lays a bridge for the other.', () => level.bridges.every(b => b.active)]
+        ],
+        38: [
+          [null, 'One rides. The other holds the button: then the arrow turns and the cart goes uphill.', () => level.carts[0].side.on],
+          [null, 'Now the one up there helps the one down here.', () => level.players.every(p => p.y < 9 * T)]
+        ],
+        39: [
+          [null, 'Ring the crystals in order: 1 red, 2 orange, 3 yellow, 4 green, 5 blue.', () => level.songs[0].k > 1],
+          ['water', 'The yellow one is far away. Record Jac ringing it, then run back down!', () => level.songs[0].on]
+        ],
+        42: [
+          ['water', 'Jac steers the cart: run against the ride to brake, let go to roll on.', () => level.carts[0].mode === 'halt'],
+          ['fire', 'Waterfalls push Jay off! Hop out before one, and back in after it.', () => f.deck === level.carts[0].deck]
+        ],
+        45: [
+          ['fire', 'It does what Jay did six seconds ago. Run over the glowing plate, then get away!', () => level.copycats[0].hits > 0],
+          [null, 'Stand still and it cannot hurt you. Now Jay holds the button, and Jac runs over the other plate.', () => level.copycats[0].hits > 1],
+          [null, 'Two kittens! Be on both plates at the same time, then both run.', () => level.copycats[0].hits > 2]
+        ],
         // Realm IV
         46: [[null, 'Two sets of stones take turns. When yours starts to blink, jump to the next one!', () => level.players.some(p => p.onGround && p.y < 11 * T)]],
         47: [

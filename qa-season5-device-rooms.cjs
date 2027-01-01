@@ -39,6 +39,8 @@ const ROOMS = {
     shots: [{ act: (l, go, place) => { place(l.fire, 16.9); place(l.water, 18); go(.2); place(l.water, 11.1); place(l.fire, 15); go(.6); }, cut: [7, 13, 14, 7], label: 'Hearts: touched by one, woken by two' }] },
   sneeze: { no: 59, def: room([{ t: 'sneeze', end: 20 }], [[10, 18, '#', 3], [15, 17, '#', 2, 2]]),
     shots: [{ act: (l, go, place) => { place(l.fire, 7); place(l.water, 11.5, 18); l.fire.x += 70; go(5); }, cut: [0, 5, 15, 15], label: 'The sneeze' }, { act: (l, go, place) => { place(l.fire, 21); place(l.water, 22); go(1.45); } }] },
+  copycat: { no: 45, def: room([{ t: 'copycat', x: 15, y: 13, id: 'K', plates: [{ x: 8, y: 18, phase: 1 }, { x: 23, y: 18, phase: 2, on: 'B' }] }, { t: 'button', x: 5, y: 18, id: 'B' }], [[13, 14, '#', 5]]),
+    shots: [{ act: (l, go, place) => { place(l.water, 27); place(l.fire, 11); go(2.2); go(.5, { fire: { dir: -1 } }); go(1, { fire: { dir: 1, jump: true } }); go(5); }, cut: [3, 8, 18, 12], label: 'The Copycat, six seconds behind Jay' }] },
   mother: { no: 60, def: room([{ t: 'heart', x: 6, y: 18, id: 'H' }, { t: 'mother', x: 15, y: 17, id: 'M', back: { x: 12, y: 18, w: 7 } }, { t: 'shift', id: 'M', blocks: [{ x: 12, y: 18, w: 7, h: 1, to: { x: 12, y: 9 } }] }]),
     shots: [{ act: (l, go, place) => { place(l.fire, 6.2); place(l.water, 7); go(1); place(l.fire, 14, 18); place(l.water, 16, 18); go(4); }, cut: [3, 5, 18, 15], label: 'The mother dragon wakes' }] }
 };

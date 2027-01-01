@@ -3,13 +3,13 @@
    Season 5 — The Last Dragon: what lives in the rooms. Realm III, Crystal Mines:
      echo     a clock plate records a hero for some seconds, then a see-through double does the same once.
      cart     a mine cart on rails. Who is aboard sets its speed; Jac can brake it, also halfway.
-     glow     a platform that exists only while lit.
+     glow     a platform that exists only while lit; with `when` it can be lit only while that switch is on.
      chime    a stone that sounds when a hero or an echo steps on it;  song: the order that opens something.
    Built on S5Kit (season5-mechanics-2.js). Dark rooms are drawing only: season5-view-2.js.
    ========================================================================= */
 const MINES = {
   ECHO: { SEC: 6, MIN: 0.5, HEAD: 36, PARK: -600 },                 // s recorded, s worth repeating after a fall, px width of its head to stand on, where it waits
-  CART: { SPEED: 150, FAST: 1.5, SLOW: 0.6, BELL: 0.5, GAIN: 300, BRAKE: 500, W: 60, FLOOR: 10, SIDE: 34, STEP: 13, AGAIN: 0.25, CALL: 1.15, CLACK: 72 }, // px/s, factors for Jay alone and Jac alone, s of bell before it leaves, px/s², px/s², px of floor, px above the rail, px height of the sides, px it lifts a boarding body, s against the front wall to start again, tiles either side of its end that call it, px between clacks
+  CART: { SPEED: 150, FAST: 1.5, SLOW: 0.6, BELL: 0.5, SCOOP: 0.9, GAIN: 300, BRAKE: 500, W: 60, FLOOR: 10, SIDE: 34, STEP: 13, AGAIN: 0.25, CALL: 1.15, CLACK: 72 }, // px/s, factors for Jay alone and Jac alone, s of bell before it leaves, the same when it picked up its caller on arriving, px/s², px/s², px of floor, px above the rail, px height of the sides, px it lifts a boarding body, s against the front wall to start again, tiles either side of its end that call it, px between clacks
   GLOW: { SEC: 4, WARN: 1, NEAR: 3.3, EDGE: 6 },                    // s, s it blinks, tiles to the middle of a burning bowl, px around it that count as a touch
   CHIME: { REST: 0.3 }                                              // s before the same stone sounds again
 };
@@ -36,14 +36,14 @@ const MINES = {
       const shut = p => e.loop && (p[0].x !== p[p.length - 1].x || p[0].y !== p[p.length - 1].y) ? [...p, p[0]] : p, main = track(shut(e.path)), tracks = [main];
       let fork = Infinity;
       if (e.alt) { tracks.push(track(shut([...e.path.slice(0, e.alt.at + 1), ...e.alt.path]))); fork = track(e.path.slice(0, e.alt.at + 1)).total; }
-      const c = { tracks, fork, when: e.alt?.when || null, speed: e.speed || C.CART.SPEED, loop: !!e.loop, way: 0, s: 0, v: 0, dir: 1, mode: 'wait', bell: 0, call: -1, aboard: 0, against: 0, laps: 0, clack: 0, hx: 1, x: main.pts[0].x, y: main.pts[0].y, angle: 0, blocked: false };
+      const c = { tracks, fork, when: e.alt?.when || null, speed: e.speed || C.CART.SPEED, loop: !!e.loop, way: 0, s: 0, v: 0, dir: 1, mode: 'wait', bell: 0, call: -1, fetch: false, aboard: 0, against: 0, laps: 0, clack: 0, hx: 1, x: main.pts[0].x, y: main.pts[0].y, angle: 0, blocked: false };
       c.deck = K.deck(lv, { x: c.x - C.CART.W / 2, y: c.y - C.CART.FLOOR, w: C.CART.W });
       c.ends = [main.pts[0], ...c.loop ? [] : tracks.map(t => t.pts[t.pts.length - 1])];
       c.far = { id: e.id || null, on: false }; c.side = { id: e.alt?.id || null, on: false };
       lv.carts.push(c); for (const q of [c.far, c.side]) { lv.cartEnds.push(q); if (q.id) lv.sources.push(q); }
     },
     glow(e, lv) {
-      const h = e.h || 1, g = { x: e.x * T, y: e.y * T, w: (e.w || 1) * T, h: h > 1 ? h * T : SLAB, sec: e.sec || C.GLOW.SEC, left: 0, on: false, touched: 0, kept: false };
+      const h = e.h || 1, g = { x: e.x * T, y: e.y * T, w: (e.w || 1) * T, h: h > 1 ? h * T : SLAB, sec: e.sec || C.GLOW.SEC, when: e.when || null, awake: !e.when, left: 0, on: false, touched: 0, kept: false };
       if (h > 1) { g.body = { x: g.x, y: g.y, w: g.w, h: g.h, on: false }; lv.blocks.push(g.body); } else g.body = K.deck(lv, { x: g.x, y: g.y, w: g.w, on: false });
       lv.glows.push(g);
     },
@@ -113,11 +113,13 @@ const MINES = {
       if (!q && e.t >= Math.max(e.tape.length * dt, e.tape.length ? 0 : e.sec)) { this.echoEnd(e); return; }
       K.carry(this, e.head, () => {
         const d = q || { dx: 0, dy: 0, g: true, face: e.face }; e.face = d.face;
-        const x = e.x; if (this.moveX(e, d.dx, true)) e.vx = 0; else e.vx = (e.x - x) / dt;
+        const x = e.x, y = e.y; let hard = this.moveX(e, d.dx, true); if (Math.abs(e.x - x) > Math.abs(d.dx) + 1) { e.x = x; hard = true; } // flush against a corner it must not come out on the far side
+        const over = Math.abs(e.x - x - d.dx) > .01 && d.dy && this.roomAt(e, x + d.dx, y + d.dy); if (over) { e.x = x + d.dx; e.y = y + d.dy; hard = false; } // the hero slipped over an edge or past a corner here
+        e.vx = hard ? 0 : (e.x - x) / dt;
         e.vy = d.g ? Math.min(MAX_FALL, (e.deck || e.onGround ? 0 : Math.max(0, e.vy)) + GRAV * dt) : d.dy / dt;
-        const fall = e.vy, hit = this.moveY(e, e.vy * dt);
-        e.onGround = !!hit && fall > 0; e.lift = e.onGround && hit !== 'tile' && !hit.isDeck && !hit.deck ? hit : null; if (e.lift) { e.liftX = e.lift.x; e.liftY = e.lift.y; }
-        if (hit) e.vy = 0;
+        const fall = e.vy, hit = over ? null : this.moveY(e, e.vy * dt);
+        e.onGround = over ? d.g : !!hit && fall > 0; e.lift = e.onGround && hit && hit !== 'tile' && !hit.isDeck && !hit.deck ? hit : null; if (e.lift) { e.liftX = e.lift.x; e.liftY = e.lift.y; }
+        if (hit || over) e.vy = 0;
         e.head.x = e.x + e.w / 2 - e.head.w / 2; e.head.y = e.y;
       }, dt);
       if (e.y > H) { this.echoEnd(e); return; }
@@ -142,15 +144,16 @@ const MINES = {
       }
       const on = K.carry(this, d, null, dt), crates = on.filter(m => m.isBox), crew = this.players.filter(p => !p.dead && (on.includes(p) || crates.includes(p.standing))), jay = crew.some(p => p.kind === 'fire'), jac = crew.find(p => p.kind === 'water'), aboard = (jay ? 1 : 0) + (jac ? 2 : 0);
       const boarded = aboard & ~c.aboard; c.aboard = aboard;
+      for (const p of this.players) if (crew.includes(p)) p.hopFrom = d; else if (p.hopFrom === d && (p.dead || p.ride || p.onGround)) p.hopFrom = null;
       // A touch at an end it is not at calls it there.
       const reach = R.CALL * T;
-      if (!crew.length && c.call < 0) c.ends.forEach((q, i) => { if (c.call < 0 && Math.hypot(c.x - q.x, c.y - q.y) > reach + 40 && this.players.some(p => !p.dead && p.onGround && Math.abs(midX(p) - q.x) < reach && Math.abs(p.y + p.h - q.y) < 12)) { c.call = i; c.mode = 'bell'; c.bell = R.BELL; this.cue('cartCall', q.x, q.y, c); } });
+      if (!crew.length && c.call < 0) c.ends.forEach((q, i) => { if (c.call < 0 && Math.hypot(c.x - q.x, c.y - q.y) > reach + 40 && this.players.some(p => !p.dead && p.onGround && Math.abs(midX(p) - q.x) < reach && Math.abs(p.y + p.h - q.y) < 12)) { c.call = i; c.fetch = true; c.mode = 'bell'; c.bell = R.BELL; this.cue('cartCall', q.x, q.y, c); } });
       if (boarded) c.call = -1;
       const along = c.dir * c.hx, push = crew.some(p => p.vx * along > 20 && (along > 0 ? p.x + p.w > d.x + d.w - 3 : p.x < d.x + 3));
       const brake = jac && jac.vx * along < -20 && (along > 0 ? jac.x < d.x + 3 : jac.x + jac.w > d.x + d.w - 3);
       if (c.mode === 'wait' || c.mode === 'halt') {
         c.v = 0; c.against = push && c.mode === 'halt' ? c.against + dt : 0;
-        if (boarded || c.against > R.AGAIN) { c.mode = 'bell'; c.bell = R.BELL; c.against = 0; this.cue('cartBell', c.x, c.y, c); }
+        if (boarded || c.against > R.AGAIN) { c.mode = 'bell'; c.bell = R.BELL; c.against = 0; c.fetch = false; this.cue('cartBell', c.x, c.y, c); }
       } else if (c.mode === 'bell') {
         if (boarded) c.bell = R.BELL;
         if (!crew.length && c.call < 0) { c.mode = c.s > 0 && c.s < total() ? 'halt' : 'wait'; }
@@ -158,7 +161,7 @@ const MINES = {
       }
       if (c.mode === 'run') {
         if (c.call >= 0 && !c.loop) { const goal = Math.max(0, c.call - 1); c.dir = c.call === 0 || (c.way !== goal && c.s > c.fork) ? -1 : 1; }
-        const goal = c.speed * (crew.length === 1 ? (jay ? R.FAST : R.SLOW) : 1);
+        const up = this.players.filter(p => p.hopFrom === d), goal = c.speed * (up.length === 1 ? (up[0].kind === 'fire' ? R.FAST : R.SLOW) : 1); // whoever hops still counts, or the cart would not be there for the landing
         if (brake) { c.v = toward(c.v, 0, R.BRAKE * dt); this.cue('cartBrake', c.x - along * 24, c.y, c); if (!c.v) { c.mode = 'halt'; this.cue('cartStop', c.x, c.y, c); } }
         else c.v = toward(c.v, goal, R.GAIN * dt);
         if (c.v) this.rollCart(c, dt);
@@ -182,7 +185,15 @@ const MINES = {
       if (this.cartShut(c, next)) { if (!c.blocked) this.cue('cartBump', c.x + c.dir * c.hx * 34, c.y, c); c.blocked = true; c.v = 0; return; }
       c.blocked = false; c.clack += c.v * dt; if (c.clack > C.CART.CLACK) { c.clack = 0; this.cue('cartRoll', c.x, c.y, c); }
       K.carry(this, c.deck, () => this.cartPut(c, s), dt);
-      if (stop) { c.mode = 'wait'; c.v = 0; c.call = -1; c.deck.vx = 0; this.cue('cartStop', c.x, c.y, c); }
+      if (stop) { c.mode = 'wait'; c.v = 0; c.call = -1; c.deck.vx = 0; this.cue('cartStop', c.x, c.y, c); if (c.fetch && c.aboard) { c.mode = 'bell'; c.bell = C.CART.SCOOP; this.cue('cartBell', c.x, c.y, c); } c.fetch = false; } // whoever called it and was scooped up is taken along
+    },
+
+    // A hero whom a cart carries past a lever, or who jumps past it out of a moving cart, throws it as if walking.
+    cartLevers() {
+      for (const p of this.players) {
+        const way = p.dead || Math.abs(p.vx) >= 5 ? 0 : p.deck ? p.deck.vx : p.drift || 0; if (Math.abs(way) < 20) continue;
+        for (const l of this.levers) { const want = way > 0 ? 1 : 0; if ((l.only && p.kind !== l.only) || l.state === want || !overlap(p, { x: l.x + 6, y: l.y + 4, w: T - 12, h: T - 4 })) continue; l.state = want; this.cue('cartLever', l.x + T / 2, l.y + T / 2, l); }
+      }
     },
 
     /* ---- glowing platforms ---- */
@@ -192,7 +203,9 @@ const MINES = {
       for (const p of this.players) if (p.ride && !p.dead && overlap(p, r)) touched |= who(p);
       const bowl = (this.braziers || []).some(b => b.on && Math.hypot(clamp(b.x + T / 2, g.x, g.x + g.w) - b.x - T / 2, clamp(b.y + T / 2, g.y, g.y + g.h) - b.y - T / 2) <= G.NEAR * T);
       g.kept = bowl || this.pips.some(p => p.flame > 0 && overlap(this.flameRect(p), g));
-      const fresh = (touched & ~g.touched) || g.kept; g.touched = touched;
+      const up = g.awake; g.awake = !g.when || this.trigger(g.when); // asleep it cannot be lit, but what glows fades in its own time
+      if (g.awake && !up) this.cue('glowWake', midX(g), midY(g), g);
+      const fresh = g.awake && ((touched & ~g.touched) || g.kept || (touched && !up)); g.touched = touched;
       g.left = fresh ? g.sec : Math.max(0, g.left - dt);
       if (g.left && !was) this.cue('glow', midX(g), midY(g), g);
       if (was > G.WARN && g.left && g.left <= G.WARN) this.cue('glowFade', midX(g), midY(g), g);
@@ -226,6 +239,7 @@ const MINES = {
     lists: ['echoes', 'carts', 'cartEnds', 'glows', 'chimes', 'songs'], build,
     step(lv, dt) {
       for (const c of lv.carts) lv.updateCart(c, dt);
+      if (lv.carts.length) lv.cartLevers();
       for (const e of lv.echoes) lv.updateEcho(e, dt);
       for (const g of lv.glows) lv.updateGlow(g, dt);
       lv.updateChimes(dt);

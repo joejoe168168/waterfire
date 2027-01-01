@@ -249,7 +249,7 @@ if (part('random')) {
       for (const k of ['fire', 'water']) if (!hold[k] || !hold[k].n--) hold[k] = { n: 5 + rnd(30), dir: rnd(5) ? (rnd(2) ? 1 : -1) : 0, jump: !!rnd(2) };
       Q.tick(lv, hold); ticks++;
       for (const p of [...lv.players.filter(p => !p.dead), ...lv.pips.filter(p => !p.egg)]) {
-        assert(Number.isFinite(p.x + p.y + p.vx + p.vy), 'a number went bad'); const k = p.kind, body = { ...p, x: 0, y: 0, w: p.w - 4, h: p.h - 4 }, lets = lv.barriers.filter(b => b.pass?.has(p)); // a gate that closed on a hero lets that hero walk out
+        assert(Number.isFinite(p.x + p.y + p.vx + p.vy), 'a number went bad'); const k = p.kind, body = { ...p, x: p.x + 2, y: p.y + 2, w: p.w - 4, h: p.h - 4 }, lets = lv.barriers.filter(b => b.pass?.has(p)); // a gate that closed on a hero lets that hero walk out
         for (const b of lets) b.pass.add(body); const inside = !lv.roomAt(body, p.x + 2, p.y + 2); for (const b of lets) b.pass.delete(body);
         if (!inside) { stuck[k] = 0; from[k] = null; } else { stuck[k]++; from[k] ||= { x: p.x, y: p.y }; } assert(stuck[k] < 40 || Math.hypot(p.x - from[k].x, p.y - from[k].y) > T / 2, /* a slow glide down through a slab is fine */ `S5-${no}: ${k} wedged at ${(p.x / T).toFixed(1)},${(p.y / T).toFixed(1)}`);
       }

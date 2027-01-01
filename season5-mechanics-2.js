@@ -22,7 +22,7 @@
 const CLIFFS = {
   GUST: { WARN: 0.6, WALK: [90, 230], GLIDE: [180, 300], RISE: [150, 230], LIFT: 90, SOFT: 300, SHADOW: 2.5, KITE: 110, KITE_SINK: 40, CRATE: 60, BRIM: 1.2 }, // s, px/s for force 1 and 2: on foot, gliding, gliding upward; force 2 lifts anyone, px/s; fastest fall in a soft up gust, tiles, px/s, px/s less climb in a side wind, px/s a crate slides back with `crates`, tiles outside the wind from which a friend or a crate still shelters
   SEESAW: { HIGH: 34, TRAVEL: 21.6, EVEN: 1.5, RATE: 3, SLAM: 14, HIT: 200, GAIN: 1.25, MIN: 560, MAX: 900, ARM: 0.75, ROOM: 0.35, STEP: 17 }, // px above the floor when level, px up and down, tile-weights for a full tilt, tilts/s normally and after a hit, px/s that count as a hit, throw = GAIN x speed within MIN..MAX px/s, tiles from the pivot, share of the travel needed, px it lets a walker step up
-  BELL: { W: 58, H: 50, CROWN: 30, DECK: 50, PUSH: 700, DASH: 480, DRAG: 0.14, MAX: 1.2, FAST: 260, THROW: 200, RING: 0.5, RINGS: 3, BOUNCE: 0.35 }, // px, px/s² by walking, px/s after a dash, slowing per s, rad, px/s to break stone, px/s to throw a crate, rad for a ring, s the switch stays on, rebound
+  BELL: { W: 58, H: 50, CROWN: 30, DECK: 50, PUSH: 700, DASH: 480, DRAG: 0.14, MAX: 1.2, FAST: 260, THROW: 200, RING: 0.5, RINGS: 3, BOUNCE: 0.35, HEARD: 190 }, // px, px/s² by walking, px/s after a dash, slowing per s, rad, px/s to break stone, px/s to throw a crate, rad for a ring, s the switch stays on, rebound, px a hero may be off when the other phone reports a hit
   MILL: { W: 2, EASE: 1.5 },                                       // tiles, 1/s to start and stop
   SWAY: { FLAT: 16, SAG: 54, FIRST: 0.35, EACH: 0.25, SPRING: 70, DAMP: 9 }, // px level at either end, px at most, share of it for any load and per unit of weight, 1/s², 1/s
   TARGET: { R: 20, SPEED: 300 },                                   // px, px/s
@@ -174,9 +174,9 @@ const S5Kit = (() => {
   // A hero on a moving floor is where it stands on that floor, however late the message is.
   const packPower = Player.prototype.packPower;
   Player.prototype.packPower = function (level) {
-    const v = packPower.call(this, level); if (!level.devices) return v;
+    const v = packPower.call(this, level);
     const slab = this.standing?.slab ? level.plats.indexOf(this.standing) : -1, d = this.deck || (slab < 0 ? null : this.standing);
-    return [...v, !d ? -1 : this.deck ? level.decks.indexOf(d) : SLABS + slab, d ? Math.round(this.x - d.x) : 0];
+    return [...v, !d ? -1 : this.deck ? level.decks.indexOf(d) : SLABS + slab, d ? Math.round(this.x - d.x) : 0, this.dashes, this.rang, this.rangBell]; // 8 to 12: floor, place on it, dashes, bells rammed, the last of them
   };
   Level.prototype.onDeck = function (p, pkt) {
     const i = pkt.pw?.[8], d = i >= SLABS ? this.plats[i - SLABS] : this.decks?.[i]; if (!d || !(d.on || d.slab) || !Number.isFinite(pkt.pw[9])) return;
@@ -317,6 +317,14 @@ const S5Kit = (() => {
       for (let y = Math.floor(r.y / T); y <= Math.floor((r.y + r.h) / T); y++) for (let x = Math.floor(r.x / T); x <= Math.floor((r.x + r.w) / T); x++) if (this.solid(x, y)) return true;
       return this.plats.some(p => p.gate && overlap(r, p)) || this.blocks.some(p => p.on && overlap(r, p));
     },
+    ramBell(b, m) {
+      const d = m.dashDir, q = this.bellMid(b); b.v = d * Math.max(b.v * d, C.BELL.DASH / b.len); m.belled = this.time + .3; m.rang++; m.rangBell = this.bells.indexOf(b); this.cue('bellHit', q.x, q.y, b);
+    },
+    // the other phone says its hero rammed this bell
+    heardBell(m, b) {
+      if (!b || m.dead || m.belled > this.time) return; const q = this.bellMid(b); if (Math.hypot(midX(m) - q.x, midY(m) - q.y) > C.BELL.HEARD) return;
+      this.ramBell(b, m); m.dashT = 0;
+    },
     updateBell(b, dt) {
       const B = C.BELL, r = this.bellBox(b), mid = midX(r), speed = () => b.v * b.len * Math.cos(b.a);
       b.cool = Math.max(0, b.cool - dt); b.rings = Math.max(0, b.rings - dt); b.on = b.rings > 0;
@@ -330,7 +338,7 @@ const S5Kit = (() => {
           continue;
         }
         if (m.dashT > 0) {
-          if (!(m.belled > this.time)) { const d = m.dashDir; b.v = d * Math.max(b.v * d, B.DASH / b.len); m.belled = this.time + .3; m.dashT = 0; m.vx = d * 60; this.cue('bellHit', mid, midY(r), b); }
+          if (!(m.belled > this.time)) { this.ramBell(b, m); m.dashT = 0; m.vx = m.dashDir * 60; }
           continue;
         }
         const pushing = m.vx * side > 20;

@@ -13,6 +13,8 @@
   const BC_PREFIX = 'wf-agy-v4-bc-';
   const ROOM_TIMEOUT = 12000;
   const INPUT_TIMEOUT = 500;
+  const SAID_MS = 1500; // how long the guest's last word about its own hero is trusted over the host's guess
+  const TRAIL_MS = 1000; // how far back the guest remembers where its hero was
   const DEFAULT_ICE = window.WATERFIRE_ICE_SERVERS || [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
@@ -58,6 +60,7 @@
     fairyLease: { i: -1, owner: null, until: 0 },
     _lastSnapAt: 0,
     _lastInputAt: 0,
+    myTrail: [],
     _lastPingAt: 0,
     _applyingHost: false,
     generation: 0,
@@ -642,6 +645,7 @@
         dst.j = msg.j ? 1 : 0;
         if (Number.isSafeInteger(msg.jSeq) && msg.jSeq > dst.jSeq) dst.jSeq = msg.jSeq;
         if (!rec.pad && this.mode === 'coop' && [msg.x, msg.y, msg.vx, msg.vy].every(Number.isFinite)) {
+          rec.said = { x: msg.x, y: msg.y, level: Game.level, at: rec.lastInputAt };
           this.reconcileGuestHeroOnHost(rec.hero, msg);
         }
         if (msg.fd && Game.state === 'play' && Game.level?.fairies.length &&
@@ -869,6 +873,29 @@
       return true;
     },
 
+    // Where would this hero be in something it cannot stand? The same test as the hazards of Level.update.
+    inHazard(lv, p, x, y) {
+      if (y > H + 50 || y < -120) return true;
+      const rows = [[y + p.h - 1, 1]]; if ((p.gravDir || 1) < 0) rows.push([y + 2, 0]);
+      for (const [at, feet] of rows) {
+        const ty = Math.floor(at / T); if (feet && y + p.h < ty * T + T * 0.55) continue;
+        for (let tx = Math.floor((x + 8) / T); tx <= Math.floor((x + p.w - 8) / T); tx++) {
+          const liq = lv.liquidAt(tx, ty); if (liq === 'goo' || (liq === 'lava' && p.kind === 'water') || (liq === 'water' && p.kind === 'fire')) return true;
+        }
+      }
+      return false;
+    },
+
+    // While a message is late the host walks the guest's hero on, maybe over an edge the guest has already jumped from.
+    // So a fall into water, lava or goo counts once the guest's own phone is in it too, or has been silent for SAID_MS.
+    guestStillSafe(lv, p) {
+      if (this.role !== 'host' || this.mode !== 'coop' || p.ride || p.cannon || !this.inHazard(lv, p, p.x, p.y)) return false;
+      const said = [...this.peers.values()].find(rec => rec.hero === p.kind && !rec.pad)?.said;
+      if (!said || said.level !== lv || performance.now() - said.at > SAID_MS || this.inHazard(lv, p, said.x, said.y)) return false;
+      if (this.clearCorrectionPath(lv, { x: said.x, y: said.y, w: p.w, h: p.h, kind: p.kind }, 0, 0)) { p.x = said.x; p.y = said.y; p.vx = p.vy = 0; }
+      return true;
+    },
+
     reconcileGuestHeroOnHost(heroKind, pkt) {
       const lv = Game.level;
       if (!lv || Game.state !== 'play' || Game.paused || lv.done || lv.dying > 0) return;
@@ -880,7 +907,7 @@
       if (dist > 190) return; // Ignore stale packet across respawn/teleport
       if (lv.powers && Array.isArray(pkt.pw)) {
         // Stone the guest dashed through breaks here too, before it can stand in the way of the correction.
-        if (pkt.pw[0] > 0) lv.dashInto({ x: Math.min(p.x, pkt.x) - 7, y: Math.min(p.y, pkt.y) + 2, w: p.w + Math.abs(dx) + 14, h: p.h + Math.abs(dy) - 4 });
+        if (pkt.pw[0] > 0 || p.missedDash(pkt.pw, lv)) lv.dashInto({ x: Math.min(p.x, pkt.x) - 7, y: Math.min(p.y, pkt.y) + 2, w: p.w + Math.abs(dx) + 14, h: p.h + Math.abs(dy) - 4 });
         p.takePower(pkt.pw, lv);
         if (p.ride) return; // the vine or Pip carries the hero
       }
@@ -1009,7 +1036,9 @@
 
       if (myP && myArr && !myP.cannon && myArr[8] < 0 && !(lv.powers && (myP.dead || myArr[7] || myP.ride))) {
         // Only nudge Guest's own hero on extreme divergence (> 110px, e.g. forced portal/gate shove)
-        if (Math.hypot(myArr[0] - myP.x, myArr[1] - myP.y) > 110) {
+        // A place it passed a moment ago is no divergence, only a late message: pulling it back there would spoil the jump.
+        const near = q => Math.hypot(myArr[0] - q.x, myArr[1] - q.y) <= 110, since = performance.now() - TRAIL_MS;
+        if (!near(myP) && !this.myTrail.some(q => q.level === lv && q.at > since && near(q))) {
           myP.x = lerp(myP.x, myArr[0], 0.5);
           myP.y = lerp(myP.y, myArr[1], 0.5);
         }
@@ -1214,6 +1243,8 @@
           pkt.gd = me.gravDir || 1; pkt.og = me.onGround ? 1 : 0;
           pkt.fc = me.face || 1; pkt.cn = me.cannon ? 1 : 0;
           if (lv.powers) pkt.pw = me.packPower(lv);
+          this.myTrail.push({ x: me.x, y: me.y, level: lv, at: now });
+          while (now - this.myTrail[0].at > TRAIL_MS) this.myTrail.shift();
         }
       }
       if (Game.fairyDrag) {
@@ -2046,6 +2077,7 @@
       const origKill = Level.prototype.kill;
       Level.prototype.kill = function (p, liq) {
         if (NetCoop.active && NetCoop.role === 'guest' && !NetCoop._applyingHost) return;
+        if (NetCoop.active && !p.dead && NetCoop.guestStillSafe(this, p)) return;
         const falls = this.falls;
         origKill.call(this, p, liq);
         if (this.powers && this.falls === falls) return; // safe this time: nothing to report

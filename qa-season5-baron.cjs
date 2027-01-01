@@ -37,6 +37,16 @@ rule('the tassel is loose only while he blows and shortly after', () => { const 
 rule('after the third hit: a friend, the steps come on, and nothing can hurt any more', () => {
   const g = round(open(), 2); assert(!g.lv.trigger('K')); g.lv.baronTo(g.b, 'spin'); until(g.lv, () => g.b.state === 'dizzy'); run(g.lv, 1, ram(g)); assert.equal(g.b.hits, 3); until(g.lv, () => g.b.state === 'gone'); run(g.lv, .05); assert(g.lv.trigger('K')); until(g.lv, () => g.b.state === 'friend'); run(g.lv, 20); assert(!g.lv.puffs.some(p => p.on) && !g.lv.deaths && g.b.state === 'friend');
 });
+rule('a partner’s dash into the bell counts on this phone too, once, even if it was over between two messages or the bell hangs differently here', () => {
+  for (const lean of [0, .2, -.2]) for (const late of [0, 10]) {
+    const guest = round(open(), 0), host = round(open(), 0), said = []; for (const g of [guest, host]) { put(g.W, 30, 10); g.lv.baronTo(g.b, 'spin'); Q.Game.level = g.lv; until(g.lv, () => g.b.state === 'dizzy'); }
+    Q.Game.level = guest.lv; const keys = ram(guest); put(host.F, 12.5, 14); for (let i = 0; i < 60 && !(guest.F.belled > guest.lv.time); i++) Q.tick(guest.lv, keys(i)); assert(guest.F.belled > guest.lv.time && !(guest.F.dashT > 0), 'the dash is over before anything was sent');
+    host.lv.bells[0].a = lean; host.lv.bells[0].v = 0; let dashes = 0, hits = 0; const cue = host.lv.cue; host.lv.cue = function (name, ...a) { if (name === 'dash') dashes++; if (name === 'bell') hits++; return cue.call(this, name, ...a); };
+    for (let i = 0; i < 90; i++) { said.push(JSON.parse(JSON.stringify([guest.F.x, guest.F.y, guest.F.packPower(guest.lv)]))); if (i >= late) { const [x, y, pw] = said[i - late]; Object.assign(host.F, { x, y, onGround: false }); host.F.takePower(pw, host.lv); } Q.Game.level = host.lv; Q.tick(host.lv, {}); Q.Game.level = guest.lv; Q.tick(guest.lv, {}); }
+    const at = `bell at ${lean}, ${late} ticks late`; assert.equal(dashes, 1, at + ': dashes'); assert.equal(hits, 1, at + ': rings'); assert.equal(host.b.hits, 1, at); assert.equal(guest.b.hits, 1, at);
+  }
+  const g = round(open(), 0); put(g.F, 5, 14); g.F.takePower([0, 1, 0, 0, -1, 0, 0, 0, -1, 0, 1, 1, 0], g.lv); assert(!(g.F.belled > g.lv.time), 'from far away nobody rings it'); for (const bell of [7, -1, .5]) g.F.takePower([0, 1, 0, 0, -1, 0, 0, 0, -1, 0, 2, 9, bell], g.lv);
+});
 rule('the other phone follows: state, hits, side, clock and puffs; packets stay small', () => {
   const a = open(), b = open(); let most = 0; const code = Q.routes()[30], held = []; for (const [, c, k] of code.matchAll(/([a-\x84])(\d*)/g)) for (let i = +(k || 1); i--;) held.push(c.charCodeAt(0) - 97);
   const act = f => { const one = k => ({ dir: k % 3 - 1, jump: k > 2 }); return { fire: one(Math.floor(f / 6)), water: one(f % 6) }; };
