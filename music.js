@@ -28,6 +28,10 @@ const THEMES = {
   '4:1': { bpm: 98, root: 52, mode: 'dorian', a: [0, 6, 3, 0], b: [2, 3, 6, 6], lead: 'pluck' },
   '4:2': { bpm: 80, root: 46, mode: 'major', a: [0, 2, 5, 3], b: [1, 4, 5, 4], lead: 'bell' },
   '4:3': { bpm: 104, root: 45, mode: 'minor', a: [0, 2, 5, 6], b: [3, 0, 6, 4], lead: 'flute', tick: true },
+  '5:0': { bpm: 102, root: 55, mode: 'major', a: [0, 3, 0, 4], b: [5, 3, 4, 0], lead: 'flute' },
+  '5:1': { bpm: 108, root: 57, mode: 'mixo', a: [0, 6, 3, 0], b: [3, 0, 6, 4], lead: 'pluck' },
+  '5:2': { bpm: 80, root: 50, mode: 'dorian', a: [0, 3, 6, 0], b: [2, 3, 0, 6], lead: 'bell' },
+  '5:3': { bpm: 112, root: 53, mode: 'major', a: [0, 4, 5, 3], b: [3, 4, 0, 4], lead: 'flute', tick: true },
   'arcade:0': { bpm: 122, root: 48, mode: 'mixo', a: [0, 6, 3, 0], b: [3, 0, 6, 4], lead: 'pluck', tick: true, floor: 1 },
   'arcade:1': { bpm: 116, root: 45, mode: 'dorian', a: [0, 3, 0, 6], b: [2, 3, 6, 0], lead: 'pluck', tick: true, floor: 1 }
 };
@@ -128,7 +132,7 @@ const Music = {
     const s = Game.season; let realm = 0;
     if (Game.level && (Game.state === 'play' || Game.state === 'win')) {
       const i = Game.level.index;
-      realm = s === 1 ? (i < 19 ? 0 : Math.min(4, 1 + Math.floor((i - 19) / 10))) : Math.min(3, Math.floor(i / Math.max(1, Game.seasonLevels().length) * 4));
+      realm = s === 1 ? (i < 19 ? 0 : Math.min(4, 1 + Math.floor((i - 19) / 10))) : Math.min(3, s === 5 ? Math.floor(i / 15) : Math.floor(i / Math.max(1, Game.seasonLevels().length) * 4));
     }
     return THEMES[s + ':' + realm] ? s + ':' + realm : '1:0';
   },

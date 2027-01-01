@@ -74,6 +74,7 @@ kbd{display:inline-block;min-width:22px;padding:3px 7px;border-radius:6px;backgr
 .season-tab:hover{color:#eefaf6;background:rgba(255,255,255,.07)}
 .season-tab.active{color:#08161a;background:linear-gradient(135deg,#b4e6cd,#65bea9);box-shadow:0 3px 12px rgba(101,190,169,.4)}
 .season-tab.s2.active{color:#170f04;background:linear-gradient(135deg,#ffe29a,#e5a23a);box-shadow:0 3px 14px rgba(245,197,66,.45)}
+.season-tab.s5.active{color:#3a2030;background:linear-gradient(135deg,#ffe9a0,#8fe0c4);box-shadow:0 3px 14px rgba(255,220,140,.45)}
 .season-tab.s4.active{color:#100b24;background:linear-gradient(135deg,#ffe28a,#8f9dff);box-shadow:0 3px 14px rgba(170,160,255,.45)}
 .season-tab.s3.active{color:#071320;background:linear-gradient(135deg,#8af7eb,#9c82ff);box-shadow:0 3px 14px rgba(124,225,255,.45)}
 .map-header{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
@@ -82,6 +83,8 @@ body.season2 .btn:not(.ghost){background:linear-gradient(135deg,#ffe29a,#df9d36)
 body.season2 .credit{color:#dfd3ba;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 body.season3 .btn:not(.ghost){background:linear-gradient(135deg,#8af7eb,#69b8ff);box-shadow:0 5px 0 #194d6e,0 10px 28px #0006;color:#061522}
 body.season3 .credit{color:#c9f0ef;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+body.season5 .btn:not(.ghost){background:linear-gradient(135deg,#ffe58a,#7fd8b4);box-shadow:0 5px 0 #2f7a63,0 10px 28px #0006;color:#1f2b22}
+body.season5 .credit{color:#fff2d2;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 body.season4 .btn:not(.ghost){background:linear-gradient(135deg,#ffd9a6,#b79dff);box-shadow:0 5px 0 #4b3590,0 10px 28px #0006;color:#150d30}
 body.season4 .credit{color:#ddd3f7;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 </style>
@@ -276,7 +279,7 @@ const paintedForest = painting('forest-temple.webp');
 const paintedS2 = ['s2-sky-sanctum.webp', 's2-clockwork-forge.webp', 's2-prism-observatory.webp', 's2-eclipse-citadel.webp'].map(painting);
 const paintedS3 = ['s3-coral-abyss.webp', 's3-magma-caldera.webp', 's3-gravity-spire.webp', 's3-astral-nexus.webp'].map(painting);
 function loadPaintings(season) {
-  for (const im of season === 2 ? paintedS2 : season === 3 ? paintedS3 : season === 4 ? (typeof paintedS4 === 'undefined' ? [] : paintedS4) : [paintedForest]) im.fetch();
+  for (const im of season === 2 ? paintedS2 : season === 3 ? paintedS3 : season === 4 ? (typeof paintedS4 === 'undefined' ? [] : paintedS4) : season === 5 ? [] : [paintedForest]) im.fetch();
 }
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 function svgImage(name, w, h, body, defs = '') {
@@ -3276,6 +3279,7 @@ class Level {
     this.emitters = []; this.mirrors = []; this.sensors = []; this.beams = []; this.frosts = []; this.fairies = []; this.rings = [];
     this.springs = []; this.bridges = []; this.belts = [];
     this.sources = []; // extra producers a season module adds: anything with { id, on }
+    this.walkers = []; // extra bodies a season module adds that weigh down buttons
     this.gpads = []; this.cannons = []; this.currents = []; this.barriers = []; this.phases = [];
     this.season = typeof Game !== 'undefined' ? (Game.season || 1) : 1;
     this.dark = def.dark || 0;
@@ -3635,7 +3639,7 @@ class Level {
       const zone = b.ceil ? { x: b.x + 4, y: b.y, w: T - 8, h: 12 } : { x: b.x + 4, y: b.y + T - 12, w: T - 8, h: 12 };
       let pressed = false;
       for (const p of this.players) if ((!b.only || p.kind === b.only) && overlap(p, zone)) pressed = true;
-      if (!b.only) for (const bx of this.boxes) if (overlap(bx, zone)) pressed = true;
+      if (!b.only) for (const bx of [...this.boxes, ...this.walkers]) if (overlap(bx, zone)) pressed = true;
       if (pressed && !b.pressed) { Audio.button(); this.burst(b.x + T / 2, b.ceil ? b.y + 6 : b.y + T - 6, b.only === 'fire' ? '#ff9a4d' : b.only === 'water' ? '#7fd4ff' : '#ffd166', 5, 50); }
       b.pressed = pressed; b.anim = lerp(b.anim, pressed ? 1 : 0, Math.min(1, dt * 16));
     }
@@ -3949,6 +3953,7 @@ class Player {
     }
     const g = this.gravDir || 1;
     const c = this.controls();
+    if (level.powers && this.power(level, dt, c)) return; // the power moved the hero itself
     const dir = (c.r ? 1 : 0) - (c.l ? 1 : 0);
     let surf = SURF_NORMAL;
     if (this.onGround && !this.standing) {
@@ -3976,6 +3981,13 @@ class Player {
     if (this.sprung > 0) this.sprung -= dt;
     if (!c.j && !this.sprung && g * this.vy < -200) this.vy = -200 * g; // variable jump height
     this.vy = g > 0 ? Math.min(MAX_FALL, this.vy + GRAV * dt) : Math.max(-MAX_FALL, this.vy - GRAV * dt);
+    this.travel(level, dt);
+  }
+  /* dash, glide and rides: season5-powers.js. True when the hero has already been moved this step. */
+  power() { return false; }
+  /* one step at the current velocity: collisions, landing and the trail */
+  travel(level, dt) {
+    const g = this.gravDir || 1;
     // horizontal
     if (level.moveX(this, this.vx * dt, true)) this.vx = 0;
     // vertical
@@ -4604,16 +4616,20 @@ const UI = {
 };
 
 /* ------------------------- game controller ------------------------- */
-const SEASON_TABS = [{ id: 1, icon: '🌿' }, { id: 2, icon: '✨' }, { id: 3, icon: '🌌' }, { id: 4, icon: '⛈️' }];
+const SEASON_TABS = [{ id: 1, icon: '🌿' }, { id: 2, icon: '✨' }, { id: 3, icon: '🌌' }, { id: 4, icon: '⛈️' }, { id: 5, icon: '🥚' }];
 const Game = {
   state: 'title', season: 1, level: null, solo: false, active: 'fire', current: 0, last: 0, acc: 0, paused: false,
   seasonPack(s) {
+    if (s === 5) return typeof SEASON5_LEVELS !== 'undefined' ? SEASON5_LEVELS : null;
     if (s === 4) return typeof SEASON4_LEVELS !== 'undefined' ? SEASON4_LEVELS : null;
     if (s === 3) return typeof SEASON3_LEVELS !== 'undefined' ? SEASON3_LEVELS : null;
     if (s === 2) return typeof SEASON2_LEVELS !== 'undefined' ? SEASON2_LEVELS : null;
     return s === 1 ? LEVELS : null;
   },
   seasonLevels() { const pack = this.seasonPack(this.season); return pack && pack.length ? pack : LEVELS; },
+  // A season still being built has gaps in its list: these skip them.
+  levelCount(s = this.season) { return Object.keys(this.seasonPack(s) || LEVELS).length; },
+  nextLevel(i) { const lvls = this.seasonLevels(); for (let k = i + 1; k < lvls.length; k++) if (lvls[k]) return k; return -1; },
   // Leaving during the short victory pause must not throw the win away.
   settleWin() {
     const lv = this.level;
@@ -4624,7 +4640,7 @@ const Game = {
   buildSeasonTabs() {
     document.querySelectorAll('[data-season-tabs]').forEach(bar => bar.replaceChildren(...this.seasons().map(t => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'season-tab s' + t.id; b.dataset.season = t.id; b.setAttribute('role', 'tab');
-      b.innerHTML = `<span class="tab-icon" aria-hidden="true">${t.icon}</span> Season ${t.id}` + (bar.dataset.seasonTabs === 'count' ? ` <span class="tab-count">(${this.seasonPack(t.id).length})</span>` : '');
+      b.innerHTML = `<span class="tab-icon" aria-hidden="true">${t.icon}</span> Season ${t.id}` + (bar.dataset.seasonTabs === 'count' ? ` <span class="tab-count">(${this.levelCount(t.id)})</span>` : '');
       return b;
     })));
   },
@@ -4650,9 +4666,9 @@ const Game = {
     });
     $('btnBackTitle').onclick = () => { this.state = 'title'; UI.show('ovTitle'); };
     $('btnUnlockAll').onclick = async () => {
-      const count = this.seasonLevels().length;
+      const count = this.levelCount();
       if (!await Screens.confirm({ title: 'Unlock every level?', text: `All ${count} levels in Season ${this.season} open now. Your ranks and medals stay as they are.`, yes: 'Unlock all' })) return;
-      const sd = Save.seasonData(); sd.unlocked = count; Save.save(); UI.buildMap(); UI.toast('All ' + count + ' levels unlocked for Season ' + this.season + '!', 2000);
+      const sd = Save.seasonData(); sd.unlocked = this.seasonLevels().length; Save.save(); UI.buildMap(); UI.toast('All ' + count + ' levels unlocked for Season ' + this.season + '!', 2000);
     };
     $('btnResetSave').onclick = async () => {
       if (!await Screens.confirm({ title: `Reset Season ${this.season}?`, text: `This erases every rank, medal and best time in Season ${this.season}. Other seasons and your settings are kept. You can't undo it.`, yes: 'Reset season', danger: true })) return;
@@ -4660,7 +4676,7 @@ const Game = {
     };
     $('btnMenu').onclick = () => this.toMap(); $('btnRestart').onclick = () => this.startLevel(this.current, true, this.level ? this.level.deaths : 0);
     $('btnMute').onclick = () => this.toggleMute();
-    $('btnWinRetry').onclick = () => this.startLevel(this.current); $('btnWinMap').onclick = () => this.toMap(); $('btnWinNext').onclick = () => { if (this.current + 1 < this.seasonLevels().length) this.startLevel(this.current + 1); else this.toMap(); };
+    $('btnWinRetry').onclick = () => this.startLevel(this.current); $('btnWinMap').onclick = () => this.toMap(); $('btnWinNext').onclick = () => { const next = this.nextLevel(this.current); if (next >= 0) this.startLevel(next); else this.toMap(); };
     $('btnResume').onclick = () => this.togglePause(); $('btnPauseMap').onclick = () => this.toMap(); $('btnPauseRestart').onclick = () => { this.togglePause(); this.startLevel(this.current, true, this.level ? this.level.deaths : 0); };
     $('btnMute').textContent = Audio.muted ? '🔇' : '🔊';
     addEventListener('resize', () => this.fit()); this.fit();
@@ -4716,12 +4732,13 @@ const Game = {
       if (!sd.times[this.current] || level.time < sd.times[this.current]) sd.times[this.current] = level.time;
       if (sd.assisted) delete sd.assisted[this.current];
     }
-    sd.unlocked = Math.max(sd.unlocked || 1, Math.min(lvls.length, this.current + 2)); Save.save();
+    const next = this.nextLevel(this.current);
+    sd.unlocked = Math.max(sd.unlocked || 1, next < 0 ? lvls.length : next + 1); Save.save();
     $('winName').textContent = (this.season > 1 ? 'SEASON ' + this.season + ' · ' : '') + 'LEVEL ' + (this.current + 1) + ' · ' + L.name.toUpperCase();
     $('winRank').textContent = rank; $('winRank').className = 'bigrank ' + rank;
     $('winStars').innerHTML = ['★', '★', '★'].map((s, i) => `<span class="${i < order[rank] ? 'on' : ''}">${s}</span>`).join('');
     $('winTime').textContent = fmtTime(level.time); $('winPar').textContent = fmtTime(L.par); $('winGems').textContent = (gf + gw) + '/' + (tf + tw); $('winDeaths').textContent = level.deaths;
-    $('btnWinNext').style.display = this.current + 1 < lvls.length ? '' : 'none';
+    $('btnWinNext').style.display = next >= 0 ? '' : 'none';
     UI.show('ovWin');
   },
   togglePause() { if (this.state !== 'play') return; this.paused = !this.paused; this.acc=0; Input.down={}; Input.flush(); if (this.paused) UI.show('ovPause'); else UI.hideAll(); },
@@ -4767,6 +4784,7 @@ window.addEventListener('load', () => Game.init());
 <script src="season2-levels.js"></script>
 <script src="season3-levels.js"></script>
 <script src="season4-levels.js"></script>
+<script src="season5-levels-1.js"></script>
 <script src="forest-polish.js"></script>
 <script src="player-experience.js"></script>
 <script src="realm-polish.js"></script>
@@ -4791,6 +4809,10 @@ window.addEventListener('load', () => Game.init());
 <script src="render-plus.js"></script>
 <script src="season4-mechanics.js"></script>
 <script src="season4-scenery.js"></script>
+<script src="season5-powers.js"></script>
+<script src="season5-mechanics.js"></script>
+<script src="season5-scenery.js"></script>
+<script src="season5-view.js"></script>
 <!-- /feature modules -->
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/peerjs.min.js"></script>

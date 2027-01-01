@@ -29,6 +29,21 @@ body.season2 {
   --realm-focus: #fff0b9;
 }
 
+body.season5 {
+  --card-a: #2f5560;
+  --card-b: #1c3342;
+  --panel-a: #24465af7;
+  --panel-b: #1b3143f5;
+  --tile: #35606c;
+  --tile-off: #203a49;
+  --celestial-ink: #fffaf0;
+  --celestial-muted: #d8e8e2;
+  --celestial-gold: #ffdf8a;
+  --celestial-border: #ffe0a066;
+  --realm-title-backdrop: url('assets/s5-hollow.webp');
+  --realm-map-backdrop: url('assets/s5-hollow.webp');
+  --realm-focus: #fff0b8;
+}
 body.season4 {
   --card-a: #2a2150;
   --card-b: #0e0b22;

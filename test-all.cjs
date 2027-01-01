@@ -8,6 +8,7 @@ const suites = [
   'qa-season2.cjs',
   'qa-season3.cjs',
   'qa-season4.cjs',
+  'qa-season5.cjs',
   'qa-online-coop.cjs',
   'qa-workshop.cjs --node'
 ];

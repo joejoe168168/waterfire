@@ -1,6 +1,6 @@
 # waterfire — Water Jac and Fire Jay
 
-A cooperative elemental puzzle platformer with **200 levels across four seasons**, four arcade games, a level editor,
+A cooperative elemental puzzle platformer with **200 levels across four seasons**, a playable start of a fifth, four arcade games, a level editor,
 a daily challenge and two-phone online co-op. It is a static site with no build step.
 
 Open `index.html` in a modern browser, or publish this folder with GitHub Pages or Vercel. Served over HTTPS it can be
@@ -12,6 +12,7 @@ installed and played offline.
 |---|---|
 | **Seasons 1–3** | 60 levels each, co-op or solo |
 | **Season 4: The Storm Crown** | 20 levels where the elements act on the room: burn thorns, grow leaf lifts, light braziers, melt ice, cool lava, boil kettles, carry lightning |
+| **Season 5: The Last Dragon** | In development: the first 5 of 60 rooms. Jay dashes, Jac glides, both leap on steam, fallen heroes come back in a bubble, and Pip the baby dragon helps |
 | **Rising Tide** (arcade) | Endless climb above a tide that turns from lava to water to goo |
 | **Crystal Rush** (arcade) | 90-second gem frenzy; take turns to build the chain |
 | **Splash Clash** (arcade) | Turf war, two players or against the computer |
@@ -28,7 +29,7 @@ colour-blind shapes, reduced motion, and save export and import.
   `index.html` and rebuilds the offline file list and version in `sw.js`.
 - `core-kit.js` holds what the other modules share: event bus, settings, screen effects and the arcade framework.
 - Feature modules are listed near the end of `ember-tide.html`: `arcade-*.js`, `workshop.js`, `daily.js`, `ghosts.js`,
-  `render-plus.js`, `music.js`, `gamepad.js`, `settings-panel.js`, `achievements.js`, `season4-*.js`.
+  `render-plus.js`, `music.js`, `gamepad.js`, `settings-panel.js`, `achievements.js`, `season4-*.js`, `season5-*.js`.
 - `npm test` runs the checks that need only Node. `npm run test:browser` plays the game in a real browser; its setup
   is described at the top of `test-browser.cjs`.
 
@@ -46,6 +47,27 @@ Tap **📱 2-Phone Online** on the title screen (or **📱 Online** inside the P
   - Open the game on a Laptop, iPad, or TV in **Screen + 2 Phone Gamepads** mode (`?room=12345&pad=1`), and scan the QR code with up to **two phones** to turn each phone into a full-screen tactile elemental controller (including a live **Fairy Touchpad** on fairy levels). Either phone in 2-Phone mode can also toggle **🎮 Pad** view anytime.
 
 For cross-device QR invites, open the game from an HTTP(S) address both devices can reach. The default internet connection uses STUN. A host deployment can set `window.WATERFIRE_ICE_SERVERS` before loading the game to provide a TURN relay for networks that block direct connections.
+
+## Season 5 — The Last Dragon (in development)
+
+Rooms with `powers: true` give the heroes new moves, all on the jump button:
+
+- **Dash** (Jay): press jump again in the air. Crosses six tiles of water and breaks cracked stone.
+- **Glide** (Jac): press jump again in the air and hold. One second of slow fall per airtime.
+- **Steam hop**: one hero stands still, the other jumps from the same spot and flies twice as high.
+- **Bubble rescue**: a fallen hero floats back to the partner. Touch the bubble to go on; the fall still counts. If both are down, the room restarts.
+
+Realm I adds mushrooms, swinging vines, Pip (follows, presses buttons, breathes fire after a pepper, floats after a dew drop), cracked stone, rolling eggs and boulders, and one hidden golden egg per room. Progress is in `Save.data.s5`.
+
+| File | What it holds |
+|---|---|
+| `season5-powers.js` | The four moves; every tuning number is in `POWERS` at the top |
+| `season5-mechanics.js` | The entities, one function each in `build`; tuning in `HOLLOW` |
+| `season5-levels-1.js` | Rooms of Realm I. `no` fixes a room's place on the map; missing numbers are left out |
+| `season5-view.js` | Connects rules to sound, sparks, poses and the drawing functions |
+| `season5-scenery.js` | Placeholder drawings, one function per thing; names and arguments are listed at the top. `PipArt.draw` is used for Pip if it exists |
+
+`node qa-season5.cjs` tests every rule, replays a recorded clear of every room, checks that neither hero gets home alone, that seasons 1–4 play exactly as before, and the online state. `--rules`, `--rooms`, `--random` and `--old` run single parts. After editing a room, update `qa-season5-plans.cjs` and run `node qa-season5-record.cjs <room>`.
 
 ## Season 4 — The Storm Crown (20 Levels)
 

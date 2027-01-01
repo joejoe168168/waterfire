@@ -321,7 +321,7 @@ Settings.define('quality', 'auto');   // 'auto' | 'high' | 'low'
       if (!stage || stage.canvas.width !== canvas.width) { const c = layer(canvas.width, canvas.height); stage = { canvas: c, g: c.getContext('2d', { alpha: false }) }; }
       const g = stage.g; g.setTransform(DPR, 0, 0, DPR, 0, 0);
       g.drawImage(this.bgCache, 0, 0, W, H); if (wet) fillBodies(g, wet.bodies); g.drawImage(walls, 0, 0, W, H);
-      if (shade) g.drawImage(shade.map, 0, 0, W, H); else if (!level.dark) g.drawImage(cornerMap(), 0, 0, W, H);
+      if (shade) g.drawImage(shade.map, 0, 0, W, H); else if (!level.dark && !this.paletteOf(level).bright) g.drawImage(cornerMap(), 0, 0, W, H);
       this.sceneKey = key; stage.def = level.def;
     }
     ctx.drawImage(stage.canvas, 0, 0, W, H); sceneOf = level;
@@ -815,7 +815,7 @@ const E = 20, sprite = stamp('up' + run.kind, 60, 48, g => {
     const th = Render.paletteOf(level); cornerMap();
     dg.setTransform(1, 0, 0, 1, 0, 0); dg.globalAlpha = 1; dg.globalCompositeOperation = 'source-over'; dg.clearRect(0, 0, LW, LH);
     dg.fillStyle = level.dark ? `rgba(3,7,12,${level.dark})` : alpha(mix(th.seam, '#000000', .55), th.shade ?? .13); dg.fillRect(0, 0, LW, LH);
-    if (!level.dark) dg.drawImage(corner, 0, 0);
+    if (!level.dark && !th.bright) dg.drawImage(corner, 0, 0);
     dg.globalCompositeOperation = 'destination-out'; dg.scale(.25, .25);
     lights(level, !!level.dark, (x, y, r, a, squash = 1) => { dg.globalAlpha = a; dg.drawImage(hole, x - r, y - r * squash, r * 2, r * 2 * squash); });
     if (!level.dark) return;

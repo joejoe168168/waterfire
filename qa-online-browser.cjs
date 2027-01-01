@@ -94,7 +94,63 @@ async function run() {
       await session.detach();
     };
   }
+  // Season 5: the guest's own moves show on the host; bubbles, Pip and cracked stone follow the host.
+  async function season5() {
+    const host = await setup(view(1152, 720), '', false), guest = await setup(view(844, 390)), both = [host, guest];
+    await online(host, 5);
+    const code = await host.evaluate(() => NetCoop.code);
+    await guest.click('#btnOnline'); await guest.click('.net-role-tab[data-tab="join"]');
+    await guest.fill('#netRoomInput', code); await guest.press('#netRoomInput', 'Enter');
+    await peerReady(guest); await guest.waitForFunction(() => NetCoop.myHero === 'water' && Game.season === 5);
+    for (const p of both) await p.evaluate(() => { window.cues = []; const cue = Level.prototype.cue; Level.prototype.cue = function (n, ...a) { if (this === Game.level) cues.push(n); cue.call(this, n, ...a); }; });
+    const open = async no => { await host.evaluate(i => Game.startLevel(i), no - 1); for (const p of both) { await p.waitForFunction(i => Game.state === 'play' && Game.current === i && Game.level.time > .2, no - 1); await p.evaluate(() => { cues.length = 0; }); } };
+    const at = (kind, x, feet) => Promise.all(both.map(p => p.evaluate(([k, x, f]) => { const h = Game.level[k], d = Math.abs(h.x + h.w / 2 - x * T) + Math.abs(h.y + h.h - f * T); return !h.ride && d < 8; }, [kind, x, feet])));
+    // Move a hero on both phones; a packet still on its way may put one back, so look again.
+    const put = async (kind, x, feet) => { for (let n = 0; n < 10; n++) { await Promise.all(both.map(p => p.evaluate(([k, x, f]) => { const h = Game.level[k]; h.x = x * T - h.w / 2; h.y = f * T - h.h; h.vx = h.vy = 0; }, [kind, x, feet]))); await guest.waitForTimeout(150); if ((await at(kind, x, feet)).every(Boolean)) return; } throw Error('could not place ' + kind); };
+    const heard = (p, name) => p.waitForFunction(n => cues.includes(n), name);
+    // Jump, let go after `up` physics steps and press again, which stays held. Counted inside the physics loop, so slow frames on a
+    // busy computer do not spoil the moves. `after`: start once Jay is past this tile.
+    const second = (up = 31, after = 0) => guest.evaluate(([up, after]) => new Promise((ok, no) => {
+      const key = d => window.dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: 'ArrowUp', key: 'ArrowUp', bubbles: true })), step = Level.prototype.update; let n = -1;
+      const stop = end => { clearTimeout(late); Level.prototype.update = step; end(); }, late = setTimeout(() => stop(() => no(Error('the jump never came'))), 10000);
+      Level.prototype.update = function (dt) {
+        if (this === Game.level) { if (n >= 0) n++; else if (this.fire.x > after * T) { n = 0; key(true); } if (n === up) key(false); if (n === up + 3) { key(true); stop(ok); } }
+        return step.call(this, dt);
+      };
+    }), [up, after]);
+    const same = async (kind, d = 30) => { for (let i = 0; i < 40; i++) { const [a, b] = await Promise.all(both.map(p => p.evaluate(k => [Game.level[k].x, Game.level[k].y, +Game.level[k].dead], kind))); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < d && a[2] === b[2]) return; await guest.waitForTimeout(50); } throw Error(kind + ' is not in the same place on both phones'); };
+
+    await open(1);
+    assert.match(await guest.textContent('#coach p'), /lever/, 'tips online leave out the partner’s moves');
+    await second(); await Promise.all(both.map(p => heard(p, 'glide'))); await host.waitForFunction(() => Game.level.water.gliding); await guest.keyboard.up('ArrowUp'); await host.waitForFunction(() => !Game.level.water.gliding && Game.level.water.onGround); await same('water');
+    await put('fire', 4, 17); await put('water', 4.2, 17); await guest.waitForTimeout(250); await guest.keyboard.down('ArrowUp'); await Promise.all(both.map(p => heard(p, 'hop'))); await host.waitForFunction(() => Game.level.water.y < 12 * T); await guest.keyboard.up('ArrowUp'); await host.waitForFunction(() => Game.level.water.onGround); await same('water');
+    // a fall is a bubble on both phones, and the host's touch ends it on both
+    await host.evaluate(() => Game.level.kill(Game.level.water, 'lava')); await guest.waitForFunction(() => Game.level.water.bubbled && Game.level.deaths === 1);
+    await Promise.all(both.map(p => p.waitForFunction(() => Game.level.saves === 1 && !Game.level.water.dead))); await same('water');
+    assert.equal(await guest.evaluate(() => Game.level.dying), 0);
+    // both down: the host starts the room again, once
+    const round = await host.evaluate(() => NetCoop.round); await host.evaluate(() => { Game.level.water.grace = Game.level.fire.grace = 0; Game.level.kill(Game.level.water, 'lava'); Game.level.kill(Game.level.fire, 'water'); });
+    await Promise.all(both.map(p => p.waitForFunction(n => NetCoop.round === n + 1 && Game.level.players.every(h => !h.dead), round)));
+
+    // the guest as Jay: dash over the water, then through cracked stone
+    await host.evaluate(() => NetCoop.swapHeroes()); await guest.waitForFunction(() => NetCoop.myHero === 'fire');
+    await open(1); await put('fire', 7.4, 17); await guest.keyboard.down('ArrowRight'); await second(36, 8.75);
+    await Promise.all(both.map(p => p.waitForFunction(() => Game.level.fire.onGround && Game.level.fire.x > 14.5 * T))); await guest.keyboard.up('ArrowRight'); await guest.keyboard.up('ArrowUp');
+    for (const p of both) assert.deepEqual(await p.evaluate(() => [cues.includes('dash'), Game.level.deaths]), [true, 0]);
+    await same('fire');
+    await open(5); await put('fire', 8.3, 5); await guest.keyboard.down('ArrowRight'); await second(5); await Promise.all(both.map(p => p.waitForFunction(() => Game.level.cracks[0].on))); await guest.keyboard.up('ArrowRight'); await guest.keyboard.up('ArrowUp'); await same('fire');
+    await guest.waitForTimeout(800); assert(await guest.evaluate(() => Game.level.cracks[0].on), 'the stone stays broken');
+
+    // balloon Pip carries the guest up on both phones until a jump lets go
+    await open(8); await put('water', 18, 17); await put('fire', 14.6, 17); await host.evaluate(() => { const p = Game.level.pips[0]; p.x = 13.4 * T; });
+    await Promise.all(both.map(p => p.waitForFunction(() => Game.level.fire.ride === Game.level.pips[0] && Game.level.fire.y < 12 * T))); await same('fire', 45); await shot(guest, 's5-balloon');
+    await guest.keyboard.press('ArrowUp'); await Promise.all(both.map(p => p.waitForFunction(() => !Game.level.fire.ride && !Game.level.pips[0].hero))); await host.waitForFunction(() => Game.level.fire.onGround); await same('fire');
+    const pip = await Promise.all(both.map(p => p.evaluate(() => [Game.level.pips[0].x, Game.level.pips[0].y]))); assert(Math.hypot(pip[0][0] - pip[1][0], pip[0][1] - pip[1][1]) < 80, 'Pip is in the same place');
+    console.log('PASS Season 5 on two phones: glide, steam hop, dash, bubble rescue, both down, cracked stone, balloon Pip');
+    await Promise.all(both.map(p => p.context().close()));
+  }
   try {
+    if (process.argv.includes('--s5')) { await season5(); assert.deepEqual(errors, []); return; }
     const host = await setup(view(1280, 780), '', false);
     await online(host, 2);
     const code = await host.evaluate(() => NetCoop.code);
@@ -219,6 +275,7 @@ async function run() {
     await stop('touchCancel');
     await shared.waitForFunction(() => !Input.down.ArrowRight && !Input.down.KeyD);
     console.log('PASS shared-screen S3 keyboard, two fingertips and cancellation');
+    await season5();
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

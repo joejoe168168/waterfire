@@ -68,7 +68,8 @@ const Continue = {
     if (!pack || !pack.length) return null;
     const sd = Save.seasonData(last.s), open = Math.min(pack.length, sd.unlocked || 1);
     let i = clamp(last.i, 0, open - 1);
-    if (sd.ranks && sd.ranks[i]) { const next = pack.findIndex((_, k) => k < open && !sd.ranks[k]); if (next >= 0) i = next; }
+    if (!pack[i]) i = pack.findIndex(Boolean); // a season still being built has gaps
+    if (sd.ranks && sd.ranks[i]) { const next = pack.findIndex((def, k) => def && k < open && !sd.ranks[k]); if (next >= 0) i = next; }
     return { s: last.s, i, solo: !!last.solo, name: pack[i].name };
   },
   refresh() {
@@ -115,6 +116,7 @@ function buildHowTo() {
     </div>
     <ul class="how-list">
       <li><b>Goal</b><span>Bring both heroes to their own doors. Green goo is deadly to both.</span></li>
+      <li><b>New moves</b><span>In Season 5, press jump again in the air. Jay dashes. Jac glides while you hold it. Jump from the same spot as a partner who stands still for a steam hop. A fallen hero floats back in a bubble: touch it.</span></li>
       <li><b>Crystals</b><span>Orange ones are Jay's, blue ones are Jac's. A white crystal seals the doors until someone takes it.</span></li>
       <li><b>Switches</b><span>Walk through a lever to push it. Stand on a button, or park a crate on it.</span></li>
       <li><b>Solo</b><span>${touch ? 'Tap ⇄' : `Press ${kbd('ShiftLeft')}`} to swap heroes.${touch ? '' : ' Either set of keys moves the active one.'}</span></li>
@@ -203,12 +205,51 @@ const Coach = {
     ];
     return [];
   },
+  /* Season 5: each new move is explained once, in the room that needs it. [who may see it online, text, done] */
+  scripts: {
+    5(level) {
+      const solo = Game.solo, f = level.fire, w = level.water, mine = window.NetCoop?.active ? NetCoop.ownHero() : null, pad = typeof Pads !== 'undefined' && Pads.slots.length;
+      // The button that really makes this hero jump right now.
+      const jump = kind => isTouch() ? '▲' : pad && (Pads.slots.length > 1 || solo || (kind === 'fire') !== Pads.flipped) ? '<kbd>A</kbd>' : solo ? kbd('ArrowUp') + ' or ' + kbd('KeyW') : kbd(mine || kind === 'fire' ? 'ArrowUp' : 'KeyW');
+      const swap = pad ? 'a shoulder button' : isTouch() ? '⇄' : kbd('ShiftLeft');
+      const at0 = { hops: f.hops + w.hops, eggs: level.cracks.length };
+      const seen = (key, test) => () => this[key] = this[key] || test();
+      this.dashed = this.glided = this.bounced = false;
+      const room = {
+        1: [
+          ['fire', `The water is too wide to jump. Jay can dash: jump, then press ${jump('fire')} again in the air!`, seen('dashed', () => f.dashT > 0)],
+          ...(solo ? [[null, `Now bring Jac. Swap with ${swap}.`, () => Game.active === 'water' || w.x > 15 * T]] : []),
+          [null, 'Jay’s lever makes the steps. Climb up together.', () => w.y < 9 * T && w.x > 21 * T],
+          ['water', `Jac can glide: jump, then press ${jump('water')} again in the air and hold it!`, seen('glided', () => w.gliding)],
+          [null, 'If someone falls, they float back in a bubble. Touch it!', () => level.levers[1].state === 0]
+        ],
+        2: [
+          [null, solo ? `Steam hop! Put both heroes on the same spot below the ledge. Swap with ${swap}, then jump.` : `Steam hop! One hero stands still. The other goes to the same spot and jumps with ${mine ? jump(mine) : jump('fire') + (jump('fire') === jump('water') ? '' : ' or ' + jump('water'))}.`, () => f.hops + w.hops > at0.hops],
+          [null, 'Now Jay can reach his lever up there. It drops steps for Jac.', () => level.levers[0].state],
+          [null, 'On the next ledge it is Jac who must go first.', () => level.levers[1].state]
+        ],
+        3: [[null, 'Jump on a mushroom and keep bouncing. Each bounce goes higher.', seen('bounced', () => f.vy < -700 || w.vy < -700)], [null, 'Jay goes up on the left, Jac on the right. Each lever helps the other one.', () => level.levers[0].state && !level.levers[1].state]],
+        5: [
+          [null, 'Walk into the egg to start it rolling.', () => level.rolls[0].going],
+          ['fire', `Cracked stone! Jay breaks it with a dash: jump, then ${jump('fire')} again in the air.`, () => level.cracks[0].on],
+          ['water', `Glide over the lava: jump, then hold ${jump('water')} in the air. Jac’s lever makes the bridge.`, () => level.levers[0].state]
+        ],
+        8: [
+          [null, 'Pip follows whoever is nearer. Lead Pip to the blue dew drop, and stay close.', () => level.pips[0].balloon > 0 || level.pips[0].hero],
+          [null, `Touch Pip to hold on. Press ${mine ? jump(mine) : jump('fire') + (solo || jump('fire') === jump('water') ? '' : ' or ' + jump('water'))} to let go over a ledge.`, () => level.players.some(p => p.onGround && p.y < 8 * T)],
+          [null, 'Only Pip fits the little tunnel. Stand above the button, and Pip goes in. Your partner takes the lift!', () => level.players.every(p => p.y < 8 * T)]
+        ]
+      }[level.def.no] || [];
+      return room.filter(([who]) => !who || !mine || who === mine).map(s => s.slice(1));
+    }
+  },
   start(level, restart) {
-    const keep = restart && this.room === level.index ? this.at : 0; // a restart keeps your place
-    this.stop(); this.room = level.index;
-    const sd = Save.seasonData(1);
-    if (level.custom || level.season !== 1 || level.index > 2 || sd.ranks[level.index] || Continue.stats().coachOff || window.NetCoop?.active || Game.level !== level) return;
-    this.level = level; this.steps = this.script(level); this.at = keep; this.clock = 0;
+    const keep = restart && this.room === level.index && this.of === level.season ? this.at : 0; // a restart keeps your place
+    this.stop(); this.room = level.index; this.of = level.season;
+    const sd = Save.seasonData(level.season), extra = this.scripts[level.season];
+    if (level.custom || Continue.stats().coachOff || Game.level !== level || sd.ranks[level.index]) return;
+    if (!extra && (level.season !== 1 || level.index > 2 || window.NetCoop?.active)) return;
+    this.level = level; this.steps = extra ? extra.call(this, level) : this.script(level); this.at = keep; this.clock = 0;
     if (keep >= this.steps.length) return this.stop();
     $('toast').classList.remove('show'); this.paint();
   },

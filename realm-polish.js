@@ -31,6 +31,17 @@
         { name: 'The Steamworks', image: 's4-steamworks.webp', accent: '#ffc58a', stone: '#6a4a3c', seam: '#2b1a17', masonry: [2, 1] },
         { name: 'The Storm Crown', image: 's4-crown.webp', accent: '#cbb8ff', stone: '#4b4178', seam: '#17122f', masonry: [3, 2] }
       ]
+    },
+    // Bright rooms, painted by season5-scenery.js: no stone atlas and almost no room shade.
+    5: {
+      name: 'The Last Dragon', artLabel: 'Water Jac, Fire Jay and the baby dragon Pip in a dawn meadow', painted: true,
+      intro: 'New moves, new friend! Jay dashes, Jac glides, and a little dragon called Pip needs both of you to get home.',
+      realms: [
+        { name: 'Hatchling Hollow', image: 's5-hollow.webp', accent: '#ffe08a', stone: '#a8744c', seam: '#4a2f3c', shade: 0, bright: true },
+        { name: 'Windmill Cliffs', image: 's5-cliffs.webp', accent: '#ffe6b0', stone: '#c07f5a', seam: '#5a3430', shade: 0, bright: true },
+        { name: 'Echo Mines', image: 's5-mines.webp', accent: '#8ff0e0', stone: '#5d4f8a', seam: '#241c44', shade: .05, bright: true },
+        { name: 'Dragon’s Heart', image: 's5-heart.webp', accent: '#ffdf8a', stone: '#b0645c', seam: '#54263a', shade: 0, bright: true }
+      ]
     }
   };
   // The same seals appear on the atlas and in the stonework. They are decoration, not switches.
@@ -52,6 +63,12 @@
       'M12 3c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12z M9 16a3 3 0 0 0 3 3',
       'M5 10h14l-2 9H7z M8 7c0-2 2-2 2-4m4 4c0-2 2-2 2-4M9 21h6',
       'M3 18l1-11 4 5 4-8 4 8 4-5 1 11z M12 11l-2 4h4l-2 4'
+    ],
+    5: [
+      'M12 3c4 3 6 7 6 11a6 6 0 0 1-12 0c0-4 2-8 6-11z M7 13l3 2 2-3 2 3 3-2',
+      'M12 11L8 3l7 1zM12 11l8-3-1 7zM12 11l4 8-7-1zM12 11l-8 4 1-8zM12 11v10',
+      'M4 20L14 10M10 5c4-2 8 0 10 4M5 12a3 3 0 0 0-3 3m6-6a6 6 0 0 0-2 2',
+      'M12 20C5 15 3 11 4 8c1-4 6-4 8 0 2-4 7-4 8 0 1 3-1 7-8 12z M9 11l3 3 3-3'
     ]
   };
   // Season 1's own chapters. Painting still treats Season 1 separately; only menus use this.
@@ -87,6 +104,8 @@
     if (list.length) list[list.length - 1].end = count;
     return list;
   }
+  // A season still being built has gaps in its list: the level itself, or the closest one before it, or the first after it.
+  const nearest = (levels, i) => { for (let k = i; k >= 0; k--) if (levels[k]) return k; return levels.findIndex(Boolean); };
   const realmIndex = (realms, level) => Math.max(0, realms.findIndex(r => level < r.end));
   const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   function emblem(season, realm) {
@@ -187,15 +206,16 @@
     const progress = Save.seasonData(season);
     const unlocked = Math.min(levels.length, progress.unlocked || 1);
     // Unlock-all is for exploration. It must not silently send an unfinished run to the finale.
-    const next = levels.findIndex((_, i) => i < unlocked && !progress.ranks?.[i]);
+    const next = levels.findIndex((def, i) => def && i < unlocked && !progress.ranks?.[i]);
     if (view.returnTo === 'room') view.selected = Game.current;
     else if (unlocked !== view.unlocked || view.returnTo === 'next') view.selected = next < 0 ? unlocked - 1 : next;
+    view.selected = nearest(levels, view.selected);
     view.returnTo = null;
     view.next = next;
     view.unlocked = unlocked;
 
     $('mapTitle').textContent = campaign.name;
-    $('totalStars').textContent = Object.keys(progress.ranks || {}).length + ' / ' + levels.length + ' cleared';
+    $('totalStars').textContent = Object.keys(progress.ranks || {}).length + ' / ' + Game.levelCount(season) + ' cleared';
     const realmRow = element('div', 'celestial-realms');
     realmRow.style.setProperty('--realms', realms.length);
     realmRow.setAttribute('role', 'group');
@@ -253,11 +273,12 @@
 
     const realmButtons = realms.map((realm, index) => {
       const { start, end } = realm;
+      const built = Object.keys(levels.slice(start, end)).length;
       const cleared = levels.slice(start, end).filter((_, offset) => progress.ranks?.[start + offset]).length;
       const button = action('celestial-realm', undefined, () => {
         if (realmOf(view.selected) === index) return;
-        const firstOpen = levels.findIndex((_, i) => i >= start && i < Math.min(end, unlocked) && !progress.ranks?.[i]);
-        view.selected = firstOpen < 0 ? Math.max(start, Math.min(unlocked - 1, end - 1)) : firstOpen;
+        const firstOpen = levels.findIndex((def, i) => def && i >= start && i < Math.min(end, unlocked) && !progress.ranks?.[i]);
+        view.selected = nearest(levels, firstOpen < 0 ? Math.max(start, Math.min(unlocked - 1, end - 1)) : firstOpen);
         showRealm(index);
       });
       button.style.setProperty('--realm-image', 'url("assets/' + realm.image + '")');
@@ -270,9 +291,9 @@
       badge.append(emblem(season, index), element('span', '', numerals[index]));
       const track = element('span', 'celestial-realm-track');
       track.setAttribute('aria-hidden', 'true');
-      track.style.setProperty('--cleared', (100 * cleared / (end - start)) + '%');
+      track.style.setProperty('--cleared', (100 * cleared / Math.max(1, built)) + '%');
       button.append(badge, element('span', 'celestial-realm-name', realm.name),
-        element('span', 'celestial-realm-progress', range + ' · ' + cleared + '/' + (end - start)), track);
+        element('span', 'celestial-realm-progress', range + ' · ' + cleared + '/' + built), track);
       realmRow.append(button);
       return button;
     });
@@ -302,8 +323,8 @@
       survey.setAttribute('aria-label', 'Chamber preview: ' + levels[index].name);
       survey.style.setProperty('--survey-art', 'url("assets/' + palette.image + '")');
       paintSurvey(survey, levels[index], palette);
-      awards.textContent = locked ? 'Clear level ' + index + ' to unlock this level.'
-        : [progress.assisted?.[index] ? 'Cleared with assist' : rank ? 'Rank ' + rank : '', best ? 'Best ' + fmtTime(best) : '', 'Par ' + fmtTime(levels[index].par)].filter(Boolean).join(' · ');
+      awards.textContent = locked ? 'Clear level ' + (nearest(levels, index - 1) + 1) + ' to unlock this level.'
+        : [progress.assisted?.[index] ? 'Cleared with assist' : rank ? 'Rank ' + rank : '', best ? 'Best ' + fmtTime(best) : '', 'Par ' + fmtTime(levels[index].par), progress.eggs?.[index] === true ? '🥚 Golden egg' : ''].filter(Boolean).join(' · ');
       medals.hidden = locked || !rank;
       medalBadges.forEach((badge, medal) => {
         badge.classList.toggle('earned', !!earned[medal]);
@@ -322,6 +343,7 @@
       grid.setAttribute('aria-description', 'Arrow keys move between levels. Home and End select the first and last level in this realm.');
       grid.replaceChildren();
       for (let i = start; i < end; i++) {
+        if (!levels[i]) continue;
         const rank = progress.ranks?.[i];
         const locked = i >= unlocked;
         const button = action('celestial-level' + (locked ? ' is-locked' : ''), undefined, () => select(i));
@@ -343,14 +365,14 @@
     grid.addEventListener('keydown', event => {
       const key = event.key, i = Number(event.target.dataset.level);
       if (!Number.isInteger(i)) return;
-      const { start } = realms[realmOf(i)], end = realms[realmOf(i)].end - 1;
+      const cells = [...grid.children], at = cells.indexOf(event.target);
       const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 };
       if (!(key in delta) && key !== 'Home' && key !== 'End') return;
       event.preventDefault();
       event.stopPropagation();
-      const dest = key === 'Home' ? start : key === 'End' ? end : Math.max(start, Math.min(end, i + delta[key]));
-      select(dest);
-      grid.children[dest - start].focus();
+      const dest = cells[key === 'Home' ? 0 : key === 'End' ? cells.length - 1 : Math.max(0, Math.min(cells.length - 1, at + delta[key]))];
+      select(Number(dest.dataset.level));
+      dest.focus();
     });
     showRealm(realmOf(view.selected));
   };
@@ -445,7 +467,7 @@
     loadPaintings(this.season);
     const chapter = chapterOf(this.season);
     // A realm may borrow a quarter of another season's stone atlas: masonry [season, realm].
-    for (const source of new Set((campaigns[this.season]?.realms || []).map(realm => realm.masonry?.[0] || this.season))) {
+    for (const source of new Set((campaigns[this.season]?.painted ? [] : campaigns[this.season]?.realms || []).map(realm => realm.masonry?.[0] || this.season))) {
       if (atlases[source]) continue;
       const atlas = new Image();
       atlas.onload = () => { Render.terrainKey = Render.sceneKey = null; };

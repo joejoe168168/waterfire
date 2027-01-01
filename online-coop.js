@@ -27,7 +27,11 @@
   const listOf = (v, ok) => v === undefined || (Array.isArray(v) && v.every(ok));
   const nums = n => v => Array.isArray(v) && v.length >= n && v.every(Number.isFinite);
   const bits = v => typeof v === 'string';
-  const validSnapshot = st => Number.isFinite(st.tm) && Number.isFinite(st.d) && nums(9)(st.f) && nums(9)(st.w) && bits(st.gm) &&
+  // Season 5: who is in a bubble, vines, Pip, snacks, cracked stone, rolling things, golden eggs.
+  const validTale = s => s === undefined || (Array.isArray(s) && s.length >= 9 && [0, 3, 4, 5, 7].every(i => Array.isArray(s[i])) &&
+    s[0].length >= 2 && s[0].every(nums(3)) && Number.isFinite(s[1]) && Number.isFinite(s[2]) && s[3].every(nums(3)) &&
+    s[4].every(nums(9)) && s[5].every(Number.isFinite) && bits(s[6]) && s[7].every(nums(4)) && bits(s[8]));
+  const validSnapshot = st => validTale(st.s5) && Number.isFinite(st.tm) && Number.isFinite(st.d) && nums(9)(st.f) && nums(9)(st.w) && bits(st.gm) &&
     listOf(st.hc, Number.isFinite) && listOf(st.bx, nums(5)) && listOf(st.lv, Number.isFinite) && listOf(st.bt, Number.isFinite) &&
     listOf(st.tr, Number.isFinite) && listOf(st.pl, nums(4)) && listOf(st.pu, Number.isFinite) && listOf(st.cr, nums(3)) &&
     listOf(st.fr, bits) && listOf(st.fa, nums(4));
@@ -75,7 +79,20 @@
     // Levels both devices can open. An older cached copy may lack the host's newest season.
     hasLevel(season, index) {
       const pack = Game.seasonPack(season);
-      return !!pack && (index === undefined || (Number.isInteger(index) && index >= 0 && index < pack.length));
+      return !!pack && (index === undefined || (Number.isInteger(index) && !!pack[index]));
+    },
+
+    // The one hero this device moves, or null when it moves both or none (shared screen, pad).
+    ownHero() { return this.active && this.mode === 'coop' && !this.padView ? this.myHero : null; },
+
+    // Is this hero moved by the other phone? Then its powers come from there as well and are not guessed
+    // here from its buttons. A partner who only holds a pad sends buttons, so that hero stays ours to move.
+    puppet(p) {
+      if (!this.active || this.mode !== 'coop') return false;
+      if (this.role === 'guest') return !this.padView && p.kind !== this.myHero;
+      if (p.kind === this.myHero) return false;
+      for (const rec of this.peers.values()) if (rec.hero === p.kind) return !rec.pad;
+      return false;
     },
 
     missingLevel() {
@@ -590,7 +607,7 @@
           this.sendToGuest(rec, this.buildWorldSnapshot(Game.level), false);
           if (Game.level.dying > 0) {
             const fallen = Game.level.players.find(p => p.dead);
-            if (fallen) this.sendToGuest(rec, { t: 'ev', k: 'kill', round: this.round, hero: fallen.kind, deaths: Game.level.deaths });
+            if (fallen) this.sendToGuest(rec, { t: 'ev', k: 'kill', round: this.round, hero: fallen.kind, deaths: Game.level.deaths, falls: Game.level.falls });
           }
           if (Game.level.done) this.sendToGuest(rec, this.winPacket(Game.level), false);
         }
@@ -768,7 +785,9 @@
         this.asHost(() => {
           if (msg.k === 'kill' && heroName(msg.hero)) {
             const victim = lv[msg.hero];
-            if (victim && !victim.dead && !lv.done) {
+            // With bubbles a hero falls and returns often: a late message must not knock it out again.
+            const old = lv.powers && Number.isSafeInteger(msg.falls) && msg.falls <= lv.falls;
+            if (victim && !victim.dead && !lv.done && !old) {
               lv.deaths = Math.max(0, (Number.isSafeInteger(msg.deaths) ? msg.deaths : 1) - 1);
               lv.kill(victim, typeof msg.liq === 'string' ? msg.liq : 'goo');
             }
@@ -856,6 +875,12 @@
       const dx = pkt.x - p.x, dy = pkt.y - p.y;
       const dist = Math.hypot(dx, dy);
       if (dist > 190) return; // Ignore stale packet across respawn/teleport
+      if (lv.powers && Array.isArray(pkt.pw)) {
+        // Stone the guest dashed through breaks here too, before it can stand in the way of the correction.
+        if (pkt.pw[0] > 0) lv.dashInto({ x: Math.min(p.x, pkt.x) - 7, y: Math.min(p.y, pkt.y) + 2, w: p.w + Math.abs(dx) + 14, h: p.h + Math.abs(dy) - 4 });
+        p.takePower(pkt.pw, lv);
+        if (p.ride) return; // the vine or Pip carries the hero
+      }
 
       // Check if Guest hero is riding a moving platform on Host (never pull rider down through a rising lift!)
       const onMovingPlat = lv.plats.find(pl => pl.moving && lv.restingOn(p, pl));
@@ -921,6 +946,8 @@
         gm: lv.gems.map(g => g.got ? '1' : '0').join(''),
         fr: lv.frosts.map(f => f.cells.map(c => c.frozen ? '1' : '0').join('')),
         fa: lv.fairies.map(f => [+f.x.toFixed(1), +f.y.toFixed(1), +f.tx.toFixed(1), +f.ty.toFixed(1)]),
+        s5: lv.packTale?.(), // Season 5: bubbles, vines, Pip, snacks, cracked stone, rolling things, golden eggs
+        pw: lv.powers ? lv[this.hostHero].packPower(lv) : undefined,
         el: lv.packStorm?.() // Season 4: thorns, leaves, fires, ice, water, obsidian
       };
     },
@@ -930,6 +957,8 @@
       if (!lv || lv.done || Game.state !== 'play' || st.i !== lv.index || st.s !== lv.season) return;
       lv.time = st.tm;
       lv.deaths = st.d;
+      // Who is in a bubble comes first: everything below only concerns heroes on their feet.
+      if (st.s5 && !this.padView) lv.applyTale?.(st.s5, this.awaitingWorld ? null : lv[this.myHero], [st.f, st.w]);
 
       // Pad callouts need the live location, not the local start position.
       // On reconnect, snap both heroes once instead of lerping back from spawn.
@@ -955,12 +984,14 @@
       const peerP = peerKind === 'fire' ? lv.fire : lv.water;
       const myP = this.myHero === 'fire' ? lv.fire : lv.water;
 
-      if (peerP && peerArr) {
+      if (peerP && peerP.dead && lv.powers) this.peerTarget = null;
+      else if (peerP && peerArr && !(lv.powers && peerArr[7])) {
         this.peerTarget = {
           x: peerArr[0], y: peerArr[1], vx: peerArr[2], vy: peerArr[3],
           face: peerArr[4], onGround: !!peerArr[5], gravDir: peerArr[6], dead: !!peerArr[7],
           cannonIdx: peerArr[8]
         };
+        if (lv.powers) peerP.takePower(st.pw, lv);
         if (Math.hypot(peerArr[0] - peerP.x, peerArr[1] - peerP.y) > 95) {
           peerP.x = peerArr[0]; peerP.y = peerArr[1];
         }
@@ -973,7 +1004,7 @@
         }
       }
 
-      if (myP && myArr && !myP.cannon && myArr[8] < 0) {
+      if (myP && myArr && !myP.cannon && myArr[8] < 0 && !(lv.powers && (myP.dead || myArr[7] || myP.ride))) {
         // Only nudge Guest's own hero on extreme divergence (> 110px, e.g. forced portal/gate shove)
         if (Math.hypot(myArr[0] - myP.x, myArr[1] - myP.y) > 110) {
           myP.x = lerp(myP.x, myArr[0], 0.5);
@@ -1129,7 +1160,7 @@
         if (this.peerTarget && Game.level && Game.state === 'play' && !Game.paused && !this.padView) {
           const peerKind = this.otherHero(this.myHero);
           const peerP = peerKind === 'fire' ? Game.level.fire : Game.level.water;
-          if (peerP && !peerP.cannon) {
+          if (peerP && !peerP.cannon && !peerP.ride && !peerP.bubbled) {
             peerP.x = lerp(peerP.x, this.peerTarget.x, Math.min(1, dt * 18));
             peerP.y = lerp(peerP.y, this.peerTarget.y, Math.min(1, dt * 18));
           }
@@ -1179,6 +1210,7 @@
           pkt.vx = Math.round(me.vx); pkt.vy = Math.round(me.vy);
           pkt.gd = me.gravDir || 1; pkt.og = me.onGround ? 1 : 0;
           pkt.fc = me.face || 1; pkt.cn = me.cannon ? 1 : 0;
+          if (lv.powers) pkt.pw = me.packPower(lv);
         }
       }
       if (Game.fairyDrag) {
@@ -2011,9 +2043,11 @@
       const origKill = Level.prototype.kill;
       Level.prototype.kill = function (p, liq) {
         if (NetCoop.active && NetCoop.role === 'guest' && !NetCoop._applyingHost) return;
+        const falls = this.falls;
         origKill.call(this, p, liq);
+        if (this.powers && this.falls === falls) return; // safe this time: nothing to report
         if (NetCoop.active && NetCoop.role === 'host') {
-          NetCoop.broadcastCtrl({ t: 'ev', k: 'kill', round: NetCoop.round, hero: p.kind, liq, deaths: this.deaths });
+          NetCoop.broadcastCtrl({ t: 'ev', k: 'kill', round: NetCoop.round, hero: p.kind, liq, deaths: this.deaths, falls: this.falls });
           NetCoop.haptic(35);
         }
       };

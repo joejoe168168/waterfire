@@ -35,9 +35,10 @@
 }
 body.season2 #titleArt { background-image: url('assets/s2-heroes.webp'); }
 body.season3 #titleArt { background-image: url('assets/s3-heroes.webp'); }
+body.season5 #titleArt { background-image: url('assets/s5-heroes.webp'); }
 body.season4 #titleArt { background-image: url('assets/s4-heroes.webp'); }
 #ovTitle .season-bar { margin: 0 0 8px; flex-wrap: nowrap; gap: 2px; }
-#ovTitle .season-tab { padding: 6px 9px; white-space: nowrap; }
+#ovTitle .season-tab { padding: 6px 4px; font-size: 11px; letter-spacing: 0; gap: 3px; white-space: nowrap; }
 h1.logo { margin: 0; font: 900 50px/1.04 var(--display); letter-spacing: 0; text-wrap: balance; }
 h1.logo span { display: block; }
 h1.logo .f { color: var(--fire); text-shadow: 0 0 22px rgba(255, 122, 45, .6), 0 2px 0 #7a2a00; }
@@ -147,6 +148,8 @@ body.campaign kbd { background: color-mix(in srgb, var(--card-a) 70%, #000); bor
 #coach p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
 #coach button { flex: none; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--celestial-border); background: transparent; color: var(--celestial-muted); font: 700 12.5px var(--font); cursor: pointer; }
 #coach button:hover { color: var(--celestial-ink); }
+/* Season 5 rooms have exits high up and solid ground below: the tips lie on the ground there. */
+@media (orientation: landscape) { body.season5 #coach { top: auto; bottom: 14px; } }
 
 /* ---------------- Touch pad options ---------------- */
 #touch .pad { opacity: var(--pad-opacity, 1); }
@@ -156,6 +159,18 @@ body.campaign kbd { background: color-mix(in srgb, var(--card-a) 70%, #000); bor
   #coach { top: calc(var(--field-top, 48px) + 6px); max-width: 94vw; padding: 6px 7px 6px 12px; gap: 8px; }
   #coach p { font-size: 13.5px; }
   #coach button { min-height: 36px; font-size: 11.5px; }
+}
+@media (pointer: coarse) and (orientation: portrait) { /* just under the room, above the pads */
+  body.season5 #coach { top: calc(var(--field-top, 48px) + 62.5vw + 4px); padding: 3px 4px 3px 10px; }
+  body.season5 #coach p { font-size: 12px; line-height: 1.25; }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 650px) { /* phones have more room above */
+  body.season5 #coach { top: calc(var(--field-top, 48px) - 4px); transform: translate(-50%, -100%); }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  body.season5 #coach { bottom: 2px; max-width: min(94vw, 138vh); padding: 2px 3px 2px 10px; }
+  body.season5 #coach p { font-size: 12px; line-height: 1.25; }
+  body.season5 #coach button { min-height: 32px; padding: 4px 8px; }
 }
 
 /* ---------------- Reduced motion, chosen in Settings or by the device ---------------- */
@@ -191,7 +206,8 @@ body.calm *, body.calm *::before, body.calm *::after { transition: none !importa
 @media (max-width: 650px) and (orientation: portrait) {
   .tab-icon, .tab-count { display: none; }
   #stage #trophyPop { top: 102px; }
-  #stage.menu .season-tab { padding: 7px 11px; font-size: 12.5px; }
+  #stage.menu .season-tab { padding: 7px 1vw; font-size: clamp(10.5px, 2.8vw, 12.5px); letter-spacing: 0; }
+  #stage.menu #ovTitle .season-bar { flex-wrap: wrap; gap: 0; padding-inline: 2px; } #stage.menu #ovTitle .season-tab { padding-inline: .8vw; }
   .set-tab { padding: 9px 6px; }
   .celestial-realm:last-child:nth-child(odd) { grid-column: 1 / -1; }
   #stage.menu #ovTitle .card { align-items: center; width: 100%; max-width: 420px; padding: clamp(150px, 27dvh, 236px) 16px 16px; text-align: center; }

@@ -1,8 +1,9 @@
 // Canonical typed schema for Water Jac & Fire Jay levels and entities.
 // Validated against runtime engine & all levels by check-invariants.cjs.
-// Season 4's element entities are handled by season4-mechanics.js through Level.extend().
+// Season 4's element entities are handled by season4-mechanics.js through Level.extend(),
+// Season 5's by season5-mechanics.js in the same way.
 
-export type SeasonId = 1 | 2 | 3 | 4;
+export type SeasonId = 1 | 2 | 3 | 4 | 5;
 export type HeroKind = 'fire' | 'water';
 export type TileChar = '#' | '.' | 'x' | 'i' | 'L' | '~' | 'G' | 'F' | 'W' | 'f' | 'w' | 'r' | 'b' | '*';
 
@@ -50,7 +51,14 @@ export type EntityType =
   | 'kettle'
   | 'rod'
   | 'coil'
-  | 'orb';
+  | 'orb'
+  | 'jelly'
+  | 'vine'
+  | 'pip'
+  | 'snack'
+  | 'crack'
+  | 'egg'
+  | 'roll';
 
 export type EntityDef =
   | { t: 'plat'; x: number; y: number; w?: number; h?: number; to?: TilePoint; id?: TriggerExpr; auto?: boolean; speed?: number; pause?: number }
@@ -89,7 +97,23 @@ export type EntityDef =
   /** `relay`: carries the storm on but does not start it. */
   | { t: 'rod'; x: number; y: number; id?: TriggerExpr; relay?: boolean }
   | { t: 'coil'; x: number; y: number; id: string }
-  | { t: 'orb'; x: number; y: number };
+  | { t: 'orb'; x: number; y: number }
+  /* Season 5, Realm I: rooms with `powers: true`. */
+  /** Mushroom cap w tiles wide (2); y is the tile above the ground it stands on. */
+  | { t: 'jelly'; x: number; y: number; w?: number }
+  /** Hangs len tiles down from the top edge of its tile. */
+  | { t: 'vine'; x: number; y: number; len: number }
+  /** The baby dragon. `egg`: hatches at a touch, or when a rolling egg in the room reaches its end. */
+  | { t: 'pip'; x: number; y: number; egg?: boolean }
+  /** `back`: seconds until a new one grows (6). */
+  | { t: 'snack'; x: number; y: number; kind: 'fire' | 'dew'; back?: number }
+  /** With an id it is also a switch that stays on once broken. */
+  | { t: 'crack'; x: number; y: number; w?: number; h?: number; id?: string }
+  /** The golden egg: one per room, never needed to finish. */
+  | { t: 'egg'; x: number; y: number }
+  /** Rolls along path (points may be fractional; y is the tile it rolls in). `start` waits for a switch;
+      `id` turns on when it arrives. An egg waits at closed gates, a boulder breaks cracked stone and hurts. */
+  | { t: 'roll'; path: TilePoint[]; speed?: number; kind?: 'egg' | 'boulder'; id?: string; start?: TriggerExpr };
 
 export interface LevelDef {
   name: string;
@@ -99,4 +123,8 @@ export interface LevelDef {
   map: string[];
   ents: EntityDef[];
   dark?: number;
+  /** Season 5: dash, glide, steam hop and bubble rescue. */
+  powers?: boolean;
+  /** Season 5: room number 1 to 60, which fixes its place on the map and in the save. */
+  no?: number;
 }

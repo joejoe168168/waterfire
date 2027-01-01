@@ -73,7 +73,12 @@ const EXPECTED_ASSETS = {
   'assets/s4-thornwood.webp': [1536, 1024],
   'assets/s4-cistern.webp': [1536, 1024],
   'assets/s4-steamworks.webp': [1536, 1024],
-  'assets/s4-crown.webp': [1536, 1024]
+  'assets/s4-crown.webp': [1536, 1024],
+  'assets/s5-heroes.webp': [1536, 1024],
+  'assets/s5-hollow.webp': [1536, 1024],
+  'assets/s5-cliffs.webp': [1536, 1024],
+  'assets/s5-mines.webp': [1536, 1024],
+  'assets/s5-heart.webp': [1536, 1024]
 };
 for (const [rel, [ew, eh]] of Object.entries(EXPECTED_ASSETS)) {
   const full = path.join(ROOT, rel);
@@ -111,6 +116,16 @@ for (const t of typesIn(s4Mechanics)) {
   engineTypes.add(t);
 }
 const season4Only = typesIn(s4Mechanics);
+// Season 5 keeps its handlers in one `build` table: name(e, lv) { ... }
+const s5Mechanics = read('season5-mechanics.js');
+const s5Build = s5Mechanics.match(/const build = \{([\s\S]*?)\n  \};/);
+ok(!!s5Build, 'season5-mechanics.js must list its entities in the build table');
+const season5Only = new Set([...s5Build[1].matchAll(/^    ([a-z]+)\(e, lv\)/gm)].map(m => m[1]));
+ok(season5Only.size >= 7, 'season5-mechanics.js build table could not be read');
+for (const t of season5Only) {
+  ok(!engineTypes.has(t), `season5-mechanics.js redefines engine entity '${t}'`);
+  engineTypes.add(t);
+}
 
 const ENTITY_SCHEMAS = {
   plat:    { req: ['t', 'x', 'y'], opt: ['w', 'h', 'to', 'id', 'auto', 'speed', 'pause'], role: 'cons' },
@@ -145,7 +160,15 @@ const ENTITY_SCHEMAS = {
   kettle:  { req: ['t', 'x', 'y', 'id'], opt: ['dur'], role: 'prod' },
   rod:     { req: ['t', 'x', 'y'], opt: ['id', 'relay'], role: 'cons' },
   coil:    { req: ['t', 'x', 'y', 'id'], opt: [], role: 'prod' },
-  orb:     { req: ['t', 'x', 'y'], opt: [], role: 'none' }
+  orb:     { req: ['t', 'x', 'y'], opt: [], role: 'none' },
+  // Season 5 (season5-mechanics.js)
+  jelly:   { req: ['t', 'x', 'y'], opt: ['w'], role: 'none' },
+  vine:    { req: ['t', 'x', 'y', 'len'], opt: [], role: 'none' },
+  pip:     { req: ['t', 'x', 'y'], opt: ['egg'], role: 'none' },
+  snack:   { req: ['t', 'x', 'y', 'kind'], opt: ['back'], role: 'none' },
+  crack:   { req: ['t', 'x', 'y'], opt: ['w', 'h', 'id'], role: 'prod' },
+  egg:     { req: ['t', 'x', 'y'], opt: [], role: 'none' },
+  roll:    { req: ['t', 'path'], opt: ['speed', 'kind', 'id', 'start'], role: 'prod' }
 };
 const schemaTypes = new Set(Object.keys(ENTITY_SCHEMAS));
 
@@ -192,17 +215,21 @@ const vmSrc = [
   read('season3-levels.js'),
   s4Mechanics,
   read('season4-levels.js'),
-  `globalThis.__eng = { T, COLS, ROWS, Level, Platform, Pulley, Player, Input, Game, overlap, LEVELS, SEASON2_LEVELS, SEASON3_LEVELS, SEASON4_LEVELS };`
+  read('season5-powers.js'),
+  read('season5-levels-1.js'),
+  s5Mechanics,
+  `globalThis.__eng = { T, COLS, ROWS, Level, Platform, Pulley, Player, Input, Game, overlap, LEVELS, SEASON2_LEVELS, SEASON3_LEVELS, SEASON4_LEVELS, SEASON5_LEVELS };`
 ].join('\n');
 
 const ctx = vm.createContext({ Math, Object, Array, Set, Map, Number, String, Boolean, Error, Proxy, console, setTimeout: () => {}, clearTimeout: () => {} });
 vm.runInContext(vmSrc, ctx);
-const { T, COLS, ROWS, Level, Input, Game, overlap, LEVELS, SEASON2_LEVELS, SEASON3_LEVELS, SEASON4_LEVELS } = ctx.__eng;
+const { T, COLS, ROWS, Level, Input, Game, overlap, LEVELS, SEASON2_LEVELS, SEASON3_LEVELS, SEASON4_LEVELS, SEASON5_LEVELS } = ctx.__eng;
 
 ok(LEVELS.length >= 60, `Season 1 expected >= 60 levels, got ${LEVELS.length}`);
 ok(SEASON2_LEVELS.length >= 60, `Season 2 expected >= 60 levels, got ${SEASON2_LEVELS.length}`);
 ok(SEASON3_LEVELS.length >= 60, `Season 3 expected >= 60 levels, got ${SEASON3_LEVELS.length}`);
 ok(SEASON4_LEVELS.length === 20, `Season 4 expected 20 levels, got ${SEASON4_LEVELS.length}`);
+ok(SEASON5_LEVELS.filter(Boolean).length >= 5 && SEASON5_LEVELS.length <= 60, 'Season 5 expected 5 to 60 levels');
 
 const VALID_TILES = new Set([...'#.xiL~GFWfwr b*'.replace(' ', '')]);
 function inWall(l, p) {
@@ -212,7 +239,7 @@ function inWall(l, p) {
   return false;
 }
 
-const SEASONS = [[1, LEVELS], [2, SEASON2_LEVELS], [3, SEASON3_LEVELS], [4, SEASON4_LEVELS]];
+const SEASONS = [[1, LEVELS], [2, SEASON2_LEVELS], [3, SEASON3_LEVELS], [4, SEASON4_LEVELS], [5, SEASON5_LEVELS]];
 for (const [sNum, list] of SEASONS) {
   Game.season = sNum;
   list.forEach((def, idx) => {
@@ -238,7 +265,13 @@ for (const [sNum, list] of SEASONS) {
     for (const e of def.ents) {
       const sc = ENTITY_SCHEMAS[e.t];
       ok(!!sc, `${tag}: unknown entity type '${e.t}'`);
-      ok(sNum === 4 || !season4Only.has(e.t), `${tag}: '${e.t}' needs Season 4's module`);
+      ok(sNum >= 4 || !season4Only.has(e.t), `${tag}: '${e.t}' needs Season 4's module`);
+      ok(sNum >= 5 || !season5Only.has(e.t), `${tag}: '${e.t}' needs Season 5's module`);
+      if (e.t === 'snack') ok(e.kind === 'fire' || e.kind === 'dew', `${tag}: invalid snack kind '${e.kind}'`);
+      if (e.t === 'roll') {
+        ok(Array.isArray(e.path) && e.path.length > 1 && e.path.every(p => p.x >= 0 && p.x < COLS && p.y >= 0 && p.y < ROWS), `${tag}: roll needs a path of 2 or more points inside the room`);
+        if (e.start) e.start.split(/[&|]/).filter(Boolean).forEach(tok => consumers.add(tok));
+      }
       for (const reqKey of sc.req) ok(e[reqKey] !== undefined, `${tag}: ${e.t} missing required '${reqKey}'`);
       const allowed = new Set([...sc.req, ...sc.opt]);
       for (const k of Object.keys(e)) ok(allowed.has(k), `${tag}: ${e.t} has unknown field '${k}'`);
@@ -253,6 +286,12 @@ for (const [sNum, list] of SEASONS) {
     for (const c of consumers) {
       ok(producers.has(c), `${tag}: trigger consumer references nonexistent producer id '${c}'`);
     }
+
+    if (sNum === 5) {
+      ok(def.powers === true && def.no === idx + 1, `${tag}: needs powers: true and no: ${idx + 1}`);
+      ok(def.ents.filter(e => e.t === 'egg').length === 1, `${tag}: needs exactly one golden egg`);
+      ok(!/[fw]/.test(def.map[0] + def.map[1]), `${tag}: exits must stay clear of the two top rows`);
+    } else ok(!def.powers, `${tag}: powers belong to Season 5`);
 
     // 3-second (180 substeps at 1/120 = 1.5s; 360 substeps = 3.0s) idle spawn check
     const lv = new Level(def, idx);

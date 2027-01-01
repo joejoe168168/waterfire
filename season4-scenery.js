@@ -25,7 +25,8 @@ const paintedS4 = ['s4-thornwood.webp', 's4-cistern.webp', 's4-steamworks.webp',
     return stamps.get(id);
   };
   const put = (c, x, y, w, h) => ctx.drawImage(c, x, y, w, h);
-  const storm = pass => function (level) { if (level.season === S) pass.call(this, level); };
+  // Later seasons may use these things in their rooms too: what matters is that the room has them.
+  const storm = pass => function (level) { if (level.season === S || level.stormy) pass.call(this, level); };
 
   /* ---- backdrop: painted realm, darkened where the play happens ---- */
   const backdrop = Render.backdrop;
@@ -307,7 +308,7 @@ const paintedS4 = ['s4-thornwood.webp', 's4-cistern.webp', 's4-steamworks.webp',
   // iron orbs replace the plain crate sprite
   const boxes = Render.boxes;
   Render.boxes = function (level) {
-    if (level.season !== S) return boxes.call(this, level);
+    if (level.season !== S && !level.stormy) return boxes.call(this, level);
     const all = level.boxes; level.boxes = all.filter(b => !b.orb); try { boxes.call(this, level); } finally { level.boxes = all; }
     for (const b of all) {
       if (!b.orb) continue;
@@ -322,7 +323,11 @@ const paintedS4 = ['s4-thornwood.webp', 's4-cistern.webp', 's4-steamworks.webp',
   // leaves are lifts to the engine; the metal lift art should not show under them
   const platforms = Render.platforms;
   Render.platforms = function (level) {
-    if (level.season !== S) return platforms.call(this, level);
+    if (level.season !== S) {
+      if (!level.stormy) return platforms.call(this, level);
+      const all = level.plats; level.plats = all.filter(p => !p.leaf); try { platforms.call(this, level); } finally { level.plats = all; }
+      return;
+    }
     const all = level.plats; level.plats = all.filter(p => !p.leaf);
     // gates slide into the masonry: clip them at the floor line they sink through
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H - T); ctx.clip();
@@ -332,7 +337,7 @@ const paintedS4 = ['s4-thornwood.webp', 's4-cistern.webp', 's4-steamworks.webp',
   // Basins rise and fall, so they are drawn live as one body of water. Keep their cells out of
   // the flattened room and the pool pass, for the whole frame.
   const withoutBasins = draw => function (level, ...rest) {
-    if (level.season !== S || !level.basins?.length) return draw.call(this, level, ...rest);
+    if (!level.basins?.length) return draw.call(this, level, ...rest);
     const all = level.liquids, held = new Set(level.basins.flatMap(b => b.rows.flat()));
     level.liquids = all.filter(l => !held.has(l));
     try { return draw.call(this, level, ...rest); } finally { level.liquids = all; }
@@ -341,20 +346,20 @@ const paintedS4 = ['s4-thornwood.webp', 's4-cistern.webp', 's4-steamworks.webp',
   const liquids = withoutBasins(Render.liquids);
   Render.liquids = function (level) {
     liquids.call(this, level);
-    if (level.season === S && level.stormy) { this.basins(level); this.crusts(level); }
+    if (level.stormy) { this.basins(level); this.crusts(level); }
   };
 
   // Slot the season's passes between the engine's own, in one place.
   for (const [pass, extra] of [['buttons', ['conductors', 'kettles', 'bowls']], ['platforms', ['plants', 'brambles', 'iceblocks']], ['particles', ['lightning']]]) {
     const draw = Render[pass];
-    Render[pass] = function (level) { draw.call(this, level); if (level.season === S && level.stormy) for (const e of extra) this[e](level); };
+    Render[pass] = function (level) { draw.call(this, level); if (level.stormy) for (const e of extra) this[e](level); };
   }
 
   // H: join the new switches to what they move, in the same dotted hand as the rest.
   const connections = Render.connections;
   Render.connections = function (level) {
     connections.call(this, level);
-    if (level.season !== S || !Game.showConnections || Game.state !== 'play') return;
+    if ((level.season !== S && !level.stormy) || !Game.showConnections || Game.state !== 'play') return;
     const targets = [...level.plats, ...level.fans, ...level.bridges, ...level.barriers, ...level.currents, ...level.basins, ...level.crusts];
     const sources = [...level.braziers, ...level.kettles, ...level.coils, ...level.iceblocks.filter(b => b.id), ...level.plants.filter(p => p.power).map(p => ({ id: p.power, x: p.x, y: p.y }))];
     ctx.save(); ctx.lineWidth = 2; ctx.setLineDash([4, 7]); ctx.lineDashOffset = -clock() * 15;
