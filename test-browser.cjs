@@ -6,7 +6,7 @@
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const suites = ['physics-check', 'visual-check', 'layout-check', 'qa-realm-wayfinding', 'qa-season2-visual',
-  'qa-season3-visual', 'qa-ux', 'qa-integration', 'qa-arcade-coop', 'qa-arcade-versus', 'qa-workshop', 'qa-online-browser', 'qa-bonus-levels'];
+  'qa-season3-visual', 'qa-ux', 'qa-integration', 'qa-arcade-coop', 'qa-arcade-versus', 'qa-workshop', 'qa-online-browser', 'qa-season5-extras', 'qa-bonus-levels'];
 const wanted = process.argv.slice(2), failed = [];
 for (const name of wanted.length ? wanted : suites) {
   console.log(`\n=== Running ${name}.cjs ===`);

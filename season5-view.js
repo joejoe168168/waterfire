@@ -143,7 +143,7 @@
     if (p.hide) { art('peek', { x: midX(p), y: p.y + p.h, t: clock() }); return; }
     if (p.egg && level.rolls.some(r => !r.boulder)) return; // still inside the rolling egg
     const [pose, k] = poseOf(level, p), y = p.balloon > 0 && !p.hero ? p.y + p.h + Math.sin(clock() * 2) * 2 : p.y + p.h;
-    const o = { x: midX(p), y, s: [1, .95, .84, .7][realmOf(level)], face: p.face < 0 ? -1 : 1, pose, t: clock(), k, age: realmOf(level), skin: undefined, hat: undefined };
+    const o = { x: midX(p), y, s: [1, .95, .84, .7][realmOf(level)], face: p.face < 0 ? -1 : 1, pose, t: clock(), k, age: realmOf(level), ...PipLook.on(p) };
     if (!p.egg && p.onGround) { ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = '#1c1026'; ctx.beginPath(); ctx.ellipse(o.x, p.y + p.h, 13, 3, 0, 0, TAU); ctx.fill(); ctx.restore(); }
     PipArt.draw(ctx, { ...o, still: motionPreference.matches });
   }

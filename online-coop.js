@@ -593,7 +593,8 @@
         paused: Game.paused,
         round: this.round,
         assignment: this.assignment,
-        pauseEpoch: this.pauseEpoch
+        pauseEpoch: this.pauseEpoch,
+        look: window.PipLook?.mine() // what Pip wears in Season 5
       };
     },
 
@@ -705,6 +706,7 @@
         this.updateGamepadHUD();
         return;
       }
+      if (msg.t === 'welcome' || msg.t === 'look') window.PipLook?.fromHost(msg.look);
       if (msg.t === 'welcome' || msg.t === 'role') {
         if (!heroName(msg.hero) || !Number.isSafeInteger(msg.assignment)) return;
         if (msg.t === 'welcome') {

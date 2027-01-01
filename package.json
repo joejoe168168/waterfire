@@ -5,7 +5,7 @@
   "license": "MIT",
   "description": "Water Jac and Fire Jay — 5-season cooperative puzzle platformer with arcade games, level workshop, daily trials and 2-phone online co-op",
   "scripts": {
-    "sync": "node sync-entry.cjs && node build-sw.cjs",
+    "sync": "node build-demos.cjs && node sync-entry.cjs && node build-sw.cjs",
     "test:ux": "node qa-ux.cjs",
     "lint": "node check-invariants.cjs",
     "test:s2": "node qa-season2.cjs",
@@ -13,6 +13,7 @@
     "test:s4": "node qa-season4.cjs",
     "test:s5": "node qa-season5.cjs",
     "test:devices": "node qa-season5-devices.cjs",
+    "test:extras": "node qa-season5-extras.cjs --node",
     "test:net": "node qa-online-coop.cjs",
     "test:workshop": "node qa-workshop.cjs",
     "test:engine": "node qa-engine.cjs",
