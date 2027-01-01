@@ -1,0 +1,37 @@
+'use strict';
+// One recorded clear per room: every crystal, no falls, under par. Each letter is a pair of inputs held for (number) sixtieths
+// of a second: (fire * 6 + water) from 'a', where each hero is 0 left, 1 still, 2 right, +3 with jump held. A jump that was up
+// a moment before counts as a new press, in the air as well: that is a dash or a glide.
+// Made by qa-season5-record.cjs, which mostly moves one hero at a time, so real pairs should beat these times comfortably.
+module.exports = {
+  /* Hello, Me */
+  31: 'il37j7g4t26z4b1424n51z4l38il26z22n30h23633n453l38il56il43g516z31h113j7g32t14bt3214n47b5h150z1433z22n41t7b4h196t7b31t24bt55bt97bt38bt1438n52n14n57n714n22b14j38gj66l4g6j25gj66t38bt66bt26b5g3',
+  /* All Aboard */
+  32: 'n22z4622h234n1524b14t244l7i32h603g12l38il47g5k14j50l24il51j14gj44g5j7g10j7g13j7g28h648l48g14n14t7b27t14bt5614n47t14bt25bt14bt14bt39b4t7b5t7b157n40t38n5z14t24h5747n28z1450n47t7b4l14il35',
+  /* Little Lights */
+  33: 'm38m74j14gj38x14cx32f5x14fx30ux11~4l49k4l16k4j38gj13g5j7g24j57gj29g14l45i24li25l14i29l14il23i14x14fx23t15~22fx20t23x14fx21u4t4b14n14g538a526}1214n43j47m5j7g21',
+  /* Stand on Yesterday */
+  34: 'i8l67k4h361n1424n46n48b14t14bt31b6t14z24n14n8b57n2924t23n14j47l38il47i14k24l19b5z46t426z2924n51l7i57h301l14il71i5gjg16l58ili8g33z24391410t17b9t42bt14b5j38gj52gj52gj47t38bt52bt38bt4726z4n5l16k53gj39g14n14t14bt32h30516z31h8b10t24bt27i3',
+  /* Runaway Cart */
+  35: 'n37n14h41z1433h15z30h184t14bt39btb4124n72n71n47t38bt71bt47b5z24t30b4t47l38il37g14h673l16k31h49k30h462j38gj45g5j7g27b5z14t32k24j18gj45k4t26',
+  /* Three of Us */
+  36: 'bt71bt47j24gj106gj28g5j56l14il42il28i5l47k4t24bt14n1428n514n12z22n75t38bt47b14i5l38il96il47g1438n28t26z4t16z4h430t7b27t24bt1414n28n514n12t38bt25bt55z4h39t2423p19196|40v38dv26j11gj61gj26',
+  /* Pip in the Dark */
+  37: 'a4v26|20{10o4nh6014n27j7g31j47h148l85il297n37t16z31h6024n60z8n14h94z14t33h2l56k22il61j24l48k4z22bt6b6t14b24h8n2314n51z4t38bt23b14z22bt12b4t14bt11b5t38bt56z22bt68b2238m42p2042',
+  /* Switchyard */
+  38: 'i8l26k20h422l64k4l24j28gj46h422g1414n31h90t16z31h6814n33t14bt46h205b10i5j60gj47i14t2423h21848b14l7i45h657i10l33j14gj25l46k4b14t26z40l7i27l47743n48n26',
+  /* Echo Orchestra */
+  39: 'il47j14gj47n14t60z23g5h150l7i27l47k4h243b14l16k36g5h160k24l23z24t23z22bt47l4724t35b14j24l35i1426z438n52n28b14t7b5n5btz24b9t14b9t28bt78btbt14b5j26k4j38gj52gj17i5j7g9k14l24g5j14gj5l38il61ili26',
+  /* Crystal Coaster */
+  40: 'il26i1424h320z24t10h67b5t24bt7b8n16bt14z13h104k14j11h6j24l29il57g1425z22bt63b5j26k35l16k414n66n24h240t7b337n40l14il35h786j7g44j14gj75n5b5h16b9t64bt52z4b10h505t38bt3814n25n54n26',
+  /* Echo Toss */
+  41: 'bt4716z26n47h246z1439n4t7b2738n66n47j47l26k4l7i4h246k24l22k22il47j38gj70l4k22gj47k22gj47t38bt44z4b14t38bt5926z4n147n32h24646i14l63k4n57n277n27z14t58z4h79g10h63i10k14j32',
+  /* Brake! */
+  42: 'il46h74k46l4h192g1824n38t424n26z22n74n5t7b1614n32n4i30l24il38j16k9h141i127n16g30h116i29t16z31g30h75t37n5b23t38bt14j38gj37t16',
+  /* Fading Path */
+  43: 'n14n914t45z4i14l24il27i14l7i9l7i43g14j33g5k14l42i57n2714n45n20n1414n31n1424t23z22n59z4i14l24j23l14il52il43j24gj38l14il38g5l24j47gj38g5t24bt2414n38t24bt38b10t38bt40bt43b5t14bt28j38gj41g14j14gj70gj43b13',
+  /* Two Minds */
+  44: 'b4t24bt32bt57bt47l38il56g5j32k22il53il4738n32z22n56j24gj112k4j7g4z24t37bt29b14i14l38il64k4h30114n42b5h7j60g8j7g21k24j23h56z1424j24l14h239t37b5l37~22fxux28l9',
+  /* The Copycat */
+  45: 'h121z24t4b5t14bt28z26n56t2421b5h444t14bt40bt377n438n28t14bt29b14k22il29il5i31g14j56l24j24g5h450l7i27l14il65t16z31g10j38gj28g5l55k4l7i4h4024n50t26z4j80l21h254l14il4k22il33t24bt424n15b14j14gj757n19bt14b61j477n3816z10g33i22l56'
+};

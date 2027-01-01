@@ -137,7 +137,7 @@ const Replay = {
     if (n.acc > step) n.acc = 0;
     Render.frame(n.lv, dt);
     this.bar().querySelector('i').style.width = Math.min(100, n.lv.at / L.steps.length * 100) + '%';
-    if (n.lv.winT > 1 || n.lv.at > L.steps.length + 240 || n.lv.deaths) this.stop();
+    if (n.lv.winT > 1 || n.lv.at > L.steps.length + 240 || (n.lv.powers ? n.lv.dying > 0 : n.lv.deaths)) this.stop(); // with powers a fall is not the end of the run
   },
   bar() {
     let el = $('replayBar'); if (el) return el;

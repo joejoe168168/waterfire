@@ -305,6 +305,8 @@ Settings.define('quality', 'auto');   // 'auto' | 'high' | 'low'
   }
   // Inside Render.frame the masonry is already part of the scene; other callers get it on its own.
   Render.tiles = function (level) { if (sceneOf !== level) ctx.drawImage(readTerrain(level), 0, 0, W, H); };
+  // The same picture once more, for a season that moves something between backdrop and stone.
+  Render.stoneAgain = function (level) { ctx.drawImage(readTerrain(level), 0, 0, W, H); };
 
   /* Everything that stands still, flattened: backdrop, masonry, pool depths and room shade.
      Each frame then starts with a single opaque blit. Heroes, crystals and devices are drawn
@@ -321,7 +323,7 @@ Settings.define('quality', 'auto');   // 'auto' | 'high' | 'low'
       if (!stage || stage.canvas.width !== canvas.width) { const c = layer(canvas.width, canvas.height); stage = { canvas: c, g: c.getContext('2d', { alpha: false }) }; }
       const g = stage.g; g.setTransform(DPR, 0, 0, DPR, 0, 0);
       g.drawImage(this.bgCache, 0, 0, W, H); if (wet) fillBodies(g, wet.bodies); g.drawImage(walls, 0, 0, W, H);
-      if (shade) g.drawImage(shade.map, 0, 0, W, H); else if (!level.dark) g.drawImage(cornerMap(), 0, 0, W, H);
+      if (shade) g.drawImage(shade.map, 0, 0, W, H); else if (!level.dark && !this.paletteOf(level).bright) g.drawImage(cornerMap(), 0, 0, W, H);
       this.sceneKey = key; stage.def = level.def;
     }
     ctx.drawImage(stage.canvas, 0, 0, W, H); sceneOf = level;
@@ -815,7 +817,7 @@ const E = 20, sprite = stamp('up' + run.kind, 60, 48, g => {
     const th = Render.paletteOf(level); cornerMap();
     dg.setTransform(1, 0, 0, 1, 0, 0); dg.globalAlpha = 1; dg.globalCompositeOperation = 'source-over'; dg.clearRect(0, 0, LW, LH);
     dg.fillStyle = level.dark ? `rgba(3,7,12,${level.dark})` : alpha(mix(th.seam, '#000000', .55), th.shade ?? .13); dg.fillRect(0, 0, LW, LH);
-    if (!level.dark) dg.drawImage(corner, 0, 0);
+    if (!level.dark && !th.bright) dg.drawImage(corner, 0, 0);
     dg.globalCompositeOperation = 'destination-out'; dg.scale(.25, .25);
     lights(level, !!level.dark, (x, y, r, a, squash = 1) => { dg.globalAlpha = a; dg.drawImage(hole, x - r, y - r * squash, r * 2, r * 2 * squash); });
     if (!level.dark) return;
@@ -836,6 +838,7 @@ const E = 20, sprite = stamp('up' + run.kind, 60, 48, g => {
     const t = calm(), dark = !!level.dark;
     if (moving) for (const p of level.players) if (!p.dead) cut(p.x + p.w / 2, p.y + p.h / 2, (dark ? 160 : 170) + Math.sin(t * 7 + (p.kind === 'fire' ? 0 : 2)) * 4, 1);
     if (moving) for (const f of level.fairies) cut(f.x, f.y, 100, .95);
+    if (dark && level.glimmers) for (const g of level.glimmers()) cut(...g); // Season 5: Pip, flames, lit platforms
     for (const d of level.doors) cut(d.x + d.w / 2, d.y + d.h / 2, dark ? 74 : 104, .9);
     if (level.liquids.length) for (const r of readPools(level).runs) if (r.kind === 'lava' || !dark) cut((r.x0 + r.x1) / 2, r.y + 8, (r.x1 - r.x0) / 2 + 34, r.kind === 'lava' ? .72 : .4, 46 / ((r.x1 - r.x0) / 2 + 34));
     for (const m of level.timers || []) if (m.left > 0) cut(m.x + T / 2, m.y + T / 2, 46, .75);

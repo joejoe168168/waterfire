@@ -68,7 +68,8 @@ const Continue = {
     if (!pack || !pack.length) return null;
     const sd = Save.seasonData(last.s), open = Math.min(pack.length, sd.unlocked || 1);
     let i = clamp(last.i, 0, open - 1);
-    if (sd.ranks && sd.ranks[i]) { const next = pack.findIndex((_, k) => k < open && !sd.ranks[k]); if (next >= 0) i = next; }
+    if (!pack[i]) i = pack.findIndex(Boolean); // a season still being built has gaps
+    if (sd.ranks && sd.ranks[i]) { const next = pack.findIndex((def, k) => def && k < open && !sd.ranks[k]); if (next >= 0) i = next; }
     return { s: last.s, i, solo: !!last.solo, name: pack[i].name };
   },
   refresh() {
@@ -115,6 +116,7 @@ function buildHowTo() {
     </div>
     <ul class="how-list">
       <li><b>Goal</b><span>Bring both heroes to their own doors. Green goo is deadly to both.</span></li>
+      <li><b>New moves</b><span>In Season 5, press jump again in the air. Jay dashes. Jac glides while you hold it. Jump from the same spot as a partner who stands still for a steam hop. A fallen hero floats back in a bubble: touch it.</span></li>
       <li><b>Crystals</b><span>Orange ones are Jay's, blue ones are Jac's. A white crystal seals the doors until someone takes it.</span></li>
       <li><b>Switches</b><span>Walk through a lever to push it. Stand on a button, or park a crate on it.</span></li>
       <li><b>Solo</b><span>${touch ? 'Tap ⇄' : `Press ${kbd('ShiftLeft')}`} to swap heroes.${touch ? '' : ' Either set of keys moves the active one.'}</span></li>
@@ -203,12 +205,139 @@ const Coach = {
     ];
     return [];
   },
+  /* Season 5: each new move is explained once, in the room that needs it. [who may see it online, text, done] */
+  scripts: {
+    5(level) {
+      const solo = Game.solo, f = level.fire, w = level.water, mine = window.NetCoop?.active ? NetCoop.ownHero() : null, pad = typeof Pads !== 'undefined' && Pads.slots.length;
+      // The button that really makes this hero jump right now.
+      const jump = kind => isTouch() ? '▲' : pad && (Pads.slots.length > 1 || solo || (kind === 'fire') !== Pads.flipped) ? '<kbd>A</kbd>' : solo ? kbd('ArrowUp') + ' or ' + kbd('KeyW') : kbd(mine || kind === 'fire' ? 'ArrowUp' : 'KeyW');
+      const swap = pad ? 'a shoulder button' : isTouch() ? '⇄' : kbd('ShiftLeft');
+      const at0 = { hops: f.hops + w.hops, eggs: level.cracks.length };
+      const seen = (key, test) => () => this[key] = this[key] || test();
+      this.dashed = this.glided = this.bounced = this.hung = false;
+      const room = {
+        1: [
+          ['fire', `The water is too wide to jump. Jay can dash: jump, then press ${jump('fire')} again in the air!`, seen('dashed', () => f.dashT > 0)],
+          ...(solo ? [[null, `Now bring Jac. Swap with ${swap}.`, () => Game.active === 'water' || w.x > 15 * T]] : []),
+          [null, 'Jay’s lever makes the steps. Climb up together.', () => w.y < 9 * T && w.x > 21 * T],
+          ['water', `Jac can glide: jump, then press ${jump('water')} again in the air and hold it!`, seen('glided', () => w.gliding)],
+          [null, 'If someone falls, they float back in a bubble. Touch it!', () => level.levers[1].state === 0]
+        ],
+        2: [
+          [null, solo ? `Steam hop! Put both heroes on the same spot below the ledge. Swap with ${swap}, then jump.` : `Steam hop! One hero stands still. The other goes to the same spot and jumps with ${mine ? jump(mine) : jump('fire') + (jump('fire') === jump('water') ? '' : ' or ' + jump('water'))}.`, () => f.hops + w.hops > at0.hops],
+          [null, 'Now Jay can reach his lever up there. It drops steps for Jac.', () => level.levers[0].state],
+          [null, 'On the next ledge it is Jac who must go first.', () => level.levers[1].state]
+        ],
+        3: [[null, 'Jump on a mushroom and keep bouncing. Each bounce goes higher.', seen('bounced', () => f.vy < -700 || w.vy < -700)], [null, 'Jay goes up on the left, Jac on the right. Each lever helps the other one.', () => level.levers[0].state && !level.levers[1].state]],
+        5: [
+          [null, 'Walk into the egg to start it rolling.', () => level.rolls[0].going],
+          ['fire', `Cracked stone! Jay breaks it with a dash: jump, then ${jump('fire')} again in the air.`, () => level.cracks[0].on],
+          ['water', `Glide over the lava: jump, then hold ${jump('water')} in the air. Jac’s lever makes the bridge.`, () => level.levers[0].state]
+        ],
+        4: [
+          ['fire', 'Jump to the vine and hold on. Keep one direction pressed: the swing grows by itself.', seen('hung', () => !!f.ride || f.x > 20 * T)],
+          ['fire', `Let go on the way up with ${jump('fire')}. Jac can swim, Jay cannot!`, () => f.x > 20 * T && f.onGround],
+          [null, 'Jac’s button under water opens the gate. Jay’s dash breaks the stone, then it stays open.', () => level.cracks[0].on]
+        ],
+        6: [
+          [null, 'Go down to the right. Pip stops at the edge, right on the button!', () => level.cracks[0].on],
+          ['water', 'Jac waters the little plant in the den. It opens the way for good.', () => level.plants[0].on]
+        ],
+        7: [
+          ['water', 'Lead Pip to the pepper, then walk on: his fire goes the way he walks.', () => level.thorns.slice(0, 3).some(c => c.state)],
+          ['fire', 'Jay’s buttons up here make the bridges below. Hold them for Jac!', () => level.braziers[0].on]
+        ],
+        11: [
+          [null, 'Push the crate onto the mushroom.', () => level.boxes.some(b => b.vy < -300)],
+          [null, 'Jac’s button in the pond shuts the hatch. Wait until the crate is above it!', () => level.boxes.some(b => b.y < 12 * T && b.vy === 0)]
+        ],
+        12: [[null, 'Jac can wade through the pool. Jay and Pip need a bridge: its button is upstairs.', () => w.x > 25 * T], ['fire', 'Lead Pip to the blue dew drop and hold on to him.', () => f.ride || level.thorns.some(c => c.state)]],
+        15: [
+          [null, 'Grumble digs after whoever runs. When the ground shakes, jump over a cracked stone!', () => level.moles[0].state === 'dizzy'],
+          [null, solo ? `He is dizzy! Both heroes on one spot beside him, swap with ${swap}, and steam hop onto his hat.` : 'He is dizzy! Steam hop together onto his hat.', () => level.moles[0].hats < 3]
+        ],
+        // Realm II
+        16: [[null, 'Yellow arrows: the wind is coming. Jump, and it carries you!', () => level.players.some(p => p.x > 17 * T)]],
+        17: [[null, 'One stands on the low end, the other jumps on the high end!', () => level.seesaws.some(s => s.throws)]],
+        18: [['fire', 'Jump and dash into the bell: it breaks the cracked stone.', () => level.cracks[0].on]],
+        19: [['fire', 'Lead Pip to the dew drop, then touch him and hold on!', () => level.pips[0].hero]],
+        20: [[null, 'Hop on a sail when it comes by, hop off when it is high.', () => level.players.some(p => p.onGround && p.y < 9 * T)]],
+        22: [[null, 'Stay close behind the crate and push: no wind there!', () => level.boxes[0].y > 16.5 * T || level.boxes[0].x > 20 * T]],
+        28: [[null, 'Meet in the middle of the rope, then steam hop!', () => level.players.some(p => p.hops)]],
+        30: [
+          ['water', 'When he blows, drop to the floor and ride to the far wall.', () => level.barons[0].hits || w.gliding],
+          ['water', 'Glide up the wall, fly over him and pull his tassel!', () => level.barons[0].hits || level.barons[0].state === 'dizzy'],
+          ['fire', 'Once he is dizzy, jump and dash into the bell: BONG!', () => level.barons[0].hits]
+        ],
+        // Realm III
+        31: [
+          ['fire', 'The crystal clock remembers you! Touch it, then run to the red button and wait.', () => level.echoes[0].state !== 'idle'],
+          [null, 'Now wait at the gate. Your echo does it all again and holds the button for you.', () => !level.barriers[0].active],
+          [null, 'The same trick again: clock, button, then onto the lift while your echo holds it.', () => level.players.some(p => p.onGround && p.y < 8 * T)],
+          [null, 'Each of you has a lever for the other one’s gate.', () => level.barriers.slice(1).every(b => !b.active)]
+        ],
+        32: [
+          ['fire', 'Jay lights the clock rune, then jumps into the cart. Hurry through the gate!', () => level.levers[0].state],
+          ['water', 'The cart comes to whoever waits at its rail. Jac rides too.', () => w.deck === level.carts[0].deck],
+          ['water', 'Jac can brake: run against the ride and the cart stops. Stop below the lever!', () => !level.barriers[1].active]
+        ],
+        33: [
+          [null, 'Touch a dark stone and it glows. It is solid only while it glows!', () => level.glows.some(g => g.on)],
+          [null, 'Jay climbs over the lava side, Jac over the water. Each lever lays a bridge for the other.', () => level.bridges.every(b => b.active)]
+        ],
+        38: [
+          [null, 'One rides. The other holds the button: then the arrow turns and the cart goes uphill.', () => level.carts[0].side.on],
+          [null, 'Now the one up there helps the one down here.', () => level.players.every(p => p.y < 9 * T)]
+        ],
+        39: [
+          [null, 'Ring the crystals in order: 1 red, 2 orange, 3 yellow, 4 green, 5 blue.', () => level.songs[0].k > 1],
+          ['water', 'The yellow one is far away. Record Jac ringing it, then run back down!', () => level.songs[0].on]
+        ],
+        42: [
+          ['water', 'Jac steers the cart: run against the ride to brake, let go to roll on.', () => level.carts[0].mode === 'halt'],
+          ['fire', 'Waterfalls push Jay off! Hop out before one, and back in after it.', () => f.deck === level.carts[0].deck]
+        ],
+        45: [
+          ['fire', 'It does what Jay did six seconds ago. Run over the glowing plate, then get away!', () => level.copycats[0].hits > 0],
+          [null, 'Stand still and it cannot hurt you. Now Jay holds the button, and Jac runs over the other plate.', () => level.copycats[0].hits > 1],
+          [null, 'Two kittens! Be on both plates at the same time, then both run.', () => level.copycats[0].hits > 2]
+        ],
+        // Realm IV
+        46: [[null, 'Two sets of stones take turns. When yours starts to blink, jump to the next one!', () => level.players.some(p => p.onGround && p.y < 11 * T)]],
+        47: [
+          ['water', 'Jac’s rune lets water fall on the lava. Look: a cloud!', () => level.clouds.some(c => c.life > 0)],
+          ['fire', 'Wait until the water stops. Then hop on the cloud: it carries you up.', () => f.deck?.cloud || f.y < 12 * T]
+        ],
+        48: [[null, 'One of you stands on the gold scale. Hold it, and the floor slides into stairs!', () => level.shifts[0].side === 1]],
+        55: [
+          ['fire', 'Jay dashes through the cracked stone. His rune tickles her nose!', () => level.sneezes[0].ah > 0],
+          [null, 'Run! Jac steam hops from Jay onto the nose. Her rune makes a step for Jay.', () => w.x > 25 * T],
+          [null, 'Both of you to the tip of her nose!', () => level.sneezes[0].thrown]
+        ],
+        57: [
+          [null, 'Leap onto Pip’s back! Steer left and right: Pip flies for three seconds.', () => level.pips[0].flight > 0],
+          [null, 'Pip lights the torch all by itself. Then the bridges appear.', () => level.braziers[0].on]
+        ],
+        60: [
+          [null, 'Touch a heart together and it wakes. On the left: Jay steam hops up to the lever.', () => level.hearts.some(h => h.on)],
+          [null, 'One voice sings! Wake the other hearts in any order you like.', () => level.hearts.filter(h => h.on).length > 1]
+        ],
+        8: [
+          [null, 'Pip follows whoever is nearer. Lead Pip to the blue dew drop, and stay close.', () => level.pips[0].balloon > 0 || level.pips[0].hero],
+          [null, `Touch Pip to hold on. Press ${mine ? jump(mine) : jump('fire') + (solo || jump('fire') === jump('water') ? '' : ' or ' + jump('water'))} to let go over a ledge.`, () => level.players.some(p => p.onGround && p.y < 8 * T)],
+          [null, 'Only Pip fits the little tunnel. Stand above the button, and Pip goes in. Your partner takes the lift!', () => level.players.every(p => p.y < 8 * T)]
+        ]
+      }[level.def.no] || [];
+      return room.filter(([who]) => !who || !mine || who === mine).map(s => s.slice(1));
+    }
+  },
   start(level, restart) {
-    const keep = restart && this.room === level.index ? this.at : 0; // a restart keeps your place
-    this.stop(); this.room = level.index;
-    const sd = Save.seasonData(1);
-    if (level.custom || level.season !== 1 || level.index > 2 || sd.ranks[level.index] || Continue.stats().coachOff || window.NetCoop?.active || Game.level !== level) return;
-    this.level = level; this.steps = this.script(level); this.at = keep; this.clock = 0;
+    const keep = restart && this.room === level.index && this.of === level.season ? this.at : 0; // a restart keeps your place
+    this.stop(); this.room = level.index; this.of = level.season;
+    const sd = Save.seasonData(level.season), extra = this.scripts[level.season];
+    if (level.custom || Continue.stats().coachOff || Game.level !== level || sd.ranks[level.index]) return;
+    if (!extra && (level.season !== 1 || level.index > 2 || window.NetCoop?.active)) return;
+    this.level = level; this.steps = extra ? extra.call(this, level) : this.script(level); this.at = keep; this.clock = 0;
     if (keep >= this.steps.length) return this.stop();
     $('toast').classList.remove('show'); this.paint();
   },

@@ -12,11 +12,12 @@ const Stats = {
   progress() {
     const out = { cleared: 0, a: 0, flawless: 0, stars: 0, total: 0, finales: {}, realmsA: 0 };
     for (const { id } of Game.seasons()) {
-      const pack = Game.seasonPack(id), sd = Save.seasonData(id), size = 15; out.total += pack.length;
+      const pack = Game.seasonPack(id), sd = Save.seasonData(id), size = 15; out.total += Object.keys(pack).length;
       const ranks = pack.map((_, i) => sd.assisted?.[i] ? null : sd.ranks?.[i]);
       pack.forEach((_, i) => { if (sd.ranks?.[i]) out.cleared++; if (ranks[i] === 'A') out.a++; if (sd.medals?.[i]?.[1]) out.flawless++; });
       if (sd.ranks?.[pack.length - 1]) out.finales[id] = true;
-      for (let i = 0; i + 5 <= pack.length; i += size) if (ranks.slice(i, i + size).every(r => r === 'A')) out.realmsA++;
+      if (id === 5) out.eggs = Object.values(sd.eggs || {}).filter(v => v === true).length;
+      for (let i = 0; i + 5 <= pack.length; i += size) { const part = ranks.slice(i, i + size); if (part.every(r => r === 'A') && Object.keys(part).length === part.length) out.realmsA++; } // a realm with rooms still to come does not count
     }
     return out;
   }
@@ -33,7 +34,8 @@ const Trophies = {
       ['finale1', '🌿', 'The Grand Temple', 'Clear the last level of Season 1.', p => p.finales[1]],
       ['finale2', '✨', 'Celestial Confluence', 'Clear the last level of Season 2.', p => p.finales[2]],
       ['finale3', '🌌', 'Odyssey complete', 'Clear the last level of Season 3.', p => p.finales[3]],
-      ['finale4', '⛈️', 'The Storm Crown', 'Clear the last level of Season 4.', p => p.finales[4], () => !!Game.seasonPack(4)?.length]
+      ['finale4', '⛈️', 'The Storm Crown', 'Clear the last level of Season 4.', p => p.finales[4], () => !!Game.seasonPack(4)?.length],
+      ['golden', '🥚', 'Egg hunter', 'Find three golden eggs in Season 5.', p => p.eggs >= 3, () => !!Game.seasonPack(5)?.length]
     ]],
     ['Mastery', [
       ['rankA', '🅰️', 'Top marks', 'Earn a rank A.', p => p.a >= 1],

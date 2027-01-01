@@ -36,6 +36,42 @@ const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
       assert(r.changed, 'the run must burn thorns'); assert(r.same, 'replayed thorns differ'); assert.deepEqual(r.bt, r.at);
     });
     await p.context().close(); p = await open();
+    await check('Season 5 replay repeats the egg, Pip, the mole and every move; golden eggs are saved; Next goes on to the next room', async () => {
+      for (const no of [5, 15]) { const r = await p.evaluate(([code, at]) => {
+        const frames = []; for (const [, c, n] of code.matchAll(/([a-\x84])(\d*)/g)) for (let i = +(n || 1); i--;) frames.push(c.charCodeAt(0) - 97);
+        Game.loop = () => {}; Game.setSeason(5); Game.startLevel(at); const a = Game.level, held = {}, tale = l => JSON.stringify([l.packTale(), l.players.map(q => [q.x, q.y]), l.pips.map(q => [q.x, q.y])]); let n = 0;
+        for (const f of frames) {
+          Input.down = {}; Input.pressed = {};
+          [[Math.floor(f / 6), 'ArrowLeft', 'ArrowRight', 'ArrowUp'], [f % 6, 'KeyA', 'KeyD', 'KeyW']].forEach(([k, l, r, j]) => { if (k % 3 === 0) Input.down[l] = true; if (k % 3 === 2) Input.down[r] = true; if (k > 2) { Input.down[j] = true; if (!held[j]) Input.pressed[j] = true; } held[j] = k > 2; });
+          for (let s = 0; s < 2 && !a.done; s++) { a.update(1 / 120); Input.flush(); n++; } if (a.done) break;
+        }
+        const was = tale(a), next = at === 4 ? Game.nextLevel(4) : 5; Game.levelComplete(a); Replay.play(() => {}); const b = Replay.now.lv; for (let i = 0; i < n && !b.done; i++) { b.update(1 / 120); b.at++; } const out = { done: a.done, same: tale(b) === was, next };
+        Replay.stop(); return { ...out, egg: Save.data.s5.eggs[at], rank: Save.data.s5.ranks[at], s4: Object.keys(Save.data.s4?.ranks || {}).length };
+      }, [require('./qa-season5-lib.cjs').routes()[no], no - 1]);
+      assert.deepEqual(r, { done: true, same: true, next: 5, egg: true, rank: r.rank, s4: 0 }); assert(r.rank); }
+    });
+    await p.context().close(); p = await open();
+    await check('Season 5 moves work on a gamepad, on touch buttons and in solo; tips name the player\'s own key', async () => {
+      await p.evaluate(() => { window.__pad = null; Object.defineProperty(navigator, 'getGamepads', { value: () => window.__pad ? [window.__pad] : [] }); Game.setSeason(5); Game.startLevel(0); });
+      assert.match(await p.textContent('#coach p'), /dash.*↑/s);
+      const air = key => p.evaluate(() => 0).then(() => p.evaluate(async k => { // jump, then the power, through whatever input `key` stands for
+        const wait = sec => new Promise(f => { const end = Game.level.time + sec, g = () => Game.level.time < end ? requestAnimationFrame(g) : f(); g(); }), btn = document.querySelector('#touch [data-k="KeyW"]');
+        const set = on => { if (k === 'pad') { window.__pad.buttons[0] = { pressed: on, value: +on }; } else btn.dispatchEvent(new PointerEvent(on ? 'pointerdown' : 'pointerup', { pointerId: 7, bubbles: true, clientX: btn.getBoundingClientRect().x + 5, clientY: btn.getBoundingClientRect().y + 5 })); };
+        set(true); await wait(.2); set(false); await wait(.04); set(true); await wait(.06); const l = Game.level, out = [l.fire.dashT > 0 || !l.fire.dashOk, l.water.gliding]; set(false); return out;
+      }, key));
+      await p.evaluate(() => { window.__pad = { index: 0, connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; });
+      await until(p, () => Pads.slots.length === 1); assert.deepEqual(await air('pad'), [true, false], 'dash on the gamepad');
+      await p.evaluate(() => { window.__pad = null; }); await until(p, () => !Pads.slots.length); await p.evaluate(() => { if (Game.paused) Game.togglePause(); Game.startLevel(0); }); await p.evaluate(() => { $('touch').style.display = 'block'; document.querySelector('#touch [data-k="KeyW"]').setPointerCapture = () => {}; });
+      assert.equal((await air('touch'))[1], true, 'glide on the touch buttons');
+      // solo: bring both heroes to one spot with the swap key, then hop
+      const solo = await p.evaluate(async () => {
+        Game.solo = true; Game.startLevel(0); const l = Game.level, wait = n => new Promise(f => { const g = () => n-- ? requestAnimationFrame(g) : f(); g(); }); l.water.x = l.fire.x; await wait(4);
+        const key = (c, on) => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, key: c, bubbles: true })); key('ShiftLeft', true); key('ShiftLeft', false); await wait(2); const who = Game.active; key('ArrowUp', true); await wait(4); key('ArrowUp', false); const hop = l[who].hops;
+        l.kill(l[who], 'goo'); await wait(2); const now = Game.active; key('ShiftLeft', true); key('ShiftLeft', false); await wait(1); const out = { who, hop, now, kept: Game.active === now, deaths: l.deaths, playing: Game.level === l }; Game.solo = false; return out;
+      });
+      assert.deepEqual(solo, { who: 'water', hop: 1, now: 'fire', kept: true, deaths: 1, playing: true });
+    });
+    await p.context().close(); p = await open();
     await check('custom runs leave Continue, tips and the online button alone', async () => {
       const r = await p.evaluate(async () => {
         Game.setSeason(2); Game.startLevel(4); Game.toMap(); const before = JSON.stringify(Save.data.stats.last);
